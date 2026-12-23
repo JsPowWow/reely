@@ -1,5 +1,7 @@
 # @reely/emitter
 
+[Live docs](https://reely-free-dom.netlify.app/emitter)
+
 A typed publish-subscribe channel: events by name, listeners that unsubscribe, and a listener that throws does not stop the others.
 
 ```sh

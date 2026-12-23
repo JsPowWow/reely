@@ -1,5 +1,7 @@
 # @reely/simple-store
 
+[Live docs](https://reely-free-dom.netlify.app/simple-store)
+
 Two tiny stores you subscribe to explicitly: a single value, and a plain object changed a few fields at a time. Each change reaches its `changed` listeners; nothing is tracked behind your back, nothing re-runs on its own.
 
 Reach for it where code wants to hear about changes as events: a service, a canvas loop, a page without a UI framework. Where values derive from values and the DOM should follow them, use `@reely/signals` (or `@reely/dommy`, which binds them to the DOM) instead.

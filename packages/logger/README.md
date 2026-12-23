@@ -1,5 +1,7 @@
 # @reely/logger
 
+[Live docs](https://reely-free-dom.netlify.app/logger)
+
 Scoped console loggers for TypeScript: a scope stays silent until you enable it, and `logWith` logs a value inside a pipeline and passes it on.
 
 ```sh

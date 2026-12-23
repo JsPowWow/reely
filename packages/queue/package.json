@@ -2,6 +2,15 @@
   "name": "@reely/queue",
   "version": "0.1.3",
   "description": "Task queues: a sync one that runs tasks to completion, and an async one with a concurrency limit.",
+  "keywords": [
+    "queue",
+    "task-queue",
+    "concurrency",
+    "async",
+    "typescript"
+  ],
+  "homepage": "https://reely-free-dom.netlify.app/queue",
+  "bugs": "https://github.com/JsPowWow/reely/issues",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,

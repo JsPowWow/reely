@@ -1,10 +1,14 @@
 # @reely/router
 
+[Live docs](https://reely-free-dom.netlify.app/router)
+
 A small typed router for any web app, with no framework: path patterns typed into their params, pages that load on demand, links and the back button taken over, and every page opened where the reader expects it, scrolled and focused. You decide what a page is and how it gets on screen. Built on [`@reely/signals`](https://www.npmjs.com/package/@reely/signals), so the path shown and the loading state are signals; tree-shakeable, so `href` alone ships 0.2 kB.
 
 ```sh
 npm i @reely/router
 ```
+
+Its types need TypeScript 5.4 or newer.
 
 `@reely/signals` is a peer dependency, which npm installs with it: an app holds one signal graph, shared with `@reely/dommy` and anything else built on it.
 

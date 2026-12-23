@@ -2,6 +2,15 @@
   "name": "@reely/async",
   "version": "0.1.5",
   "description": "Retry an async task with exponential backoff, one task or several at once.",
+  "keywords": [
+    "retry",
+    "exponential-backoff",
+    "async",
+    "promise",
+    "typescript"
+  ],
+  "homepage": "https://reely-free-dom.netlify.app/async",
+  "bugs": "https://github.com/JsPowWow/reely/issues",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",

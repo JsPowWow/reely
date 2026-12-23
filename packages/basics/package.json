@@ -2,6 +2,16 @@
   "name": "@reely/basics",
   "version": "0.1.6",
   "description": "Small general helpers for TypeScript: typed, total over their inputs, tree-shakeable, no dependencies.",
+  "keywords": [
+    "type-guards",
+    "utilities",
+    "helpers",
+    "typescript",
+    "tree-shakeable",
+    "zero-dependencies"
+  ],
+  "homepage": "https://reely-free-dom.netlify.app/basics",
+  "bugs": "https://github.com/JsPowWow/reely/issues",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,

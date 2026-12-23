@@ -2,6 +2,14 @@
   "name": "@reely/emitter",
   "version": "0.1.3",
   "description": "A typed publish-subscribe channel: events by name, listeners that unsubscribe, errors that do not stop the others.",
+  "keywords": [
+    "event-emitter",
+    "pubsub",
+    "events",
+    "typescript"
+  ],
+  "homepage": "https://reely-free-dom.netlify.app/emitter",
+  "bugs": "https://github.com/JsPowWow/reely/issues",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,

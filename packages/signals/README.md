@@ -1,5 +1,7 @@
 # @reely/signals
 
+[Live docs](https://reely-free-dom.netlify.app/signals)
+
 Signals, computed values and effects: a push-pull graph with owners that release what a piece of work subscribed. Typed, tree-shakeable, no DOM. [`@reely/dommy`](https://www.npmjs.com/package/@reely/dommy) binds them to the DOM and re-exports them.
 
 ```sh

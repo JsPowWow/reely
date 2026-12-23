@@ -1,5 +1,7 @@
 # @reely/async
 
+[Live docs](https://reely-free-dom.netlify.app/async)
+
 Retry an async task with exponential backoff.
 
 ```sh

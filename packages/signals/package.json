@@ -2,6 +2,17 @@
   "name": "@reely/signals",
   "version": "0.2.2",
   "description": "Signals, computed values and effects: a push-pull graph with owners that release what a piece of work subscribed. No DOM.",
+  "keywords": [
+    "signals",
+    "reactive",
+    "reactivity",
+    "computed",
+    "effect",
+    "state-management",
+    "typescript"
+  ],
+  "homepage": "https://reely-free-dom.netlify.app/signals",
+  "bugs": "https://github.com/JsPowWow/reely/issues",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,

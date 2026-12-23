@@ -1,5 +1,7 @@
 # @reely/state-machine
 
+[Live docs](https://reely-free-dom.netlify.app/state-machine)
+
 A finite state machine for app logic. The config reads like XState's; the machine is sync by default, async on request, and runs one transition at a time. No DOM, no signals, no time of its own: you send it events.
 
 ```sh
@@ -245,8 +247,8 @@ const focus: StateMachineStateConfig<Pomodoro> = { entry: () => clock.send('star
 
 ## Design
 
-- [ADR 0001](docs/adr/0001-sync-by-default-one-transition-at-a-time.md): sync by default, one transition at a time.
-- [ADR 0002](docs/adr/0002-xstate-config-with-own-sugar.md): XState's config vocabulary, with our own sugar.
+- [ADR 0001](https://github.com/JsPowWow/reely/blob/main/packages/state-machine/docs/adr/0001-sync-by-default-one-transition-at-a-time.md): sync by default, one transition at a time.
+- [ADR 0002](https://github.com/JsPowWow/reely/blob/main/packages/state-machine/docs/adr/0002-xstate-config-with-own-sugar.md): XState's config vocabulary, with our own sugar.
 
 ## Changelog
 

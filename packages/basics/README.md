@@ -1,5 +1,7 @@
 # @reely/basics
 
+[Live docs](https://reely-free-dom.netlify.app/basics)
+
 Small general helpers for TypeScript: typed, tree-shakeable, no dependencies.
 
 ```sh

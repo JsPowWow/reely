@@ -1,5 +1,7 @@
 # @reely/strings
 
+[Live docs](https://reely-free-dom.netlify.app/strings)
+
 Capitalize words, make URL slugs and pick the plural form of a word.
 
 ```sh

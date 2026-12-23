@@ -1,5 +1,7 @@
 # @reely/dommy-kit
 
+[Live docs](https://reely-free-dom.netlify.app/dommy-kit)
+
 Browser helpers over [`@reely/signals`](https://www.npmjs.com/package/@reely/signals): a media query, an element's size, a canvas fitted to the screen, throttling, debouncing, storage, typed listeners, pointer holds, timers and FLIP moves. Each one that listens or times registers its release with the current owner, so it stops with the [`@reely/dommy`](https://www.npmjs.com/package/@reely/dommy) render, effect run or `withOwner` that created it; call them while rendering, since outside an owner nothing releases them. `debounced` holds nothing but its waiting call, so it works at module level too. Tree-shakeable: an app ships only the helpers it imports.
 
 ```sh
