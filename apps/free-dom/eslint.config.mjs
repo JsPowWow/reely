@@ -6,10 +6,10 @@ export default [
     ignores: ['**/out-tsc'],
   },
   {
-    // Vite queries (`./step.ts?highlight`) and `virtual:` modules are resolved by Vite plugins; typecheck resolves them.
+    // `vite` exports only ESM, which the resolver cannot follow; queries (`./step.ts?highlight`) and `virtual:` modules are resolved by Vite plugins; typecheck resolves them.
     files: ['src/**/*.{ts,tsx}'],
     rules: {
-      'import/no-unresolved': ['error', { ignore: ['\\?highlight$', '^@reely/[\\w-]+/', '^virtual:'] }],
+      'import/no-unresolved': ['error', { ignore: ['^vite$', '\\?highlight$', '^@reely/[\\w-]+/', '^virtual:'] }],
     },
   },
   {
@@ -19,6 +19,10 @@ export default [
       'src/pages/docs/docs.topics.tsx',
       'src/pages/docs/advanced.examples.tsx',
       'src/pages/package/package.examples.tsx',
+      // renders every page that has a demo
+      'src/demo/demo.origins.spec.tsx',
+      // points at three demos, each beside its source
+      'src/demo/demo.pointing.spec.tsx',
     ],
     rules: {
       'import/max-dependencies': 'off',

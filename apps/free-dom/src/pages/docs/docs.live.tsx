@@ -1,6 +1,6 @@
 import type { ReelyNode } from '@reely/dommy';
 
-import { MutationMeter } from '../../demo/mutation.meter';
+import { DemoWithSource } from '../../demo/demo.with.source';
 import { SourceView } from '../../demo/source.view';
 import guide from '../../site/guide.module.css';
 import { docHref } from '../../site/site.paths';
@@ -13,10 +13,7 @@ import type { SourceLines } from '../../highlight/source.types';
 /** A live demo inside prose, with its DOM writes counted beside its source. */
 export const Live = ({ Demo, caption, source }: { Demo: () => Node; caption: string; source: SourceLines }): Node => (
   <div className={`${guide.panels} ${css.live}`}>
-    <MutationMeter>
-      <Demo />
-    </MutationMeter>
-    <SourceView source={source} caption={caption} />
+    <DemoWithSource demo={Demo} source={source} caption={caption} />
   </div>
 );
 

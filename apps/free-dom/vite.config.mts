@@ -6,6 +6,7 @@ import { nxCopyAssetsPlugin } from '@nx/vite/plugins/nx-copy-assets.plugin';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 
 import { sourceHighlight } from './src/highlight/source.highlight';
+import { sourceOrigins } from './src/highlight/source.origins.plugin';
 import { dommyBundles } from './src/measure/measure.cases';
 import { measures } from './src/measure/measure.plugin';
 import { sitePackages } from './src/site/site.packages';
@@ -25,7 +26,12 @@ export default defineConfig(() => ({
     nxViteTsPaths(),
     nxCopyAssetsPlugin(['netlify.toml']),
     sourceHighlight(),
-    measures({ packagesDir: resolve(import.meta.dirname, '../../packages'), packages: sitePackages, bundles: dommyBundles }),
+    sourceOrigins(),
+    measures({
+      packagesDir: resolve(import.meta.dirname, '../../packages'),
+      packages: sitePackages,
+      bundles: dommyBundles,
+    }),
   ],
   build: {
     outDir: './dist',

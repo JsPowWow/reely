@@ -3,8 +3,8 @@ import { effect } from '@reely/dommy';
 import { dommyExamples } from './dommy.examples';
 import { DommyHeader } from './dommy.header';
 import { dommyText } from './dommy.text';
+import { DemoWithSource } from '../../demo/demo.with.source';
 import { MutationMeter } from '../../demo/mutation.meter';
-import { SourceView } from '../../demo/source.view';
 import { Localized } from '../../i18n/localized.view';
 import { measured } from '../../measure/measures';
 import band from '../../site/band.module.css';
@@ -26,10 +26,7 @@ const Example = ({ example }: { example: DommyExample }): Node => (
       <p className={exampleCss.claim}>{() => dommyText().examples[example.id].claim}</p>
     </header>
     <div className={exampleCss.panels}>
-      <MutationMeter>
-        <example.Demo />
-      </MutationMeter>
-      <SourceView source={example.source} caption={example.file} />
+      <DemoWithSource demo={example.Demo} source={example.source} caption={example.file} />
     </div>
   </section>
 );

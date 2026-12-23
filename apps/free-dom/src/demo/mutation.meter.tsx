@@ -1,12 +1,15 @@
 import type { ReelyNode, Signal } from '@reely/dommy';
 import { batch, computed, dd, div, dl, dt, figcaption, figure, Keyed, onCleanup, p, signal, span } from '@reely/dommy';
-import { exhaustiveGuard, isInstanceOf, isNil, isSomeFunction } from '@reely/utils';
+import { exhaustiveGuard, isInstanceOf, isNil, isSomeFunction, noop } from '@reely/utils';
 
+import { flashMs } from './demo.flash';
+import { pointFrom } from './demo.pointing';
 import { demoText } from './demo.text';
 import { FlapText } from '../flap/flap.text';
 
 import css from './demo.module.css';
 
+import type { Pointed } from './demo.pointing';
 import type { WriteKind } from './demo.types';
 
 const writeKinds: readonly WriteKind[] = ['text', 'attribute', 'move', 'node'];
@@ -104,7 +107,7 @@ const flash = (record: MutationRecord, moved: ReadonlySet<Node>): void => {
         { outline, outlineOffset: '2px' },
         { outline: fadeOut, outlineOffset: '2px' },
       ],
-      { duration: 700, easing: 'ease-out' }
+      { duration: flashMs, easing: 'ease-out' }
     );
   }
 };
@@ -127,16 +130,19 @@ const FlapCount = ({ count }: { count: Signal<number> }): Node => {
 
 interface MutationMeterProps {
   children?: ReelyNode;
+  /** Told the source lines of the element pointed at or just changed, for the listing beside the demo. */
+  pointed?: Pointed;
 }
 
 /** Wraps a demo: counts its first-render nodes and its DOM writes by kind, flashes and announces each change. */
-export const MutationMeter = ({ children }: MutationMeterProps): HTMLElement => {
+export const MutationMeter = ({ children, pointed }: MutationMeterProps): HTMLElement => {
   const totals = countSignals();
   const deltas = countSignals();
   const announcement = signal('');
 
   // a demo keeps its English labels in any language of the site, so a screen reader reads it in English
   const stage = div({ className: css.stage, lang: 'en' }, children);
+  const lightLines = isNil(pointed) ? noop : pointFrom(stage, pointed);
 
   const observer = new MutationObserver((records) => {
     const delta = countWrites(records);
@@ -154,6 +160,7 @@ export const MutationMeter = ({ children }: MutationMeterProps): HTMLElement => 
       const { removed, added } = toChildListChange(records);
       const moved = new Set([...added].filter((node) => removed.has(node)));
       records.forEach((record) => flash(record, moved));
+      lightLines(records.flatMap(touchedBy));
     }
   });
   observer.observe(stage, { subtree: true, childList: true, attributes: true, characterData: true });
