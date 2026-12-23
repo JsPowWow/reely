@@ -34,6 +34,8 @@ const en = {
   documentTitle: 'reely docs',
   home: 'Docs',
   railLabel: 'Docs topics',
+  /** The rail folded away on a phone, named after the topic shown. */
+  railSummary: (topic: string): string => `Docs: ${topic}`,
   groups: {
     start: 'Start',
     markup: 'Markup',
@@ -70,8 +72,8 @@ const en = {
             )}
           />
           <p>
-            esbuild takes <code>--jsx=automatic --jsx-import-source=@reely/dommy</code>; Vite reads both options from{' '}
-            <code>tsconfig.json</code>. JSX is optional: every tag is also a function, see{' '}
+            esbuild takes <code className='wraps'>--jsx=automatic --jsx-import-source=@reely/dommy</code>; Vite reads
+            both options from <code>tsconfig.json</code>. JSX is optional: every tag is also a function, see{' '}
             <DocLink slug='elements'>Elements and JSX</DocLink>.
           </p>
           <h2>Mount a view</h2>
@@ -96,19 +98,19 @@ const en = {
               <code>checked</code> and other live state are set as properties, not attributes.
             </li>
             <li>
-              <code>{"styles={{ marginTop: '1rem', '--accent': 'red' }}"}</code> sets inline styles, custom properties
-              included.
+              <code className='wraps'>{"styles={{ marginTop: '1rem', '--accent': 'red' }}"}</code> sets inline styles,
+              custom properties included.
             </li>
             <li>
-              <code>{"aria={{ role: 'status', ariaLabel: 'Cart total' }}"}</code> sets <code>role</code> and{' '}
-              <code>aria-*</code>. A true/false state, such as <code>ariaPressed</code>, also takes a boolean:{' '}
-              <code>ariaPressed: on</code>.
+              <code className='wraps'>{"aria={{ role: 'status', ariaLabel: 'Cart total' }}"}</code> sets{' '}
+              <code>role</code> and <code>aria-*</code>. A true/false state, such as <code>ariaPressed</code>, also
+              takes a boolean: <code>ariaPressed: on</code>.
             </li>
             <li>
               <code>onClick</code> and every other <code>on*</code> prop takes a function; the event and{' '}
               <code>event.currentTarget</code> are typed by the element. For listener options, pass{' '}
-              <code>{'{ handleEvent, once, capture, passive, signal }'}</code>, and an array for several listeners. A
-              string is never set as an inline handler.
+              <code className='wraps'>{'{ handleEvent, once, capture, passive, signal }'}</code>, and an array for
+              several listeners. A string is never set as an inline handler.
             </li>
             <li>
               <code>elementRef</code> gets the element, typed by its tag: an object from{' '}
@@ -257,12 +259,12 @@ const en = {
           {pipelineRuns}
           <p>
             Put the part that depends on the object inside the row in{' '}
-            <code>{'<Keyed value={run}>{(now) => …}</Keyed>'}</code>. It is built anew when the row gets another object,
-            and only it: the board counts five nodes added or removed, the two old steps and the three new ones, while
-            the rows and the other run stay. <code>Keyed</code> returns a fragment, so the row needs no wrapper element.
-            It compares by <code>Object.is</code>: keep the objects of unchanged items, or give it the field,{' '}
-            <code>{'value={() => run().steps}'}</code>. Where only a text or an attribute changes, reading{' '}
-            <code>run()</code> inside the binding is enough.
+            <code className='wraps'>{'<Keyed value={run}>{(now) => …}</Keyed>'}</code>. It is built anew when the row
+            gets another object, and only it: the board counts five nodes added or removed, the two old steps and the
+            three new ones, while the rows and the other run stay. <code>Keyed</code> returns a fragment, so the row
+            needs no wrapper element. It compares by <code>Object.is</code>: keep the objects of unchanged items, or
+            give it the field, <code>{'value={() => run().steps}'}</code>. Where only a text or an attribute changes,
+            reading <code>run()</code> inside the binding is enough.
           </p>
         </>
       ),
@@ -293,8 +295,8 @@ const en = {
             <li>
               A function is lazy: the branch is built each time it is shown and removed with its bindings and cleanups
               when it is hidden. It gets <code>when</code> as a getter of the truthy value:{' '}
-              <code>{'{(user) => <p>{() => user().name}</p>}'}</code>. Use it also for a costly branch, or one that must
-              start anew.
+              <code className='wraps'>{'{(user) => <p>{() => user().name}</p>}'}</code>. Use it also for a costly
+              branch, or one that must start anew.
             </li>
           </ul>
           <p>
@@ -310,8 +312,8 @@ const en = {
           <p>
             <code>Show</code> keeps its branch while the truthiness stays. <code>Keyed</code> builds the branch anew,
             with new state, whenever its value changes:{' '}
-            <code>{'<Keyed value={contact}>{(name) => <NotesForm name={name} />}</Keyed>'}</code> gives every contact an
-            empty form.
+            <code className='wraps'>{'<Keyed value={contact}>{(name) => <NotesForm name={name} />}</Keyed>'}</code>{' '}
+            gives every contact an empty form.
           </p>
         </>
       ),
@@ -554,8 +556,9 @@ const en = {
             with the flow components.
           </p>
           <p>
-            To find such a node, <code>{'defineDommyConfig({ useLogger: true, logger, warnUnowned: true })'}</code>{' '}
-            warns of the first binding made outside any owner. A node made in an event handler goes under an owner with{' '}
+            To find such a node,{' '}
+            <code className='wraps'>{'defineDommyConfig({ useLogger: true, logger, warnUnowned: true })'}</code> warns
+            of the first binding made outside any owner. A node made in an event handler goes under an owner with{' '}
             <code>mount(list, () =&gt; …)</code>, whose dispose takes it out and releases it; one that lives at module
             level goes under <code>withOwner(fn)</code>, whose dispose releases it.
           </p>

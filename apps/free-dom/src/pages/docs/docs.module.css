@@ -43,6 +43,11 @@
   gap: 0.25rem;
 }
 
+/* The rail's disclosure: it stands open, unnamed, where the rail has room beside the page. */
+.foldToggle {
+  display: none;
+}
+
 /* The details read as prose: one measure, headings closer to what they head than to what came before. */
 .details {
   display: grid;
@@ -59,7 +64,7 @@
   margin: 0.5rem 0 1rem;
 }
 
-.details h2 {
+.details > h2 {
   margin: 1rem 0 0;
   font-family: var(--display);
   font-size: 1.75rem;
@@ -67,22 +72,23 @@
   line-height: 1.1;
 }
 
-.details p,
-.details ul {
+.details > p,
+.details > ul {
   margin: 0;
 }
 
-.details ul {
+.details > ul {
   display: grid;
   gap: 0.5rem;
   padding-left: 1.25rem;
 }
 
-.details li::marker {
+.details > ul > li::marker {
   color: var(--signal-ink);
 }
 
-.details :not(pre) > code {
+.details > :not(.live) > code,
+.details > :not(.live) :not(pre) > code {
   padding: 0.05em 0.3em;
   border-radius: 3px;
   background: var(--panel);
@@ -90,48 +96,48 @@
   font-size: 0.85em;
 }
 
-.details a {
+.details > :not(.live) a {
   color: var(--graphite);
   font-weight: 700;
   text-underline-offset: 0.2em;
 }
 
 /* Sizes as a timing sheet: tabular figures, right-aligned, one rule per row. */
-.details table {
+.details > table {
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
 
-.details caption {
+.details > table caption {
   padding-bottom: 0.5rem;
   color: var(--slate);
   font-size: 0.875rem;
   text-align: left;
 }
 
-.details th,
-.details td {
+.details > table th,
+.details > table td {
   padding: 0.5rem 1.5rem 0.5rem 0;
   border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: baseline;
 }
 
-.details thead th {
+.details > table thead th {
   color: var(--slate);
   font-size: 0.875rem;
   font-weight: 400;
 }
 
-.details thead th:last-child {
+.details > table thead th:last-child {
   text-align: right;
 }
 
-.details tbody th {
+.details > table tbody th {
   font-weight: 400;
 }
 
-.details td {
+.details > table td {
   padding-right: 0;
   font-family: var(--display);
   font-size: 1.75rem;
@@ -142,6 +148,17 @@
 
 /* Phones: each group's topics wrap as plates, so the whole map fits above the page. */
 @media (max-width: 45em) {
+  .foldToggle {
+    display: list-item;
+    padding: 0.6rem 0;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .fold[open] > .foldToggle {
+    margin-bottom: 0.75rem;
+  }
+
   .group + .group {
     margin-top: 0.75rem;
   }

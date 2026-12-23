@@ -55,3 +55,14 @@ body {
 :is(h1, section)[tabindex='-1']:focus {
   outline: none;
 }
+
+/* Inline code reads as typed, with no ligatures, and a short snippet stays on one line. */
+:not(pre) > code {
+  font-variant-ligatures: none;
+  white-space: nowrap;
+}
+
+/* A snippet longer than a phone's line breaks like prose. */
+code.wraps {
+  white-space: normal;
+}

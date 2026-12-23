@@ -30,6 +30,52 @@ describe('docs', () => {
     expect(new Set(slugs).size).toBe(slugs.length);
   });
 
+  describe('the rail on a phone', () => {
+    const phoneQuery = '(max-width: 45em)';
+    let phone = new EventTarget();
+    const widthMatches = (matches: boolean): void => {
+      phone = new EventTarget();
+      vi.stubGlobal('matchMedia', (query: string) =>
+        Object.assign(query === phoneQuery ? phone : new EventTarget(), { matches: query === phoneQuery && matches })
+      );
+    };
+    const rail = (page: Element): [boolean | undefined, string | null | undefined] => {
+      const fold = page.querySelector<HTMLDetailsElement>('nav details');
+      return [fold?.open, fold?.querySelector('summary')?.textContent];
+    };
+
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('is one closed disclosure that names the current topic, in either language', async () => {
+      widthMatches(true);
+      const page = renderPage('lists');
+      const folded = rail(page);
+
+      chooseLocale('ru');
+      await textsLoaded();
+
+      expect(folded).toEqual([false, 'Docs: Keyed lists']);
+      expect(rail(page)[1]).toBe('Документация: Списки с ключами');
+      expect(page.querySelectorAll('nav details li a')).toHaveLength(docTopics.length);
+    });
+
+    it('names no topic on a page that has none', () => {
+      widthMatches(true);
+
+      expect(rail(renderPage('nope'))).toEqual([false, 'Docs']);
+    });
+
+    it('stands open where the page is wide, and follows the width', () => {
+      widthMatches(false);
+      const page = renderPage('lists');
+      const wide = rail(page)[0];
+
+      phone.dispatchEvent(Object.assign(new Event('change'), { matches: true }));
+
+      expect([wide, rail(page)[0]]).toEqual([true, false]);
+    });
+  });
+
   describe('DocsPage', () => {
     it('opens at getting started and marks it as the current topic', () => {
       const page = renderPage();
