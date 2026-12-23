@@ -67,4 +67,9 @@ describe('what a crawler or a link preview reads', () => {
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
     expect([content('og:image:width'), content('og:image:height')]).toEqual(['1200', '630']);
   });
+
+  it('serves its fonts itself', () => {
+    const page = read('index.html') + read('src/styles.css') + read('src/fonts.css');
+    expect(page).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
+  });
 });
