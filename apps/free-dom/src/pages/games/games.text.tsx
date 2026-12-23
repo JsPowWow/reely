@@ -103,7 +103,7 @@ const en = {
     logger: 'error reports',
   } satisfies Record<MemoryPackage, string>,
   builtWith:
-    'The write board counts every DOM write the game makes; the code that ran for each move is one click away.',
+    'The write counter counts every DOM write the game makes; the code that ran for each move is one click away.',
   story: {
     title: 'How the game is built',
     layers: {
@@ -197,7 +197,7 @@ const en = {
             <p>
               In any app this is the difference between “the page shows the state” and “the page shows what someone
               remembered to update”. There is nothing to keep in sync and no list of dependencies to get wrong: the page
-              reads <code>table()</code> wherever it needs it. The board under the game counts every write to the page;
+              reads <code>table()</code> wherever it needs it. The write counter counts every write to the page;
               play a few moves and see how little each one costs.
             </p>
           </>
