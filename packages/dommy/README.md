@@ -196,7 +196,12 @@ playlist.value = [...playlist.value].sort((one, other) => other.plays - one.play
 
 ## Conditions
 
-`Show` renders `children` while `when` is truthy and `fallback` otherwise. Both are functions: a branch is built when it is shown and removed with its subscriptions when it is hidden.
+`Show` renders `children` while `when` is truthy and `fallback` otherwise. Each takes a plain child or a function:
+
+- A plain child is cheap: it is built once, with the view around it, even if it is never shown. Hidden, it is only taken out of the document: the same nodes come back, with what was typed in them, and their bindings stay live until the view is disposed. Use it for content that depends on nothing `when` guards.
+- A function is lazy: the branch is built each time it is shown and removed with its subscriptions and cleanups when it is hidden. Use it for a branch that needs the value of `when`, is costly, or must start anew.
+
+A lone signal or getter counts as a function, so it is read once per show; for live text put it inside an element.
 
 ```tsx
 import { Show, signal } from '@reely/dommy';
@@ -206,13 +211,13 @@ addEventListener('online', () => online.set(true));
 addEventListener('offline', () => online.set(false));
 
 const status = (
-  <Show when={online} fallback={() => <p role="alert">You are offline. Changes will sync when you are back.</p>}>
-    {() => <p>All changes saved</p>}
+  <Show when={online} fallback={<p role="alert">You are offline. Changes will sync when you are back.</p>}>
+    <p>All changes saved</p>
   </Show>
 );
 ```
 
-`children` gets `when` back as a getter narrowed to its truthy value, so the branch reads it without `?.`; it follows `when` while the branch is shown.
+A function `children` gets `when` back as a getter narrowed to its truthy value, so the branch reads it without `?.`; it follows `when` while the branch is shown.
 
 ```tsx
 import { Show, signal } from '@reely/dommy';
@@ -240,7 +245,7 @@ contact.value = 'Kenji Watanabe'; // a new, empty textarea
 
 ## Async
 
-`Await` renders `fallback` while a promise is pending, then `children` with its value, or `catch` with the reason as an `Error`. `catch` is required, so a failure always has a view (JavaScript that leaves it out shows the error as text). A `children` that throws shows `catch` too; a throw from `catch` is reported as uncaught and leaves the place empty. Like `Show`, each branch is a function, built when it is shown and released when it is hidden.
+`Await` renders `fallback` while a promise is pending, then `children` with its value, or `catch` with the reason as an `Error`. `catch` is required, so a failure always has a view (JavaScript that leaves it out shows the error as text). A `children` that throws shows `catch` too; a throw from `catch` is reported as uncaught and leaves the place empty. Each branch is a function, built when it is shown and released when it is hidden.
 
 ```tsx
 import { Await } from '@reely/dommy';
@@ -313,7 +318,7 @@ const unmount = mount(document.body, () => <Clock />);
 unmount(); // the timer stops, the bindings are released, the view is gone
 ```
 
-A row of `For` and a branch of `Show`, `Keyed` or `Await` run their cleanups when they go away.
+A row of `For` and a function branch of `Show`, `Keyed` or `Await` run their cleanups when they go away.
 
 ## SVG
 
@@ -389,7 +394,7 @@ const camera = <video autoplay elementRef={(video) => (video.srcObject = stream)
 
 ### Why can't a signal hold a DOM node?
 
-A bound child is text: `{name}` writes `name.value` into one text node. TypeScript rejects a signal of nodes as a child; from JavaScript the node renders as `[object HTMLElement]` and the dommy logger reports it. To switch nodes, use `Show` (by truthiness) or `Keyed` (by value); each builds its branch as its own nodes.
+A bound child is text: `{name}` writes `name.value` into one text node. TypeScript rejects a signal of nodes as a child; from JavaScript the node renders as `[object HTMLElement]` and the dommy logger reports it. To switch nodes, use `Show` (by truthiness) or `Keyed` (by value); each place gets nodes of its own.
 
 ```tsx
 import { Show, signal } from '@reely/dommy';
@@ -484,7 +489,7 @@ To read a signal without depending on it, use `untracked` or `.peek()`. Two effe
 
 ### Releasing bindings
 
-reely has no garbage collection of bindings, so nothing is dropped behind your back: a view keeps its bindings while it is built, before it is connected, and across an `await`. They are released by the owner instead: `mount` returns the dispose, and a branch of `For`, `Show`, `Keyed` or `Await` releases what was created in it (computeds and effects included) when it goes away.
+reely has no garbage collection of bindings, so nothing is dropped behind your back: a view keeps its bindings while it is built, before it is connected, and across an `await`. They are released by the owner instead: `mount` returns the dispose, and a row of `For` or a function branch of `Show`, `Keyed` or `Await` releases what was created in it (computeds and effects included) when it goes away.
 
 The cost is the other side: a node built outside any owner (at module level, or in an event handler and appended by hand) keeps its bindings as long as their signals live. Build views inside `mount`, and show nodes that come and go through `Show`, `Keyed`, `For` or `Await`; a node that must live at module level goes under `withOwner(fn)`, whose dispose releases it.
 

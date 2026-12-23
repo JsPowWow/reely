@@ -197,7 +197,7 @@ const en = {
           <h2>Released with their view</h2>
           <p>
             Every binding belongs to the view that created it and is released when that view goes: by{' '}
-            <code>unmount()</code>, a removed row of <code>For</code> or a hidden branch of <code>Show</code>.
+            <code>unmount()</code>, a removed row of <code>For</code> or a hidden function branch of <code>Show</code>.
           </p>
         </>
       ),
@@ -251,7 +251,7 @@ const en = {
     },
     conditions: {
       title: 'Conditions',
-      lead: 'Show renders children while when is truthy, and fallback otherwise. A branch is built when it is shown and removed with its bindings when it is hidden; while the truthiness stays, the branch stays and updates itself. Press Next stop a couple of times, then Deliver, and watch the board.',
+      lead: 'Show renders children while when is truthy, and fallback otherwise. Only a change of truthiness switches the branch; while it stays, the branch stays and updates itself. Press Next stop a couple of times, then Deliver, and watch the board.',
       Details: (): Node => (
         <>
           <h2>The props</h2>
@@ -261,14 +261,32 @@ const en = {
               above update the text without rebuilding it.
             </li>
             <li>
-              <code>children</code> and <code>fallback</code>: functions that build a branch. <code>fallback</code> is
-              optional; without it nothing is shown.
+              <code>children</code> and <code>fallback</code>: a plain child or a function that builds a branch.{' '}
+              <code>fallback</code> is optional; without it nothing is shown.
+            </li>
+          </ul>
+          <h2>A plain child or a function</h2>
+          <ul>
+            <li>
+              A plain child, as in the demo above, is cheap: it is built once, even if it is never shown. Hidden, it is
+              only taken out of the page: the same nodes come back, and their bindings stay live until the view is
+              disposed.
+            </li>
+            <li>
+              A function is lazy: the branch is built each time it is shown and removed with its bindings and cleanups
+              when it is hidden. It gets <code>when</code> as a getter of the truthy value:{' '}
+              <code>{'{(user) => <p>{() => user().name}</p>}'}</code>. Use it also for a costly branch, or one that must
+              start anew.
             </li>
           </ul>
           <p>
+            A lone signal or getter counts as a function, so it is read once per show; for live text put it inside an
+            element.
+          </p>
+          <p>
             Next stop is one text edit: the count of stops changes inside the paragraph that stays. Deliver makes{' '}
             <code>deliveredAt</code> truthy, so the fallback paragraph goes and the delivery plate comes, two nodes on
-            the board. Send another builds a fresh fallback, which reads five stops again.
+            the board. Send another brings the same fallback paragraph back, and it already reads five stops.
           </p>
           <h2>A new branch for a new value</h2>
           <p>

@@ -11,13 +11,13 @@ export const DeliveryTracker = (): Node => {
     <div className={css.row}>
       <Show
         when={deliveredAt}
-        fallback={() => (
+        fallback={
           <p className={css.pending}>
             Out for delivery, {stopsAway} stops away
           </p>
-        )}
+        }
       >
-        {() => <p className={css.plate}>Delivered at {deliveredAt}</p>}
+        <p className={css.plate}>Delivered at {deliveredAt}</p>
       </Show>
       <button
         onClick={() => (stopsAway.value -= 1)}
@@ -30,7 +30,7 @@ export const DeliveryTracker = (): Node => {
           if (deliveredAt.value === null) {
             deliveredAt.value = '14:32';
           } else {
-            // the next parcel starts five stops away; the hidden fallback takes the new count on its return
+            // the next parcel starts five stops away; the hidden fallback hears the new count at once
             stopsAway.value = 5;
             deliveredAt.value = null;
           }
