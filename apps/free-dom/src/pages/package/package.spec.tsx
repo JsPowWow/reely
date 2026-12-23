@@ -35,6 +35,22 @@ describe('PackagePage', () => {
     expect(document.title).toBe(`@reely/${name} | reely`);
   });
 
+  it.each(pagedPackages)(
+    'follows the first example of @reely/%s with a whole program to paste, copied as shown',
+    (name) => {
+      const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue(undefined);
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+      open(name);
+
+      const start = host.querySelector('main > section:nth-of-type(3)');
+      start?.querySelector('button')?.click();
+
+      expect(start?.querySelector('h2')?.textContent).toBe('Paste and run');
+      expect(writeText).toHaveBeenCalledWith(start?.querySelector('pre code')?.textContent.trimEnd());
+      expect(writeText.mock.lastCall?.[0]).toContain(`from '@reely/${name}'`);
+    }
+  );
+
   it('links the packages it is built on to their pages, and its README and npm page', () => {
     open('state-machine');
 

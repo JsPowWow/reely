@@ -13,6 +13,10 @@ const en = {
   npm: 'See it on npm',
   console: 'What reached the console',
   inDommyDocs: 'See them drive the DOM in dommy’s docs',
+  start: {
+    title: 'Paste and run',
+    claim: 'A whole program: install the package, paste this into a TypeScript module of an empty page, and it runs.',
+  },
   examples: {
     basics: {
       title: 'One tracker blocked, the order still counted',
