@@ -1,7 +1,7 @@
 import { mount } from '@reely/dommy';
 
-import { PipelineRuns } from './pipeline.runs';
 import { clickButton } from '../../../testing/dom.testing';
+import { PipelineRuns } from './pipeline.runs';
 
 const parts = (row: Element | undefined, part: string): string[] =>
   Array.from(row?.querySelectorAll(`[data-part="${part}"] span`) ?? [], (chip) => chip.textContent ?? '');
