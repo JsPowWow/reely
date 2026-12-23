@@ -5,6 +5,9 @@ import type { DemoText } from './demo.text';
 
 const language: Locale = 'ru';
 
+const lineWord = (count: number): string =>
+  plural(count, { one: 'строка', few: 'строки', many: 'строк', other: 'строки' }, language);
+
 export const ru: DemoText = {
   meter: {
     built: 'Создано при первой отрисовке',
@@ -63,6 +66,12 @@ export const ru: DemoText = {
         language
       )} в DOM.`,
   },
-  source: { title: 'Исходный код', line: (number) => `строка ${number}` },
+  source: {
+    title: 'Исходный код',
+    line: (number) => `строка ${number}`,
+    all: (count) => `Показать весь код: ${count} ${lineWord(count)}`,
+    fewer: 'Свернуть код',
+    above: (count) => `Выше ещё ${count} ${lineWord(count)}`,
+  },
   panelsLabel: 'Демо и исходный код',
 };

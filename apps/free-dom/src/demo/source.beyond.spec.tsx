@@ -66,6 +66,7 @@ describe('SourceView', () => {
         (cue) => `${cue.getAttribute('data-beyond')} ${cue.textContent}`
       );
 
+    host.querySelector<HTMLButtonElement>('button[aria-expanded]')?.click();
     pointed.value = [{ source, from: 50, to: 52 }];
     const below = cues();
     scrolled = 900;

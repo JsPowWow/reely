@@ -65,6 +65,12 @@ describe('DommyPage', () => {
     expect(section(host, 'numbers').querySelector('td')?.textContent).toMatch(/^\d+\.\d kB$/);
   });
 
+  it('gives the demo about rows the full measure, and keeps the others beside their source', () => {
+    const wide = dommyExamples.filter(({ id }) => section(host, id).querySelector('[data-layout="wide"]'));
+
+    expect(wide.map(({ id }) => id)).toEqual(['lists']);
+  });
+
   it('animates the button a factory returned, and writes nothing to the DOM for it', async () => {
     const elements = section(host, 'elements');
     const animate = vi.fn();
