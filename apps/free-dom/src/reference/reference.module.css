@@ -1,10 +1,58 @@
-/* The index: every name a link to its entry, values on one row of links and types under them. */
+/* Entries, groups and rows are grids and flex boxes, which would override `hidden`. */
+.reference [hidden] {
+  display: none;
+}
+
+.filter {
+  display: grid;
+  grid-template-columns: minmax(0, 24rem) auto;
+  justify-content: start;
+  align-items: center;
+  gap: 0.35rem 1rem;
+}
+
+.filter label {
+  grid-column: 1 / -1;
+  color: var(--slate);
+  font-weight: 700;
+}
+
+.filter input {
+  min-width: 0;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--slate);
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--graphite);
+  font: inherit;
+}
+
+.count {
+  margin: 0;
+  color: var(--slate);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The index: every value a link to its entry, a row per group. */
 .index {
   display: grid;
   gap: 0.75rem;
   padding: 1rem 0;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
+}
+
+.index > div {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+}
+
+.indexGroup {
+  color: var(--slate);
+  font-size: 0.875rem;
 }
 
 .index ul {
@@ -46,6 +94,33 @@
   line-height: 1.1;
 }
 
+.types summary {
+  padding: 1rem 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.types summary h2,
+.types summary h3 {
+  display: inline;
+}
+
+.typesCount {
+  color: var(--slate);
+  font-variant-numeric: tabular-nums;
+}
+
+.family {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.family + .family {
+  margin-top: 0.75rem;
+}
+
 /* Entries stand flat on the asphalt, parted by hairlines. */
 .entry {
   display: grid;
@@ -55,7 +130,8 @@
   scroll-margin-top: 1rem;
 }
 
-.entry + .entry {
+/* a hairline between the entries the filter leaves, none over the first of them */
+.entry:not([hidden]) ~ .entry:not([hidden]) {
   border-top: 1px solid var(--line);
 }
 
@@ -173,6 +249,11 @@
 }
 
 @media (max-width: 45em) {
+  .filter,
+  .index > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .signature {
     padding: 0.6rem 0.75rem;
     font-size: 0.75rem;

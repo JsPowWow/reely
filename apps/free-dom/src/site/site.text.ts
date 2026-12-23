@@ -2,7 +2,7 @@ import { localized } from '../i18n/localized';
 
 const en = {
   nav: { label: 'Site', packages: 'Packages', games: 'Games', labs: 'Labs' },
-  dommyNav: { overview: 'Overview', docs: 'Docs', evolution: 'Evolution' },
+  dommyNav: { overview: 'Overview', docs: 'Docs', evolution: 'Evolution', api: 'API' },
   language: { label: 'Language' },
   pager: { previous: 'Previous', next: 'Next' },
   openDocs: 'Open the docs',
@@ -18,13 +18,24 @@ const en = {
     note: 'Everything you can import, as its published types declare it. The descriptions come from the source.',
     index: 'Exports',
     link: 'API reference',
-    values: 'Functions and values',
+    pageTitle: (name: string): string => `@reely/${name} API`,
+    filter: 'Filter by name',
+    shown: (count: number, total: number): string => `Showing ${count} of ${total}`,
+    nothing: (query: string): string => `Nothing matches “${query}”`,
+    groups: {
+      values: 'Functions and values',
+      elements: 'Elements',
+      flow: 'Lists, conditions and async',
+      signals: 'Signals',
+      mount: 'Mount and setup',
+      router: 'Router',
+    },
+    tagFactories: 'Tag factories',
     types: 'Types',
     source: 'Source',
     sourceOf: (name: string): string => `Source of ${name}`,
     from: 'from',
     deprecated: 'Deprecated',
-    family: (type: string): string => `Each typed ${type}`,
   },
 };
 
