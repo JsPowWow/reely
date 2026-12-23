@@ -37,8 +37,8 @@ const joinTwins = (area: object, key: string, follow: Follow): ReadonlySet<Follo
 
 /**
  * A signal stored as JSON under `key`, following writes of the other signals on that key and storage,
- * in this tab and in others; it writes only when it changes. When the storage is missing or throws (a private window, a full quota), it keeps
- * working in memory.
+ * in this tab and in others; it writes only when it changes. When the storage is missing or throws
+ * (a private window, a full quota), it keeps working in memory.
  */
 export function persisted<T extends NonNullable<unknown>>(
   key: string,
