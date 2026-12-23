@@ -6,8 +6,6 @@ export const ru: PackageText = {
   npm: 'Открыть на npm',
   console: 'Что попало в консоль',
   inDommyDocs: 'Как они управляют DOM — в документации dommy',
-  exports: 'Что он экспортирует',
-  exportsNote: 'Значения, которые можно импортировать; его типы описаны в README.',
   examples: {
     basics: {
       title: 'Один трекер заблокирован, а заказ всё равно учтён',

@@ -3,6 +3,7 @@ import type { ReelyNode } from '@reely/dommy';
 
 import { DemoWithSource } from '../../demo/demo.with.source';
 import { kB, packages } from '../../measure/measures';
+import { ApiReference } from '../../reference/api.reference';
 import band from '../../site/band.module.css';
 import exampleCss from '../../site/example.module.css';
 import { packagesText } from '../../site/packages.text';
@@ -40,9 +41,9 @@ const Example = ({ example, children }: { example: PackageExample; children?: Re
   </section>
 );
 
-/** A package's page: what it is for, how to install it, its measured facts, and its live examples. */
+/** A package's page: what it is for, how to install it, its measured facts, its live examples and its API. */
 export const PackagePage = ({ name }: { name: PagedPackage }): Node => {
-  const { version, gzipBytes, uses, exports } = packages[name];
+  const { version, gzipBytes, uses } = packages[name];
   const builtOn = sitePackages.filter((used) => uses.includes(used));
   const examples = packageExamples[name];
   effect(() => {
@@ -98,21 +99,7 @@ export const PackagePage = ({ name }: { name: PagedPackage }): Node => {
             )}
           </Example>
         ))}
-        <section className={exampleCss.example} aria={{ ariaLabelledby: 'exports-title' }}>
-          <header className={exampleCss.exampleHeading}>
-            <h2 id='exports-title' className={exampleCss.exampleTitle}>
-              {() => packageText().exports}
-            </h2>
-            <p className={exampleCss.claim}>{() => packageText().exportsNote}</p>
-          </header>
-          <ul className={css.exports}>
-            {exports.map((exported) => (
-              <li>
-                <code>{exported}</code>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <ApiReference name={name} />
       </main>
     </>
   );

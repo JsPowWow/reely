@@ -68,12 +68,12 @@ describe('PackagePage', () => {
     );
   });
 
-  it('lists the values a package exports', () => {
+  it('ends with the reference of what the package exports, each name an anchor', () => {
     open('basics');
 
-    const exported = Array.from(host.querySelectorAll('li > code'), (name) => name.textContent);
-
-    expect(exported).toEqual(expect.arrayContaining(['forEachSettled', 'hasSome', 'messageOf']));
+    expect(host.querySelector('main > section:last-child h2')?.textContent).toBe('What it exports');
+    expect(host.querySelector('article#forEachSettled pre')?.textContent).toMatch(/^forEachSettled<T>\(/);
+    expect(host.querySelector('article#messageOf')).not.toBeNull();
   });
 
   it('speaks Russian once it is chosen', async () => {

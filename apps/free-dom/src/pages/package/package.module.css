@@ -87,26 +87,6 @@
   outline-offset: 3px;
 }
 
-/* What a package exports, as code chips in a wrap. */
-.exports {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.exports code {
-  display: block;
-  padding: 0.3rem 0.55rem;
-  border-radius: 3px;
-  background: var(--graphite);
-  color: var(--code-text);
-  font-family: var(--mono);
-  font-size: 0.9375rem;
-}
-
 /* The logger example writes to the console; its lines are shown under the demo as code. */
 .echoed {
   display: grid;
