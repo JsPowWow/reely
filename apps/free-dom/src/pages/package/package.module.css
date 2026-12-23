@@ -100,17 +100,25 @@
   white-space: pre-wrap;
 }
 
-/* Phones: the sheet is tighter, so the first example comes sooner. */
+/* Phones: the sheet runs in one or two lines, so the first demo is on the first screen. */
 @media (max-width: 45em) {
   .name {
     font-size: 2.75rem;
   }
 
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+  }
+
   .facts > div {
-    padding: 0.4rem 0;
+    gap: 0.5rem;
+    padding: 0;
+    border-bottom: 0;
   }
 
   .facts dd {
-    font-size: 1.5rem;
+    font-size: 1.25rem;
   }
 }

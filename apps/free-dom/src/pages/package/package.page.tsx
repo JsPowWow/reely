@@ -28,7 +28,7 @@ const npmHref = (name: PagedPackage): string => `https://www.npmjs.com/package/@
 const dommyDocs: Partial<Record<PagedPackage, string>> = { signals: docHref('signals') };
 
 const Example = ({ example, children }: { example: PackageExample; children?: ReelyNode }): Node => (
-  <section className={exampleCss.example} aria={{ ariaLabelledby: `${example.id}-title` }}>
+  <section className={`${exampleCss.example} ${exampleCss.demoFirst}`} aria={{ ariaLabelledby: `${example.id}-title` }}>
     <header className={exampleCss.exampleHeading}>
       <h2 id={`${example.id}-title`} className={exampleCss.exampleTitle}>
         {() => packageText().examples[example.id].title}
