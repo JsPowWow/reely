@@ -125,3 +125,46 @@ describe('onCleanup', () => {
     expect(released).not.toHaveBeenCalled();
   });
 });
+
+describe('the owner of an effect run', () => {
+  it('releases at once what reaches it after the run is over, though the run registered nothing', () => {
+    const lap = signal(1);
+    const owners: ReturnType<typeof getOwner>[] = [];
+    const released = vi.fn();
+    effect(() => {
+      lap.value;
+      owners.push(getOwner());
+    });
+
+    lap.value = 2;
+    withOwner(() => onCleanup(released), owners[0]);
+
+    expect(released).toHaveBeenCalledOnce();
+  });
+
+  it('releases before the next run, as one batch, what was registered with it between runs', () => {
+    const lap = signal(1);
+    const left = signal('a');
+    const right = signal('a');
+    const seen: string[] = [];
+    let owner = getOwner();
+    effect(() => void seen.push(left.value + right.value));
+    const dispose = effect(() => {
+      lap.value;
+      owner = getOwner();
+    });
+
+    withOwner(
+      () =>
+        onCleanup(() => {
+          left.value = 'b';
+          right.value = 'b';
+        }),
+      owner
+    );
+    lap.value = 2;
+    dispose();
+
+    expect(seen).toEqual(['aa', 'bb']);
+  });
+});

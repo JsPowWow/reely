@@ -1,8 +1,11 @@
+import { hasSome } from '@reely/basics';
+import type { Nullable } from '@reely/utils';
 import { noop, setPrototype } from '@reely/utils';
 
 import { getOwner, OwnerNode, withOwner } from './owner';
 import * as reelx from './reelx.core';
 
+import type { Owner } from './owner';
 import type { ReactiveValue, SignalOptions } from './reelx.core';
 
 export { batch, untracked, type ReactiveValue, type SignalOptions } from './reelx.core';
@@ -45,6 +48,7 @@ export const computed = <T>(fn: () => T): Computed<T> => setPrototype<Computed<T
 export const effect = (fn: (this: { dispose(): void }) => void): (() => void) => {
   const parent = getOwner();
   let disposeRun: () => void = noop;
+  let runOwner: Nullable<Owner> = null;
   let running = false;
   let disposed = false;
   let unsubscribe: () => void = noop;
@@ -53,8 +57,15 @@ export const effect = (fn: (this: { dispose(): void }) => void): (() => void) =>
   // cleanups read and write signals like any code outside the effect: untracked, in one batch
   const releaseRun = (): void => {
     const release = disposeRun;
+    const owner = runOwner;
     disposeRun = noop;
-    reelx.untracked(() => reelx.batch(release));
+    runOwner = null;
+    // most runs register nothing: then no code of the caller runs, and there is nothing to batch
+    if (hasSome(owner) && OwnerNode.holdsAny(owner)) {
+      reelx.untracked(() => reelx.batch(release));
+    } else {
+      release();
+    }
   };
 
   const dispose = (): void => {
@@ -90,6 +101,7 @@ export const effect = (fn: (this: { dispose(): void }) => void): (() => void) =>
     try {
       withOwner((disposeOwner) => {
         disposeRun = disposeOwner;
+        runOwner = getOwner();
         body();
       }, null);
     } finally {
