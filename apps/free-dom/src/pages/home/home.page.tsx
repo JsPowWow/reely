@@ -44,7 +44,7 @@ const standsOn = new Map(sitePackages.map((name) => [name, dependenciesOf(name, 
 
 const plateClass = (name: SitePackage, pointed: SitePackage | null): string => {
   if (!hasSome(pointed)) {
-    return `${css.plate}`;
+    return css.plate;
   }
   if (pointed === name) {
     return `${css.plate} ${css.pointed}`;
