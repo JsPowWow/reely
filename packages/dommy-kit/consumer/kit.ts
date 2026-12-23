@@ -1,5 +1,5 @@
 import { effect } from '@reely/signals';
-import { debounced, flip, hold, later, listen, media, persisted, size, throttled } from '@reely/dommy-kit';
+import { canvasFit, debounced, flip, hold, later, listen, media, persisted, size, throttled } from '@reely/dommy-kit';
 
 export const start = (board: HTMLElement): void => {
   const phone = media('(max-width: 700px)');
@@ -17,6 +17,11 @@ export const start = (board: HTMLElement): void => {
   flip(list.current, () => board.focus());
   const save = debounced((width: number) => localStorage.setItem('width', String(width)), 300);
   listen(board, ['pointerup', 'pointercancel'], (event) => save(event.clientX));
+  const canvas = canvasFit(document.createElement('canvas'));
+  effect(() => {
+    const { ctx, width, height } = canvas.value;
+    ctx.clearRect(0, 0, width, height);
+  });
   hold(board, (down) => (down.isPrimary ? { move: (event) => save(event.clientX), up: save.flush } : undefined), {
     prevent: true,
   });
