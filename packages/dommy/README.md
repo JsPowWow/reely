@@ -1,6 +1,22 @@
 # @reely/dommy
 
+[Live docs](https://reely-free-dom.netlify.app/dommy)
+
 Real DOM from tag factories and JSX, bound to signals. There is no virtual DOM and no re-render: a component runs once, and a signal updates exactly the one text node or attribute bound to it.
+
+## Install
+
+```sh
+npm i @reely/dommy
+```
+
+It has no third-party dependencies, only packages from the same repo: `@reely/basics` (small helpers), `@reely/router` (behind `@reely/dommy/router`) and, as a peer that npm installs with it, `@reely/signals`, so an app holds one signal graph. It ships ES modules with TypeScript types.
+
+It needs TypeScript 5.4 or newer. It runs in browsers with `AbortSignal.any`, which it uses to release listeners: Chrome and Edge 116+, Firefox 124+, Safari 17.4+ (Baseline 2024), and in Node 22+.
+
+## A complete example
+
+A character counter, the whole program in one `main.tsx`:
 
 ```tsx
 import { mount, signal } from '@reely/dommy';
@@ -17,41 +33,35 @@ mount(document.body, () => (
 
 Each keystroke changes the text of one text node inside `<output>`; nothing else in the page is touched.
 
-## Install
+## TypeScript and JSX setup
 
-```sh
-npm i @reely/dommy
-```
-
-It has no third-party dependencies, only packages from the same repo: `@reely/basics` (small helpers), `@reely/router` (behind `@reely/dommy/router`) and, as a peer that npm installs with it, `@reely/signals`, so an app holds one signal graph. It ships ES modules with TypeScript types.
-
-It runs in browsers with `AbortSignal.any`, which it uses to release listeners: Chrome and Edge 116+, Firefox 124+, Safari 17.4+ (Baseline 2024), and in Node 22+.
-
-### JSX setup
-
-`tsconfig.json`:
+`tsconfig.json`, for TypeScript 5.4 and newer:
 
 ```json
 {
   "compilerOptions": {
+    "target": "es2022",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "strict": true,
     "jsx": "react-jsx",
     "jsxImportSource": "@reely/dommy"
   }
 }
 ```
 
+TypeScript 6 has the first four by default, 5.x does not: without them it cannot find `@reely/dommy/jsx-runtime`. A project that runs in Node without a bundler takes `"module": "nodenext"` in place of the two module options.
+
 esbuild: `--jsx=automatic --jsx-import-source=@reely/dommy`. Vite takes the same two options from `tsconfig.json`.
 
-### Development warnings
+## Contents
 
-dommy is silent by default. In development, give it a logger, and it warns of what it would pass over: a repeated key in `For`, a bound child that is a node, a prop it cannot set, and, with `warnUnowned`, [a binding nothing will release](#releasing-bindings). `npm i @reely/logger`, then once, before the first view:
+- Views: [Elements](#elements), [Custom elements and events](#custom-elements-and-events), [Components](#components), [SVG](#svg)
+- State: [Signals](#signals), [Bindings](#bindings), [Lists](#lists), [Conditions](#conditions), [Async](#async)
+- Lifetime and failures: [Mount and clean up](#mount-and-clean-up), [Errors](#errors), [Development warnings](#development-warnings), [Testing a view](#testing-a-view)
+- Around the core: [Coming from React or Solid](#coming-from-react-or-solid), [Router](#router), [Kit](#kit), [State machines](#state-machines), [Security](#security), [Advanced topics](#advanced-topics)
 
-```ts
-import { defineDommyConfig } from '@reely/dommy';
-import { scopedLogger } from '@reely/logger';
-
-defineDommyConfig({ useLogger: true, logger: scopedLogger(), warnUnowned: true });
-```
+With live demos: [Getting started](https://reely-free-dom.netlify.app/dommy/docs/getting-started), [all docs topics](https://reely-free-dom.netlify.app/dommy/docs), [API reference](https://reely-free-dom.netlify.app/dommy/api), [reely built step by step](https://reely-free-dom.netlify.app/dommy/evolution).
 
 ## Elements
 
@@ -91,7 +101,7 @@ const form = (
 - `styles={{ marginTop: '1rem', '--accent': 'red' }}` sets inline styles, custom properties included.
 - `aria={{ role: 'status', ariaLabel: 'Cart total' }}` sets `role` and `aria-*` attributes. A true/false state, such as `ariaPressed` or `ariaExpanded`, also takes a boolean: `ariaPressed: on` renders `aria-pressed="true"` or `"false"`.
 - Handler props take a function, named the DOM way (`onkeydown`) or in camelCase with every word capitalised, as in React (`onKeyDown`, `onPointerMove`; `dblclick` is `onDblClick`). The event and `event.currentTarget` are typed by the element. For listener options, pass `{ handleEvent, once, capture, passive, signal }` instead of the function, and an array for several listeners. A string is never rendered as an inline handler. `on:` before a name listens to exactly that event, its case and dashes kept ([Custom elements and events](#custom-elements-and-events)).
-- `elementRef` gets the element: an object from `createObjectReference()` of `@reely/basics`, or a function `(element) => void`.
+- `elementRef` gets the element: an object from `createObjectReference()` of `@reely/basics`, or a function `(element) => void`. A property that takes an object, such as a `<video>`'s `srcObject`, is set through it.
 - Text is always inserted as text, so user input cannot become markup.
 
 ## Custom elements and events
@@ -290,7 +300,7 @@ playlist.value = [...playlist.value].sort((one, other) => other.plays - one.play
 
 `track()` and `index()` follow later updates of that key. `each` is a list that changes: a signal or `computed` kept in a variable, or a getter (`each={() => race.value.laps}`). A list that never changes is a `.map()`. Written in place inside JSX, `signal(...)` or `computed(...)` leaves the item `unknown`, a limit of TypeScript. If `by` or a row throws during an update, the error is rethrown and the list stays as it was.
 
-- Keys must differ. Of the items with one key, only the first gets a row; the rest are left out, with no error. The only report is a warning through the [dommy logger](#releasing-bindings), when one is set: `defineDommyConfig({ useLogger: true, logger })`.
+- Keys must differ. Of the items with one key, only the first gets a row; the rest are left out, with no error. The only report is a warning through the [dommy logger](#development-warnings), when one is set: `defineDommyConfig({ useLogger: true, logger })`.
 - Items are compared by `Object.is`, so an item changed in place is not a change: its row can move, but it keeps showing what it showed (until a binding in it runs again for another signal, `index()` included). Give a changed item a new object.
 
 A row is built once, so what it makes from the item while it is built, such as `track().tags.map(…)`, stays when the item of that key is replaced by a new object. Wrap that part in `Keyed`, or read the getter inside each binding:
@@ -449,6 +459,8 @@ unmount(); // the timer stops, the bindings are released, the view is gone
 
 A row of `For` and a function branch of `Show`, `Keyed` or `Await` run their cleanups when they go away.
 
+Bindings are released by their owner, not collected as garbage when their nodes leave the document. A node built outside any owner (at module level, or in an event handler and appended by hand) keeps its bindings as long as their signals live: build views inside `mount`, show nodes that come and go through `Show`, `Keyed`, `For` or `Await`, and put a node that must live at module level under `withOwner(fn)`. There is no mount hook either: a component runs before its nodes are in the document. [Releasing bindings and lifecycle hooks](https://reely-free-dom.netlify.app/dommy/docs/advanced).
+
 ## Errors
 
 A view is built once, so what throws while it is built is thrown by `mount`, which appends nothing and releases what it had subscribed. Later, a binding or an effect runs inside the write that triggers it, so what it throws is thrown by that write: `count.value = 2`, `set`, `update`, or the end of the `batch` around them. A write in an event handler throws in that handler, which the browser reports as uncaught.
@@ -482,55 +494,22 @@ effect(() => {
 });
 ```
 
+## Development warnings
+
+dommy is silent by default. In development, give it a logger, and it warns of what it would pass over: a repeated key in `For`, a bound child that is a node, a prop it cannot set, and, with `warnUnowned`, [a binding nothing will release](#mount-and-clean-up). `npm i @reely/logger`, then once, before the first view:
+
+```ts
+import { defineDommyConfig } from '@reely/dommy';
+import { scopedLogger } from '@reely/logger';
+
+defineDommyConfig({ useLogger: true, logger: scopedLogger(), warnUnowned: true });
+```
+
+`warnUnowned` is off by default, since a view built at module level and mounted later is a fair case.
+
 ## Testing a view
 
-A test needs no browser and no helper library: mount the view on an element, write a signal, read the DOM. Bindings run synchronously, so there is nothing to await. With [Vitest](https://vitest.dev) and jsdom (`npm i -D vitest jsdom`), and the two [JSX options](#jsx-setup) of the app:
-
-```js
-// vitest.config.js
-export default {
-  test: { environment: 'jsdom' },
-};
-```
-
-```tsx
-import { mount, signal } from '@reely/dommy';
-import type { Signal } from '@reely/dommy';
-import { subscriberCount } from '@reely/signals/testing';
-import { expect, it } from 'vitest';
-
-const TicketTotal = ({ tickets }: { tickets: Signal<number> }): Node => (
-  <p>
-    Tickets: {tickets}, total €{() => tickets.value * 12}
-  </p>
-);
-
-/** The DOM writes `change` makes under `root`. */
-const writesOf = (root: Node, change: () => void): MutationRecord[] => {
-  const observer = new MutationObserver(() => undefined);
-  observer.observe(root, { subtree: true, childList: true, attributes: true, characterData: true });
-  change();
-  const records = observer.takeRecords();
-  observer.disconnect();
-  return records;
-};
-
-it('rewrites the two texts that changed, and releases its signal when it goes', () => {
-  const tickets = signal(1);
-  const host = document.createElement('div');
-  const dispose = mount(host, () => <TicketTotal tickets={tickets} />);
-
-  const writes = writesOf(host, () => (tickets.value = 2));
-
-  expect(host.textContent).toBe('Tickets: 2, total €24');
-  expect(writes.map((write) => write.type)).toEqual(['characterData', 'characterData']);
-  expect(subscriberCount(tickets)).toBe(2);
-  dispose();
-  expect(subscriberCount(tickets)).toBe(0);
-});
-```
-
-`subscriberCount` says who still reads a signal: after `dispose()` it is 0, or the view left something behind.
+A test needs no browser and no helper library: mount the view on an element, write a signal, read the DOM. Bindings run synchronously, so there is nothing to await. `subscriberCount` of `@reely/signals/testing` says who still reads a signal: after `dispose()` it is 0, or the view left something behind. The setup with Vitest and jsdom, and a test that counts the DOM writes: [Testing a view](https://reely-free-dom.netlify.app/dommy/docs/testing).
 
 ## SVG
 
@@ -598,7 +577,7 @@ Helpers for the browser, each stopping with the render that created it, live in 
 
 ## State machines
 
-A machine of [`@reely/state-machine`](../state-machine/README.md) has no signals of its own; a signal that follows its `stateChanged` makes the view follow it. Create it while rendering, so `onCleanup` unsubscribes with the view:
+A machine of [`@reely/state-machine`](https://github.com/JsPowWow/reely/tree/main/packages/state-machine#readme) has no signals of its own; a signal that follows its `stateChanged` makes the view follow it. Create it while rendering, so `onCleanup` unsubscribes with the view:
 
 ```tsx
 import { Keyed, onCleanup, signal } from '@reely/dommy';
@@ -630,151 +609,6 @@ const Player = ({ player }: { player: Followed<Playback> & { send(type: 'toggle'
 ```
 
 A transition to the same state leaves the signal as it is. What the view shows of the context is best kept in signals inside the context itself: actions write them, and the view reads them as any other signal.
-
-## Advanced topics
-
-The questions that come up once the basics work. Each answer is checked in `src/lib/advanced.topics.spec.tsx`.
-
-### DOM attributes vs. properties
-
-Live state (`value`, `checked`, `selected`, `indeterminate`, `muted`) is set as a property, so a form shows it and a bound change is not lost to a user edit. So are the defaults a form reset returns to (`defaultValue`, `defaultChecked`, `defaultSelected`, `defaultMuted`). A boolean goes through the element's property of that name (`autoplay`, `noValidate`). Everything else is an attribute (`className` → `class`, `htmlFor` → `for`), a read-only `list` included. Props take no property that is no attribute: not `textContent` or `innerHTML` (children are the content), not `scrollTop` or a read-only one such as `tagName`. A property that has no attribute and takes an object goes through `elementRef`, which gets the element before its props:
-
-```tsx
-const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-
-const camera = <video autoplay elementRef={(video) => (video.srcObject = stream)} />;
-```
-
-### Why can't a signal hold a DOM node?
-
-A bound child is text: `{name}` writes `name.value` into one text node. TypeScript rejects a signal of nodes as a child; from JavaScript the node renders as `[object HTMLElement]` and the dommy logger reports it. To switch nodes, use `Show` (by truthiness) or `Keyed` (by value); each place gets nodes of its own.
-
-```tsx
-import { Show, signal } from '@reely/dommy';
-
-const onSale = signal(false);
-
-const price = (
-  <p>
-    Price:{' '}
-    <Show when={onSale} fallback={() => '€40'}>
-      {() => <mark>€32 on sale</mark>}
-    </Show>
-  </p>
-);
-```
-
-### Signal granularity
-
-A binding runs again when any signal it read changes, so a signal of a whole object rewrites every binding that reads any of its fields. Prefer a signal per field that changes on its own. When the object stays one signal, read a field through a `computed`: it passes a change on only when its result differs.
-
-```ts
-import { computed, signal } from '@reely/dommy';
-
-const profile = signal({ name: 'Maria Silva', avatarUrl: '/avatars/maria.png' });
-const name = computed(() => profile.value.name); // a new avatar does not reach name bindings
-```
-
-### The scope of DOM updates
-
-Typing into a field does not rebuild the paragraph that shows it: a function child renders text only, and `Show` keeps its branch while the truthiness of `when` stays, so typing a code rewrites only the text node bound to it:
-
-```tsx
-import { Show, signal } from '@reely/dommy';
-
-const coupon = signal('');
-
-const hint = (
-  <Show when={() => coupon.value.trim() !== ''} fallback={() => <p>Have a coupon? Enter it above.</p>}>
-    {() => (
-      <p>
-        <b>{coupon}</b> will be applied at checkout
-      </p>
-    )}
-  </Show>
-);
-```
-
-### Conditional bindings
-
-A binding, `computed` or `effect` depends on the signals its last run read. `` () => (delivery.value === 'pickup' ? 'Free' : `€${shipping.value}`) `` does not run for `shipping` while the delivery is `pickup`, and runs for it again once it is not.
-
-### Advanced state derivation
-
-An effect can write several signals from one source, and a timer released by `onCleanup` delays one; [`@reely/dommy-kit`](https://www.npmjs.com/package/@reely/dommy-kit) covers the timed derivations in one call each (`later`, `throttled`, `persisted`):
-
-```ts
-import { effect, onCleanup, signal } from '@reely/dommy';
-
-const email = signal('maria.silva@example.com');
-const user = signal('');
-const domain = signal('');
-const saved = signal('');
-
-effect(() => {
-  [user.value = '', domain.value = ''] = email.value.split('@');
-});
-effect(() => {
-  const address = email.value;
-  const timer = setTimeout(() => (saved.value = address), 1000); // saves a second after typing stops
-  onCleanup(() => clearTimeout(timer)); // the next change cancels the pending save
-});
-```
-
-A stream of every value (`for await`) is not provided: an effect already sees every change, synchronously.
-
-### Self-referencing in effects
-
-A run of an effect does not hear what it writes itself: the write does not run the effect again, so an effect that writes a signal it reads settles instead of looping. A later write from outside is heard again, so an effect that clamps `volume` to 100 clamps every later write too. To count without following the count, write it with `update`, which reads it untracked:
-
-```ts
-import { effect, signal } from '@reely/dommy';
-
-const playing = signal(false);
-const plays = signal(0);
-
-effect(() => {
-  if (playing.value) plays.update((n) => n + 1); // resetting `plays` does not re-run it
-});
-```
-
-To read a signal without depending on it, use `untracked` or `.peek()`. Two effects that each write what the other reads would run forever; after 100 waves of writes the flush stops and throws a cycle error instead of hanging the page.
-
-### Releasing bindings
-
-reely has no garbage collection of bindings, so nothing is dropped behind your back: a view keeps its bindings while it is built, before it is connected, and across an `await`. They are released by the owner instead: `mount` returns the dispose, and a row of `For` or a function branch of `Show`, `Keyed` or `Await` releases what was created in it (computeds and effects included) when it goes away.
-
-The cost is the other side: a node built outside any owner (at module level, or in an event handler and appended by hand) keeps its bindings as long as their signals live. Build views inside `mount`, and show nodes that come and go through `Show`, `Keyed`, `For` or `Await`; a node that must live at module level goes under `withOwner(fn)`, whose dispose releases it.
-
-To find such a node, turn on `warnUnowned` of the [development warnings](#development-warnings): dommy then warns of the first binding made outside any owner. It is off by default, since a view built at module level and mounted later is a fair case. A node made in an event handler goes under an owner with `mount`, whose dispose takes it out and releases it:
-
-```tsx
-import { mount, signal } from '@reely/dommy';
-
-const unread = signal(3);
-const list = document.createElement('ul');
-
-document.querySelector('button')?.addEventListener('click', () => {
-  // `list.append(<li>{unread}</li>)` would warn: nothing would ever release that binding
-  const remove = mount(list, () => <li>Inbox ({unread})</li>);
-  setTimeout(remove, 5000);
-});
-```
-
-### Lifecycle hooks
-
-A component runs once and returns its nodes before they are in the document; there is no mount hook. What must run once the view is connected, such as focusing a field or measuring a node, goes in a timer: it runs after the render that called it, and `onCleanup` cancels it if the view is disposed first (`later(0, fn)` of `@reely/dommy-kit` does both). The cleanup side is `onCleanup`, which runs when the owner lets the view go; a node that leaves the document some other way (moved by hand, or by outside code) is not noticed, and only a custom element's `disconnectedCallback` sees that. Effects run synchronously, so a signal written in a component is seen at once, not in a later cycle.
-
-```tsx
-import { input, onCleanup } from '@reely/dommy';
-
-const Search = (): Node => {
-  const field = input({ type: 'search' }); // a factory gives the element type; a JSX tag is a `Node`
-  const timer = setTimeout(() => field.focus());
-  onCleanup(() => clearTimeout(timer));
-  return field;
-};
-```
 
 ## Router
 
@@ -822,6 +656,19 @@ navigate(href('/messages/:id', { id: '42' }));
 - `keep={['lang']}` names the query params that are settings, not pages: routes never see them, every move keeps them in the address, and switching one (`navigate(sameUrlWithNewLang, { replace: true })`) shows no new page, so the reader's language or currency stays as they move and a copied link opens the same way.
 - `history={memoryHistory('/help')}` gives a widget pages of its own without touching the address bar; `followLinks(widget, history.navigate)` hands it the widget's links, `history.path()` is the path it shows and `history.loading()` says its next page is loading.
 - `pageLoading()` says the next page is loading, from anywhere in the app: `<progress hidden={() => !pageLoading()} />` in the header; the page shown stays until it has loaded.
+
+## Advanced topics
+
+The questions that come up once the basics work are answered on the docs site, with live demos: [Advanced topics](https://reely-free-dom.netlify.app/dommy/docs/advanced).
+
+- Conditional bindings: a binding depends on what its last run read.
+- DOM attributes vs. properties.
+- Why a signal cannot hold a DOM node.
+- Signal granularity, and the scope of DOM updates.
+- Derived state: one effect writing several signals, delayed writes. A stream of every value (`for await`) is not provided: an effect already sees every change, synchronously.
+- Effects that write what they read.
+- Releasing bindings.
+- Lifecycle hooks.
 
 ## Changelog
 
