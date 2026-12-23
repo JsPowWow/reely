@@ -113,10 +113,12 @@ export const For = <T>({ each, by, children }: ForProps<T>): DocumentFragment =>
   };
 
   const rebuild = (items: readonly T[]): void => {
-    const oldPositions = new Map(Array.from(rows.keys(), (itemKey, position) => [itemKey, position]));
     const next = new Map<PropertyKey, Row<T>>();
     const built: Row<T>[] = [];
-    const kept: { row: Row<T>; value: T; position: number }[] = [];
+    // in step with `next`: its rows, what they show now, and where they stood (-1 for a new one)
+    const ordered: Row<T>[] = [];
+    const values: T[] = [];
+    const oldPositions: number[] = [];
     try {
       for (const value of items) {
         const itemKey = by(value);
@@ -128,20 +130,26 @@ export const For = <T>({ each, by, children }: ForProps<T>): DocumentFragment =>
         if (isNil(row)) {
           row = createRow(value, next.size);
           built.push(row);
+          oldPositions.push(-1);
         } else {
-          kept.push({ row, value, position: next.size });
+          oldPositions.push(row.index.peek());
         }
         next.set(itemKey, row);
+        ordered.push(row);
+        values.push(value);
       }
     } catch (error) {
       forEachSettled(built, (row) => row.dispose());
       throw error;
     }
     // written only once every new row exists, so an update that throws changes nothing
-    for (const { row, value, position } of kept) {
-      row.item.value = value;
-      row.index.value = position;
-    }
+    values.forEach((value, position) => {
+      const row = ordered[position];
+      if (hasSome(row)) {
+        row.item.value = value;
+        row.index.value = position;
+      }
+    });
 
     for (const [itemKey, row] of rows) {
       if (!next.has(itemKey)) {
@@ -150,17 +158,14 @@ export const For = <T>({ each, by, children }: ForProps<T>): DocumentFragment =>
       }
     }
 
-    const ordered = Array.from(next.keys());
-    const staying = findStaying(ordered.map((itemKey) => oldPositions.get(itemKey) ?? -1));
-    const fromLast = Array.from(next.values(), (row, i) => ({ row, stays: staying.has(i) })).reverse();
+    const staying = findStaying(oldPositions);
     keepFocus(end, () => {
-      let anchor: Node = end;
-      for (const { row, stays } of fromLast) {
-        if (!stays) {
+      ordered.reduceRight<Node>((anchor, row, position) => {
+        if (!staying.has(position)) {
           insertBefore(anchor, rangeOf(row.first, row.last));
         }
-        anchor = row.first;
-      }
+        return row.first;
+      }, end);
     });
     rows = next;
   };
