@@ -2,6 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://reely-free-dom.netlify.app/</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/dommy</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/dommy/api</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/dommy/docs</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/dommy/docs/getting-started</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/dommy/docs/elements</loc></url>
