@@ -2,7 +2,7 @@
 
 [Live docs](https://reely-free-dom.netlify.app/dommy-kit)
 
-Browser helpers over [`@reely/signals`](https://www.npmjs.com/package/@reely/signals): a media query, an element's size, a canvas fitted to the screen, throttling, debouncing, storage, typed listeners, pointer holds, timers and FLIP moves. Each one that listens or times registers its release with the current owner, so it stops with the [`@reely/dommy`](https://www.npmjs.com/package/@reely/dommy) render, effect run or `withOwner` that created it; call them while rendering, since outside an owner nothing releases them. `debounced` holds nothing but its waiting call, so it works at module level too. Tree-shakeable: an app ships only the helpers it imports.
+Browser helpers over [`@reely/signals`](https://www.npmjs.com/package/@reely/signals): a media query, an element's size, a canvas fitted to the screen, throttling, debouncing, storage, typed listeners, pointer holds, timers and FLIP moves. Whatever a helper listens to or schedules is released with its owner, which releases what was created under it: a [`@reely/dommy`](https://www.npmjs.com/package/@reely/dommy) render, an effect run or `withOwner`. So call the helpers while rendering: outside an owner nothing releases them. `debounced` holds only its waiting call, so it works at module level too. Tree-shakeable: an app ships only the helpers it imports.
 
 ```sh
 npm i @reely/dommy @reely/dommy-kit
@@ -43,18 +43,18 @@ hold(board, () => {
 effect(() => console.log(phone.value, theme.value, width.value));
 ```
 
-- `media(query)`, `size(element)` and `throttled(source, ms)` give computeds. `size` measures the element at once, or, for one a render has yet to insert, once the render is in, so a canvas has its size in the first frame. Without `ResizeObserver` (jsdom, an old browser), `size` keeps that measured size and follows nothing.
+- `media(query)`, `size(element)` and `throttled(source, ms)` return computeds. `size` measures the element at once, or, if the render has not inserted it yet, right after it has, so a canvas has its size in the first frame. Without `ResizeObserver` (jsdom, an old browser), `size` keeps that measured size and follows nothing.
 - `canvasFit(canvas)` keeps a canvas sharp, as below.
-- `persisted(key, initial, { storage, is, onSaveError })` gives a signal, written to the storage only when it changes; what is read back must be of the kind of `initial`, or pass `is` to check it, which a nullable value (`persisted<string | null>('user', null, { is })`) must name; a storage that throws leaves it working in memory, and `onSaveError` hears the error. Signals on one key and storage object in a tab stay in step. It follows writes from other tabs, and resets to `initial` when one clears the storage, only for a real storage area (`localStorage` by default, `sessionStorage`). A wrapper of your own that takes an optional `is` can pass it on as `{ is }`; it then answers for a nullable value itself.
-- `debounced(fn, ms)` calls `fn` with the latest arguments once the calls stop for `ms`; `.flush()` makes the waiting call now, `.cancel()` drops it, and so does disposing the view that made it, after which calls are ignored; to save on the way out instead, `onCleanup(save.flush)` after it.
-- `listen(target, type, handler, options)` types the event by target and returns the function that removes it; `type` can be a list (`['pointerup', 'pointercancel']`).
-- `hold(element, press, { prevent })` holds a press: `press` gets the `pointerdown` and returns `{ move, up }` for this press, or nothing to leave it alone. The pointer is captured, so its moves and release reach `element` off it too, and `up` runs once, on `pointerup`, `pointercancel` or a lost capture. One pointer at a time. `prevent: true` calls `preventDefault()` on the `pointerdown` of each press it holds, so the browser fires no `mousedown` for it. Give `element` `touch-action: none`, or a touch pans the page and cancels the press.
-- `later(ms, fn)` runs `fn` once after `ms`, unless the view is disposed or the effect runs again first; it returns its own cancel. `later(0, fn)` runs after the render is in the document.
-- `flip(container, change, options)` animates the direct children `change` moved, not those it added, each from where it is seen, so a reorder that lands mid-move does not jump. Nothing moves under reduced motion, or for a child with no box before or after (a hidden list, a row `change` shows). Without a `container` (a ref not yet set) `change` just runs.
+- `persisted(key, initial, { storage, is, onSaveError })` returns a signal, written to the storage only when it changes. A stored value is used only if it has the same type as `initial`, or passes `is` when you give one; `is` is required for a nullable value (`persisted<string | null>('user', null, { is })`). If the storage throws, the signal keeps working in memory, and a failed write is passed to `onSaveError`. Signals on one key and storage object in a tab stay in step. It follows writes from other tabs, and resets to `initial` when one clears the storage, only for a real storage area (`localStorage` by default, `sessionStorage`). A wrapper of your own can pass its optional `is` on as `{ is }`; checking nullable values is then up to the wrapper.
+- `debounced(fn, ms)` calls `fn` with the latest arguments once the calls stop for `ms`; `.flush()` makes the waiting call now and `.cancel()` drops it. Disposing its owner drops it too, and later calls are ignored; to make the call on the way out instead, register `onCleanup(save.flush)` after creating it.
+- `listen(target, type, handler, options)` types the event by target and returns a function that removes the listener; `type` can be a list (`['pointerup', 'pointercancel']`).
+- `hold(element, press, { prevent })` holds a press: `press` gets the `pointerdown` and returns `{ move, up }` for this press, or nothing to leave it alone. The pointer is captured, so its moves and release reach `element` off it too, and `up` runs once, on `pointerup`, `pointercancel` or a lost capture. One pointer at a time. `prevent: true` calls `preventDefault()` on the `pointerdown` of each press it holds, so the browser fires no `mousedown` for it. `hold` returns a function that stops it. Give `element` `touch-action: none`, or a touch pans the page and cancels the press.
+- `later(ms, fn)` runs `fn` once after `ms`, unless its owner is disposed first (in an effect, the next run does that); it returns a function that cancels it. With `0`, `fn` runs after the render is in the document.
+- `flip(container, change, options)` runs `change` and animates the direct children it moved (not those it added). Each starts from where it is on screen, so a reorder during an earlier animation does not jump. Nothing is animated under reduced motion, or for a child that is not laid out before or after the change (a hidden list, a row that `change` reveals). Without a `container` (a ref not yet set), `change` just runs.
 
 ## A canvas sized to its box and the screen
 
-`canvasFit(canvas)` gives a computed of `{ ctx, width, height, dpr }`. It keeps the bitmap at `width × dpr` by `height × dpr` pixels and the 2d context scaled by `dpr`, so drawing is in CSS pixels and stays sharp. A new fit, after the box or the screen's pixel ratio changes, clears the canvas: draw in an effect that reads the signal.
+`canvasFit(canvas)` returns a computed of `{ ctx, width, height, dpr }`, called the fit; `dpr` is the screen's device pixel ratio. It keeps the bitmap at `width × dpr` by `height × dpr` pixels and the 2d context scaled by `dpr`, so you draw in CSS pixels and the result stays sharp. When the box or the pixel ratio changes, a new fit clears the canvas, so draw in an effect that reads the computed.
 
 ```ts
 import { effect, signal } from '@reely/dommy';
@@ -72,7 +72,7 @@ effect(() => {
 });
 ```
 
-- Give the canvas its size in CSS. One without it takes its box from the bitmap, so `canvasFit` sets `style.width` and `style.height` to the box it had, and it no longer follows anything.
+- Give the canvas its size in CSS. Without one, its box follows the bitmap, so `canvasFit` fixes `style.width` and `style.height` at the size it had, and the canvas no longer resizes with the page.
 - `width` and `height` are 0 until the canvas has a box, such as one a render has yet to insert. A box that goes (`display: none`) keeps the last fit and the drawing.
 - Without `ResizeObserver`, the canvas is fitted once, to the box it has then.
 - Without `matchMedia`, `dpr` stays as it was on creation. A canvas that gives no 2d context makes `canvasFit` throw, so a canvas already used for WebGL is not for it.
@@ -81,7 +81,7 @@ effect(() => {
 
 ### A keyed list whose rows glide
 
-Give the list an object ref and make each write that reorders it through `flip`. `flip` measures around the call, so the write must reach the DOM inside it: not in a `batch` that is still open.
+Give the list an object ref and make each write that reorders it inside `flip`. `flip` measures before and after the call, so the write must reach the DOM during it: do not call `flip` inside a `batch`.
 
 ```ts
 import { For, li, ol, signal } from '@reely/dommy';
