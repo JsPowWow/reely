@@ -13,8 +13,7 @@ export default defineConfig(() => ({
       tsconfigPath: './tsconfig.lib.json',
       // one declaration file per entry, with the private @reely helpers inlined, so the
       // published types import nothing a consumer cannot install
-      rollupTypes: true,
-      bundledPackages: ['@reely/utils', '@reely/logger'],
+      bundleTypes: { bundledPackages: ['@reely/utils', '@reely/logger'] },
     }),
   ],
   build: {

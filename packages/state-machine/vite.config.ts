@@ -14,9 +14,8 @@ export default defineConfig(() => ({
     dts({
       entryRoot: 'src',
       tsconfigPath: './tsconfig.lib.json',
-      rollupTypes: true,
+      bundleTypes: { bundledPackages: ['@reely/utils'] },
       // the private @reely/utils is bundled, never imported
-      bundledPackages: ['@reely/utils'],
     }),
   ],
   build: {
