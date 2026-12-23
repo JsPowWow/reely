@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://reely-free-dom.netlify.app/sitemap.xml
