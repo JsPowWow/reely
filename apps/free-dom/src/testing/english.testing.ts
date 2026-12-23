@@ -2,8 +2,8 @@ import { isInstanceOf } from '@reely/utils';
 
 import { sitePackages } from '../site/site.packages';
 
-// code is not prose; `lang="en"` marks text quoted from the source, `translate="no"` a name that stays as it is
-const skipped = 'code, pre, script, style, [lang="en"], [translate="no"]';
+// code is not prose; `lang="en"` marks what stays English: text quoted from the source, identifiers, names
+const skipped = 'code, pre, script, style, [lang="en"]';
 
 const spokenAttributes = ['aria-label', 'placeholder', 'title', 'alt'];
 

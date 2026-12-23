@@ -172,7 +172,7 @@ export const ApiReference = ({ name, page = false }: { name: SitePackage; page?:
                 .filter((entry) => entry.family === '')
                 .map((entry) => (
                   <li>
-                    <a href={`#${entry.name}`} translate='no'>
+                    <a href={`#${entry.name}`} lang='en'>
                       {entry.name}
                     </a>
                   </li>

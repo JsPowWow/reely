@@ -47,7 +47,7 @@ export const MemoryCard = ({
           <span className={css.face} aria={{ ariaHidden: 'true' }}>
             {mapNullable(packageGlyph, name)}
             <span className={css.scope}>@reely/</span>
-            <span className={css.name} translate='no'>
+            <span className={css.name} lang='en'>
               {face}
             </span>
           </span>

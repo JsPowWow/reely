@@ -100,6 +100,8 @@ export const ru = {
   'Slide {slide}': 'Слайд {slide}',
   'Read from the page: {text}': 'Прочитано со страницы: {text}',
   'not in the document': 'ещё не в документе',
+  'Rate the ride': 'Оцените поездку',
+  '{star} of 5': '{star} из 5',
   // dommy
   Username: 'Имя пользователя',
   '{count} character left': (values: WordValues): string =>
