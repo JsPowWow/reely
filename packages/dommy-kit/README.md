@@ -8,6 +8,8 @@ npm i @reely/dommy @reely/dommy-kit
 
 `@reely/signals` is a peer dependency of both, installed with them: the kit and dommy share one signal graph and one owner.
 
+It runs in browsers with `AbortSignal.any`, which `listen` and the helpers built on it use: Chrome and Edge 116+, Firefox 124+, Safari 17.4+ (Baseline 2024), and in Node 22+.
+
 ```ts
 import { effect, signal } from '@reely/dommy';
 import { debounced, flip, hold, later, listen, media, persisted, size, throttled } from '@reely/dommy-kit';
