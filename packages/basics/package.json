@@ -1,6 +1,6 @@
 {
   "name": "@reely/basics",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Small general helpers for TypeScript: typed, total over their inputs, tree-shakeable, no dependencies.",
   "keywords": [
     "type-guards",

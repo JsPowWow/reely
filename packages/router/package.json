@@ -1,6 +1,6 @@
 {
   "name": "@reely/router",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "description": "A small typed router for any web app: routes from path patterns, lazy pages, links and history taken over, scroll and focus kept, no framework.",
   "keywords": [
     "router",
