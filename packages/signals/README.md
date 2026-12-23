@@ -22,6 +22,7 @@ batch(() => {
   tickets.value += 1;
 });
 untracked(() => tickets.value); // reads without subscribing; same as `tickets.peek()`
+effect(() => console.log(`${tickets} tickets`)); // `${tickets}`, `+tickets`, `JSON.stringify` read like `.value`, as in Preact
 
 // the style of Angular works as well: a signal and a computed are functions
 tickets(); // reads, as `tickets.value` does
