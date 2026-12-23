@@ -42,6 +42,17 @@ It runs in browsers with `AbortSignal.any`, which it uses to release listeners: 
 
 esbuild: `--jsx=automatic --jsx-import-source=@reely/dommy`. Vite takes the same two options from `tsconfig.json`.
 
+### Development warnings
+
+dommy is silent by default. In development, give it a logger, and it warns of what it would pass over: a repeated key in `For`, a bound child that is a node, a prop it cannot set, and, with `warnUnowned`, [a binding nothing will release](#releasing-bindings). `npm i @reely/logger`, then once, before the first view:
+
+```ts
+import { defineDommyConfig } from '@reely/dommy';
+import { scopedLogger } from '@reely/logger';
+
+defineDommyConfig({ useLogger: true, logger: scopedLogger(), warnUnowned: true });
+```
+
 ## Elements
 
 Every HTML tag is a factory that returns a real element: props first, children after. JSX compiles to the same calls.
@@ -203,6 +214,25 @@ const progress = (
 ```
 
 A function child renders text; to switch between nodes, use `Show` or `Keyed`. To toggle one class among static ones, bind the whole `className`: `className={() => (flash.value ? 'cell flash' : 'cell')}`, still one attribute write per change. A bound `null` or `undefined` removes the attribute, and clears live state: an empty `value`, `checked` false; every boolean prop (`hidden`, `disabled`, `autoplay`, `noValidate`) takes `true` and `false`, set through the element's property, or as an attribute present or absent where the element has no such property.
+
+## Coming from React or Solid
+
+| There | In dommy |
+| --- | --- |
+| A component runs again (React) | It runs once. `{count}` and `{() => count.value * 2}` stay bound; `{count.value}` is read once |
+| `useState`, `createSignal` | `signal` |
+| `useMemo`, `createMemo` | `computed` |
+| An effect returns its cleanup (React) | `onCleanup` inside `effect`; what an effect returns is [ignored](#errors) |
+| `class`, `for`, `classList` | `className`, `htmlFor`, a bound `className` |
+| `style={{ color: 'red' }}` | `styles={{ color: 'red' }}`, an object only |
+| `ref` | `elementRef` |
+| `strokeWidth` on SVG | `stroke-width`, as SVG writes it |
+| `onChange` on each keystroke (React) | `onInput`; `onChange` is the DOM's `change`, and compiles |
+| `onDoubleClick` | `onDblClick` |
+| `autoFocus`, `autoComplete` | `autofocus`, `autocomplete` |
+| `dangerouslySetInnerHTML`, `innerHTML` | No prop: children are the content, `elementRef` reaches the element |
+| `items.map(…)` with `key` | [`<For each={items} by={…}>`](#lists); `key` is ignored |
+| `when={count > 0}` (Solid) | `when={() => count.value > 0}`: a signal or a getter, not a boolean |
 
 ## Lists
 
@@ -394,6 +424,39 @@ unmount(); // the timer stops, the bindings are released, the view is gone
 ```
 
 A row of `For` and a function branch of `Show`, `Keyed` or `Await` run their cleanups when they go away.
+
+## Errors
+
+A view is built once, so what throws while it is built is thrown by `mount`, which appends nothing and releases what it had subscribed. Later, a binding or an effect runs inside the write that triggers it, so what it throws is thrown by that write: `count.value = 2`, `set`, `update`, or the end of the `batch` around them. A write in an event handler throws in that handler, which the browser reports as uncaught.
+
+There is no error boundary. `Show`, `Keyed` and `For` catch nothing:
+
+| What throws | What is left on screen |
+| --- | --- |
+| A binding | Its text or attribute as it was. It stays bound and runs again on the next change. |
+| A branch of `Show` | An empty place, until the truthiness of `when` changes. |
+| A branch of `Keyed` | An empty place, until the next value. |
+| `by` or a new row of `For` | The list as it was. |
+
+The other bindings and effects of the same write still run, and the first error is rethrown after them. [`@reely/signals`](https://www.npmjs.com/package/@reely/signals) tells the rest: what an effect keeps after a throw, and computeds.
+
+Two places take a view for an error, `catch`:
+
+- [`Await`](#async): a rejected promise, or a `children` that throws.
+- [`Router`](#router): a route that throws or fails to load, a path no route answers, and a page that throws while it is shown. What its bindings throw later goes to the write, as anywhere.
+
+For React and Preact users: an effect returns no cleanup. What it returns is ignored, and TypeScript does not object; register the cleanup with `onCleanup`:
+
+```ts
+import { effect, onCleanup, signal } from '@reely/dommy';
+
+const channel = signal('pit-wall');
+
+effect(() => {
+  const socket = new WebSocket(`wss://race.example/${channel.value}`);
+  onCleanup(() => socket.close()); // not `return () => socket.close()`
+});
+```
 
 ## Testing a view
 
@@ -659,13 +722,10 @@ reely has no garbage collection of bindings, so nothing is dropped behind your b
 
 The cost is the other side: a node built outside any owner (at module level, or in an event handler and appended by hand) keeps its bindings as long as their signals live. Build views inside `mount`, and show nodes that come and go through `Show`, `Keyed`, `For` or `Await`; a node that must live at module level goes under `withOwner(fn)`, whose dispose releases it.
 
-To find such a node, ask dommy to warn of the first binding made outside any owner. It is off by default, since a view built at module level and mounted later is a fair case. A node made in an event handler goes under an owner with `mount`, whose dispose takes it out and releases it:
+To find such a node, turn on `warnUnowned` of the [development warnings](#development-warnings): dommy then warns of the first binding made outside any owner. It is off by default, since a view built at module level and mounted later is a fair case. A node made in an event handler goes under an owner with `mount`, whose dispose takes it out and releases it:
 
 ```tsx
-import { defineDommyConfig, mount, signal } from '@reely/dommy';
-import { scopedLogger } from '@reely/logger';
-
-defineDommyConfig({ useLogger: true, logger: scopedLogger(), warnUnowned: true });
+import { mount, signal } from '@reely/dommy';
 
 const unread = signal(3);
 const list = document.createElement('ul');
