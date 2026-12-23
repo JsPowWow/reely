@@ -25,10 +25,7 @@ const Example = ({ example }: { example: DommyExample }): Node => (
       </h2>
       <p className={exampleCss.claim}>{() => dommyText().examples[example.id].claim}</p>
     </header>
-    <div
-      className={example.layout === 'wide' ? exampleCss.wide : exampleCss.panels}
-      data-layout={example.layout ?? 'split'}
-    >
+    <div className={exampleCss.panels}>
       <DemoWithSource demo={example.Demo} source={example.source} caption={example.file} />
     </div>
   </section>
