@@ -86,7 +86,7 @@ const form = (
 );
 ```
 
-- Props are DOM property names: `className`, `htmlFor`, `tabIndex`, and lowercase where the DOM has them so: `autocomplete`, `autofocus`. `value`, `checked` and other live state are set as properties, after the children, so `<select value="b">` selects its option `b`; attributes go before them.
+- Props are DOM property names: `className`, `htmlFor`, `tabIndex`, and lowercase where the DOM has them so: `autocomplete`, `autofocus`. `value`, `checked` and other live state, and their defaults (`defaultValue`, `defaultChecked`), are set as properties, after the children, so `<select value="b">` selects its option `b`; attributes go before them.
 - `list` and `form`, which the DOM types as elements, take an id: `<input list="cities" />`.
 - `styles={{ marginTop: '1rem', '--accent': 'red' }}` sets inline styles, custom properties included.
 - `aria={{ role: 'status', ariaLabel: 'Cart total' }}` sets `role` and `aria-*` attributes. A true/false state, such as `ariaPressed` or `ariaExpanded`, also takes a boolean: `ariaPressed: on` renders `aria-pressed="true"` or `"false"`.
@@ -236,7 +236,7 @@ const progress = (
 );
 ```
 
-A function child renders text; to switch between nodes, use `Show` or `Keyed`. To toggle one class among static ones, bind the whole `className`: `className={() => (flash.value ? 'cell flash' : 'cell')}`, still one attribute write per change. A bound `null` or `undefined` removes the attribute, and clears live state: an empty `value`, `checked` false; every boolean prop (`hidden`, `disabled`, `autoplay`, `noValidate`) takes `true` and `false`, set through the element's property, or as an attribute present or absent where the element has no such property.
+A function child renders text; to switch between nodes, use `Show` or `Keyed`. To toggle one class among static ones, bind the whole `className`: `className={() => (flash.value ? 'cell flash' : 'cell')}`, still one attribute write per change. A bound `null` or `undefined` removes the attribute, and clears live state and its defaults: an empty `value` or `defaultValue`, `checked` false; every boolean prop (`hidden`, `disabled`, `autoplay`, `noValidate`) takes `true` and `false`, set through the element's property, or as an attribute present or absent where the element has no such property.
 
 ## Coming from React or Solid
 
@@ -637,7 +637,7 @@ The questions that come up once the basics work. Each answer is checked in `src/
 
 ### DOM attributes vs. properties
 
-Live state (`value`, `checked`, `selected`, `indeterminate`, `muted`) is set as a property, so a form shows it and a bound change is not lost to a user edit. A boolean goes through the element's property of that name (`autoplay`, `noValidate`). Everything else is an attribute (`className` → `class`, `htmlFor` → `for`), a read-only `list` included. Props take no property that is no attribute: not `textContent` or `innerHTML` (children are the content), not `scrollTop` or a read-only one such as `tagName`. A property that has no attribute and takes an object goes through `elementRef`, which gets the element before its props:
+Live state (`value`, `checked`, `selected`, `indeterminate`, `muted`) is set as a property, so a form shows it and a bound change is not lost to a user edit. So are the defaults a form reset returns to (`defaultValue`, `defaultChecked`, `defaultSelected`, `defaultMuted`). A boolean goes through the element's property of that name (`autoplay`, `noValidate`). Everything else is an attribute (`className` → `class`, `htmlFor` → `for`), a read-only `list` included. Props take no property that is no attribute: not `textContent` or `innerHTML` (children are the content), not `scrollTop` or a read-only one such as `tagName`. A property that has no attribute and takes an object goes through `elementRef`, which gets the element before its props:
 
 ```tsx
 const stream = await navigator.mediaDevices.getUserMedia({ video: true });
