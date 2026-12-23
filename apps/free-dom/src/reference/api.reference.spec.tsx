@@ -3,6 +3,7 @@ import { noop } from '@reely/utils';
 
 import { chooseLocale } from '../i18n/locale';
 import { textsLoaded } from '../i18n/localized';
+import { typeInto } from '../testing/dom.testing';
 import { ApiReference } from './api.reference';
 
 import type { SitePackage } from '../site/site.packages';
@@ -11,16 +12,23 @@ describe('ApiReference', () => {
   let host: HTMLElement;
   let dispose: VoidFunction = noop;
 
-  const open = (name: SitePackage): void => {
+  const open = (name: SitePackage, page = false): void => {
     host = document.createElement('div');
-    dispose = mount(host, () => <ApiReference name={name} />);
+    dispose = mount(host, () => <ApiReference name={name} page={page} />);
   };
 
   const entry = (id: string): Element | null => host.querySelector(`[id="${id}"]`);
 
+  const hidden = (id: string): boolean => entry(id)?.closest('[hidden]') !== null;
+  const types = (): HTMLDetailsElement | null => host.querySelector('details');
+  const count = (): string | null | undefined => host.querySelector('[role="status"]')?.textContent;
+  const filterBox = (): HTMLInputElement | null => host.querySelector('input[type="search"]');
+  const groups = (): (string | null)[] => Array.from(host.querySelectorAll('h3'), (title) => title.textContent);
+
   afterEach(() => {
     dispose();
     chooseLocale('en');
+    location.hash = '';
   });
 
   it('gives each export an anchor with its signature, summary and source', () => {
@@ -35,13 +43,38 @@ describe('ApiReference', () => {
     expect(host.querySelector('nav a[href="#signal"]')?.textContent).toBe('signal');
   });
 
-  it('lists the functions and values before the types', () => {
+  it('lists the functions and values before the types, which stay folded', () => {
     open('signals');
 
-    const groups = Array.from(host.querySelectorAll('h3'), (title) => title.textContent);
+    expect(groups()).toEqual(['Functions and values', 'Types 5']);
+    expect(types()?.open).toBe(false);
+    expect(types()?.querySelector('[id="Signal"] pre')?.textContent).toContain('interface Signal<T>');
+    expect(host.querySelector('nav a[href="#Signal"]')).toBeNull();
+  });
 
-    expect(groups).toEqual(['Functions and values', 'Types']);
-    expect(entry('Signal')?.querySelector('pre')?.textContent).toContain('interface Signal<T>');
+  it('unfolds the types when the address names one of them', () => {
+    location.hash = '#Signal';
+
+    open('signals');
+
+    expect(types()?.open).toBe(true);
+  });
+
+  it('groups the values of dommy by what they are for, each in its group', () => {
+    open('dommy');
+
+    expect(groups()).toEqual([
+      'Elements',
+      'Lists, conditions and async',
+      'Signals',
+      'Mount and setup',
+      'Router',
+      'Types 50',
+    ]);
+    const groupOf = (id: string): string | null | undefined =>
+      entry(id)?.parentElement?.querySelector('h3')?.textContent;
+    expect(['createElement', 'For', 'signal', 'mount', 'navigate'].map(groupOf)).toEqual(groups().slice(0, 5));
+    expect(host.querySelector('nav a[href="#mount"]')).not.toBeNull();
   });
 
   it('writes the code of a summary as code', () => {
@@ -57,14 +90,29 @@ describe('ApiReference', () => {
     expect(entry('mount')?.textContent).not.toContain('from @reely');
   });
 
-  it('folds the tag factories into one entry per factory type, each tag with its own anchor', () => {
+  it('folds the tag factories into one entry that names them, each tag with its own anchor', () => {
     open('dommy');
 
     expect(entry('div')?.getAttribute('href')).toMatch(/tags\.predefined\.ts#L\d+$/);
-    expect(entry('div')?.closest('article')?.id).toBe('each-DOMElementFactoryFunction');
-    expect(entry('div')?.closest('article')?.querySelector('p')?.textContent).toMatch(/^A tag factory/);
-    expect(host.querySelector('nav a[href="#each-DOMElementFactoryFunction"]')).not.toBeNull();
+    expect(entry('div')?.closest('article')?.id).toBe('tag-factories');
+    expect(entry('circle')?.closest('article')?.id).toBe('tag-factories');
+    expect(entry('tag-factories')?.querySelector('h4')?.textContent).toBe('Tag factories');
+    expect(entry('tag-factories')?.querySelector('p')?.textContent).toMatch(/^A tag factory/);
+    expect(host.querySelector('nav a[href="#tag-factories"]')).not.toBeNull();
     expect(host.querySelector('nav a[href="#div"]')).toBeNull();
+  });
+
+  it('adds nothing to an entry the source leaves without a description', () => {
+    open('dommy');
+
+    expect(entry('ShowProps')?.querySelector('p')).toBeNull();
+  });
+
+  it('heads a page of its own with an h1, its groups and entries a level below', () => {
+    open('dommy', true);
+
+    expect(host.querySelector('h1')?.textContent).toBe('@reely/dommy API');
+    expect(entry('mount')?.querySelector('h3')?.textContent).toBe('mount');
   });
 
   it('labels itself in Russian, and keeps the words from the source marked as English', async () => {
@@ -74,7 +122,77 @@ describe('ApiReference', () => {
     await textsLoaded();
 
     expect(host.querySelector('h3')?.textContent).toBe('Функции и значения');
+    expect(host.querySelector('label')?.textContent).toBe('Фильтр по имени');
     expect(entry('signal')?.querySelector('p')?.getAttribute('lang')).toBe('en');
     expect(entry('signal')?.querySelector('pre')?.getAttribute('lang')).toBe('en');
+  });
+
+  describe('the filter', () => {
+    const type = (value: string): void => typeInto(host, value);
+
+    it('is a labelled search box that counts the names it shows', () => {
+      open('signals');
+
+      expect(host.querySelector(`label[for="${filterBox()?.id}"]`)?.textContent).toBe('Filter by name');
+      expect(count()).toBe('Showing 15 of 15');
+    });
+
+    it('shows only the names that contain what is typed, in any case', () => {
+      open('signals');
+
+      type('SIGNAL');
+
+      expect(hidden('signal')).toBe(false);
+      expect(hidden('effect')).toBe(true);
+      expect(count()).toMatch(/^Showing \d of 15$/);
+      expect(host.querySelector('nav')?.hidden).toBe(true);
+    });
+
+    it('unfolds the types a match is among, and folds them again', () => {
+      open('signals');
+
+      type('SignalOptions');
+      expect(types()?.open).toBe(true);
+      expect(hidden('signal')).toBe(true);
+
+      type('');
+      expect(types()?.open).toBe(false);
+      expect(hidden('signal')).toBe(false);
+    });
+
+    it('narrows the tag factories to the tags that match', () => {
+      open('dommy');
+
+      type('div');
+
+      expect(hidden('div')).toBe(false);
+      expect(hidden('span')).toBe(true);
+      expect(hidden('mount')).toBe(true);
+    });
+
+    it('says when nothing matches', () => {
+      open('signals');
+
+      type('zzz');
+
+      expect(count()).toBe('Nothing matches “zzz”');
+      expect(types()?.hidden).toBe(true);
+    });
+
+    it('is cleared by Escape', () => {
+      open('signals');
+      type('effect');
+
+      filterBox()?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+      expect(filterBox()?.value).toBe('');
+      expect(hidden('signal')).toBe(false);
+    });
+
+    it('is left out of a package with few names', () => {
+      open('logger');
+
+      expect(filterBox()).toBeNull();
+    });
   });
 });
