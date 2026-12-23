@@ -14,4 +14,11 @@ describe('netlify redirects', () => {
     expect(from.indexOf('/assets/*')).toBeGreaterThanOrEqual(0);
     expect(from.indexOf('/assets/*')).toBeLessThan(from.indexOf('/*'));
   });
+
+  it('answers an address that is no page with 404: every page is a file, served before this rule', () => {
+    const catchAll = redirects.find((redirect) => redirect['from'] === '/*');
+
+    expect(catchAll).toMatchObject({ to: '/404.html', status: '404' });
+    expect(catchAll?.['force']).toBeUndefined();
+  });
 });
