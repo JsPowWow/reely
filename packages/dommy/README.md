@@ -25,6 +25,8 @@ npm i @reely/dommy
 
 It has no third-party dependencies, only packages from the same repo: `@reely/basics` (small helpers), `@reely/router` (behind `@reely/dommy/router`) and, as a peer that npm installs with it, `@reely/signals`, so an app holds one signal graph. It ships ES modules with TypeScript types.
 
+It runs in browsers with `AbortSignal.any`, which it uses to release listeners: Chrome and Edge 116+, Firefox 124+, Safari 17.4+ (Baseline 2024), and in Node 22+.
+
 ### JSX setup
 
 `tsconfig.json`:
