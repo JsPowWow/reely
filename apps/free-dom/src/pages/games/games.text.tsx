@@ -58,7 +58,7 @@ const en = {
       summary: 'The code that just ran',
       loading: 'Loading the code…',
       failed: 'The code failed to load.',
-      deal: 'New game: `deal` is taken from any state; `exit` stops the timer.',
+      deal: 'New game: `deal` is taken from any state; leaving `wrongPair`, `exit` turns the pair down.',
       oneUp: 'The first card: one card up is `oneUp`, whose `entry` turns it.',
       ready: 'A pair: no card is left up, so the game is `ready` again.',
       wrongPair: 'No match: `wrongPair` refuses every `turn` until `turnBack`.',
@@ -99,7 +99,7 @@ const en = {
     'state-machine': 'the flow of the game',
     signals: 'reactive state',
     dommy: 'the DOM: cards, counters, dialogs',
-    'dommy-kit': 'the timer',
+    'dommy-kit': 'the timer, saved records',
     logger: 'error reports',
   } satisfies Record<MemoryPackage, string>,
   builtWith:
