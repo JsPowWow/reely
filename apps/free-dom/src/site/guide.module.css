@@ -255,11 +255,9 @@
     white-space: nowrap;
   }
 
-  /* Room for the Netlify badge, which floats over the bottom of the page. */
   .main {
     gap: 1.5rem;
     padding-top: 1.5rem;
-    padding-bottom: 5rem;
   }
 
   .heading {
