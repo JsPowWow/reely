@@ -1,6 +1,7 @@
+import { scopedLogger } from '@reely/logger';
 import { subscriberCount } from '@reely/signals/testing';
 
-import { button, dd, div, dt, For, li, mount, signal, ul } from '../../index';
+import { button, dd, defineDommyConfig, div, dt, For, li, mount, signal, ul } from '../../index';
 
 import type { Signal } from '../../index';
 
@@ -135,6 +136,29 @@ describe('For', () => {
 
     expect(root.activeElement).toBe(focused);
     host.remove();
+  });
+
+  it('renders the first item of a duplicate key, and warns of the rest through the dommy logger', () => {
+    const warn = vi.fn();
+    defineDommyConfig({ useLogger: true, logger: { ...scopedLogger(), warn } });
+
+    const { board } = renderBoard(signal([racer('a', 'Bolt'), racer('a', 'Flash')]));
+
+    expect(textsOf(board)).toEqual(['1. Bolt L1']);
+    expect(warn).toHaveBeenCalledExactlyOnceWith('For: duplicate key a; the item is not rendered');
+    defineDommyConfig({ useLogger: false });
+  });
+
+  it('moves the row of an item changed in place, and leaves its text as it was', () => {
+    const bolt = racer('a', 'Bolt');
+    const racers = signal<readonly Racer[]>([bolt, racer('b')], { equals: false });
+    const board = ul();
+    mount(board, () => For({ each: racers, by: (car) => car.id, children: (car) => li(null, () => car().name) }));
+
+    bolt.name = 'Flash';
+    racers.value = [...racers.value].reverse();
+
+    expect(textsOf(board)).toEqual(['B', 'Bolt']);
   });
 
   it('releases the bindings of a removed row, and of every row when disposed', () => {

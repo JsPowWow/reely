@@ -196,6 +196,9 @@ playlist.value = [...playlist.value].sort((one, other) => other.plays - one.play
 
 `track()` and `index()` follow later updates of that key. `each` is a list that changes: a signal or `computed` kept in a variable, or a getter (`each={() => race.value.laps}`). A list that never changes is a `.map()`. Written in place inside JSX, `signal(...)` or `computed(...)` leaves the item `unknown`, a limit of TypeScript. If `by` or a row throws during an update, the error is rethrown and the list stays as it was.
 
+- Keys must differ. Of the items with one key, only the first gets a row; the rest are left out, with no error. The only report is a warning through the [dommy logger](#releasing-bindings), when one is set: `defineDommyConfig({ useLogger: true, logger })`.
+- Items are compared by `Object.is`, so an item changed in place is not a change: its row can move, but it keeps showing what it showed (until a binding in it runs again for another signal, `index()` included). Give a changed item a new object.
+
 A row is built once, so what it makes from the item while it is built, such as `track().tags.map(…)`, stays when the item of that key is replaced by a new object. Wrap that part in `Keyed`, or read the getter inside each binding:
 
 ```tsx
