@@ -424,6 +424,31 @@ const ring = (
 
 `a`, `title`, `script` and `style` are HTML tags too, so they are always created as HTML elements.
 
+## Security
+
+Safe with data a user typed or a server sent:
+
+- Text children and bound text: they become text nodes, so markup stays text. The exception is the content of `<script>`, which runs, and of `<style>`, which is applied: never put user data there.
+- Attributes that hold plain text or a number: `title`, `alt`, `placeholder`, `value`, `className`, `data-*`, `aria`.
+- A string under an `on*` name, in any casing: it is dropped, so it never becomes an inline handler. Only a function or a listener descriptor listens.
+- `innerHTML` is not a prop (from JavaScript it sets an attribute the browser ignores), so there is no way to parse markup through props.
+
+Not safe: dommy does no sanitising, and writes these as given.
+
+- URLs: `href`, `src`, `action`, `formAction`, and the `data` of `<object>`. A `javascript:` URL runs on a click or a load. Check the protocol first:
+
+```tsx
+const safeHref = (url: string): string =>
+  ['http:', 'https:', 'mailto:'].includes(new URL(url, location.href).protocol) ? url : '#';
+
+const profile = { site: 'javascript:alert(document.cookie)' }; // as a user saved it
+const link = <a href={safeHref(profile.site)}>Website</a>;
+```
+
+- `srcdoc`: a whole HTML document, scripts included, in the page's own origin unless the frame has a `sandbox`.
+- `styles` values: user CSS can cover the page or load a remote image.
+- A whole object spread into props (`<a {...fromServer}>`): it chooses the names as well, `href`, `srcdoc` and `styles` among them. Pick the fields you mean.
+
 ## Kit
 
 Helpers for the browser, each stopping with the render that created it, live in [`@reely/dommy-kit`](https://www.npmjs.com/package/@reely/dommy-kit): `media` follows a media query, `size` an element's box, `throttled` passes at most one change per interval, `persisted` keeps a signal in storage, `listen` adds a typed listener, `later` delays a call, `flip` animates moved children. Its README has recipes: a debounce from `later`, and a storage that reports a failed save.
