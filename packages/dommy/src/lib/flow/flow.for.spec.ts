@@ -277,3 +277,76 @@ describe('For', () => {
     expect(subscriberCount(lap)).toBe(0);
   });
 });
+
+describe('For, an update with the same keys in the same order', () => {
+  it('keeps every node and moves none, and updates only the rows whose item changed', () => {
+    const racers = signal<readonly Racer[]>([racer('a'), racer('b'), racer('c')]);
+    const { board } = renderBoard(racers);
+    const rows = rowsOf(board);
+    const observer = new MutationObserver(() => undefined);
+    observer.observe(board, { childList: true, characterData: true, subtree: true });
+
+    racers.value = [racer('a'), racer('b', 'Bolt'), racer('c')];
+    const records = observer.takeRecords();
+    observer.disconnect();
+
+    expect(rowsOf(board)).toEqual(rows);
+    expect(records.map((record) => record.target.textContent)).toEqual(['2. Bolt L1']);
+    expect(textsOf(board)).toEqual(['1. A L1', '2. Bolt L1', '3. C L1']);
+  });
+
+  it('asks `by` once per item, and releases every row on dispose', () => {
+    const lap = signal(1);
+    const by = vi.fn((item: Racer) => item.id);
+    const racers = signal<readonly Racer[]>([racer('a'), racer('b')]);
+    const board = ul();
+    const dispose = mount(board, () =>
+      For({ each: racers, by, children: (item) => li(() => `${item().name} L${lap.value}`) })
+    );
+    by.mockClear();
+
+    racers.value = [racer('a', 'Bolt'), racer('b')];
+    const calls = by.mock.calls.length;
+    const subscribers = subscriberCount(lap);
+    dispose();
+
+    expect(calls).toBe(2);
+    expect(subscribers).toBe(2);
+    expect(subscriberCount(lap)).toBe(0);
+  });
+
+  it.each([
+    [
+      '`by` throws on a later item',
+      {
+        get id(): string {
+          throw new Error('broken racer');
+        },
+        name: 'B',
+      },
+    ],
+    [
+      'a later key differs and its row throws',
+      {
+        id: 'x',
+        get name(): string {
+          throw new Error('broken racer');
+        },
+      },
+    ],
+  ])('writes no item when %s', (_case, broken) => {
+    const racers = signal<readonly Racer[]>([racer('a'), racer('b')]);
+    const { board } = renderBoard(racers);
+    const [rowA] = rowsOf(board);
+
+    expect(() => {
+      racers.value = [racer('a', 'Bolt'), broken];
+    }).toThrow('broken racer');
+    const afterThrow = textsOf(board);
+    racers.value = [racer('a', 'Bolt'), racer('c')];
+
+    expect(afterThrow).toEqual(['1. A L1', '2. B L1']);
+    expect(textsOf(board)).toEqual(['1. Bolt L1', '2. C L1']);
+    expect(rowsOf(board)[0]).toBe(rowA);
+  });
+});
