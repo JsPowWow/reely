@@ -1,3 +1,5 @@
+import { isInstanceOf } from '@reely/utils';
+
 import { chooseLocale, locale } from '../i18n/locale';
 import { sitePaths } from './site.paths';
 import { siteText } from './site.text';
@@ -22,9 +24,22 @@ const languages = [
   { code: 'ru', name: 'Русский' },
 ] as const satisfies readonly { code: Locale; name: string }[];
 
+// the page's heading, where the router puts the focus after a move too
+const skipToContent = (event: MouseEvent): void => {
+  const heading = document.querySelector('main h1');
+  if (isInstanceOf(HTMLElement, heading)) {
+    event.preventDefault();
+    heading.tabIndex = -1;
+    heading.focus();
+  }
+};
+
 /** The bar on top of every page: the part of the site the page belongs to, and the language it is shown in. */
 export const SiteHeader = ({ current }: { current?: SiteSection }): Node => (
   <header className={css.header}>
+    <a className={css.skip} href='#main' onClick={skipToContent}>
+      {() => siteText().skip}
+    </a>
     <a className={css.wordmark} href={sitePaths.home} aria={current === 'home' ? { ariaCurrent: 'page' } : {}}>
       reely
     </a>

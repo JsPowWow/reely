@@ -15,6 +15,27 @@ describe('SiteHeader', () => {
     chooseLocale('en');
   });
 
+  it('lets a keyboard reader skip to the page heading first', () => {
+    const page = document.createElement('div');
+    document.body.append(page);
+    const unmount = mount(page, () => (
+      <div>
+        <SiteHeader />
+        <main>
+          <h1>Lists</h1>
+        </main>
+      </div>
+    ));
+    const skip = page.querySelector('a');
+
+    expect(skip?.textContent).toBe('Skip to content');
+    skip?.click();
+
+    expect(document.activeElement?.textContent).toBe('Lists');
+    unmount();
+    page.remove();
+  });
+
   it('switches the site to Russian and back in place, and keeps the choice', async () => {
     const host = document.createElement('div');
     const unmount = mount(host, () => <SiteHeader current='packages' />);
