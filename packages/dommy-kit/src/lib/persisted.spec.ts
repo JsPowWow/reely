@@ -30,8 +30,8 @@ const fromAnotherTab = (init: StorageEventInit): void => {
 
 describe('persisted', () => {
   afterEach(() => {
-    localStorage.clear();
     vi.restoreAllMocks();
+    localStorage.clear();
     vi.unstubAllGlobals();
   });
 
@@ -226,5 +226,67 @@ describe('persisted', () => {
 
     expect(lang.value).toBe('en');
     expect(errors).not.toHaveBeenCalled();
+  });
+
+  it('keeps the signals of one key and storage in step, with one write to the storage', () => {
+    const storage = memoryStorage();
+    const setItem = vi.spyOn(storage, 'setItem');
+    const a = persisted('laps', 0, { storage });
+    const b = persisted('laps', 0, { storage });
+    const other = persisted('pits', 0, { storage });
+    const elsewhere = persisted('laps', 0, { storage: memoryStorage() });
+
+    a.value = 5;
+    const followed = b.value;
+    b.value = 7;
+
+    expect([followed, a.value, other.value, elsewhere.value]).toEqual([5, 7, 0, 0]);
+    expect(setItem).toHaveBeenCalledTimes(2);
+    expect(storage.getItem('laps')).toBe('7');
+  });
+
+  it('lets go of a twin when its render is disposed', () => {
+    const storage = memoryStorage();
+    const kept = persisted('flag', 'green', { storage });
+    let gone: Signal<string> | undefined;
+    const dispose = mount(document.createElement('div'), () => {
+      gone = persisted('flag', 'green', { storage });
+      return null;
+    });
+
+    kept.value = 'yellow';
+    const followed = gone?.value;
+    dispose();
+    kept.value = 'red';
+
+    expect([followed, gone?.value]).toEqual(['yellow', 'yellow']);
+  });
+
+  it('settles every twin on a value an effect corrects while following', () => {
+    const storage = memoryStorage();
+    const a = persisted('locale', 'en', { storage });
+    const b = persisted('locale', 'en', { storage });
+    const c = persisted('locale', 'en', { storage });
+    effect(() => {
+      if (b.value === 'RU') {
+        b.value = 'ru';
+      }
+    });
+
+    a.value = 'RU';
+
+    expect([a.value, b.value, c.value, storage.getItem('locale')]).toEqual(['ru', 'ru', 'ru', '"ru"']);
+  });
+
+  it('keeps twins in step while the storage itself is blocked', () => {
+    vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+      throw new DOMException('Blocked', 'SecurityError');
+    });
+    const a = persisted('blocked', 0);
+    const b = persisted('blocked', 0);
+
+    a.value = 3;
+
+    expect(b.value).toBe(3);
   });
 });
