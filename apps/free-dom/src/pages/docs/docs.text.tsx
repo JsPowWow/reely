@@ -10,6 +10,7 @@ import {
   mountSource,
   routingSource,
   signalsSource,
+  testingSource,
 } from './docs.snippets';
 
 import type { AdvancedExamples } from './advanced.examples';
@@ -385,6 +386,9 @@ const en = {
             </li>
             <li>An effect, before its next run and when it is stopped.</li>
           </ul>
+          <p>
+            A test can check that a view released everything: <DocLink slug='testing'>Testing a view</DocLink>.
+          </p>
         </>
       ),
     },
@@ -566,6 +570,38 @@ const en = {
             element’s <code>disconnectedCallback</code>.
           </p>
           {slideCaption}
+        </>
+      ),
+    },
+    testing: {
+      title: 'Testing a view',
+      lead: 'A test needs no browser and no helper library: mount the view on an element, write a signal, read the DOM. Bindings run synchronously, so there is nothing to await. Press Add a ticket: two text edits, the writes the test below counts.',
+      Details: (): Node => (
+        <>
+          <h2>Set up Vitest</h2>
+          <Code caption='Terminal' source={plain('npm i -D vitest jsdom')} />
+          <Code caption='vitest.config.js' source={plain("export default {\n  test: { environment: 'jsdom' },\n};")} />
+          <p>
+            JSX in tests needs the same two options as the app (see{' '}
+            <DocLink slug='getting-started'>Getting started</DocLink>). A single file can name its environment in a
+            comment on its first line instead, as the test below does.
+          </p>
+          <h2>The test</h2>
+          <Code caption='ticket.total.spec.tsx' source={testingSource} />
+          <ul>
+            <li>
+              <code>mount</code> on a detached element is enough, and <code>button.click()</code> runs its handler
+              there.
+            </li>
+            <li>
+              <code>writesOf</code> asks a <code>MutationObserver</code> for the records of one change: which kind of
+              write, and on which node.
+            </li>
+            <li>
+              <code>subscriberCount</code>, from <code>@reely/signals/testing</code>, says who still reads a signal.
+              After <code>dispose()</code> it is 0, or the view left something behind.
+            </li>
+          </ul>
         </>
       ),
     },

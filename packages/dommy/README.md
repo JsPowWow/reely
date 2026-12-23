@@ -350,6 +350,56 @@ unmount(); // the timer stops, the bindings are released, the view is gone
 
 A row of `For` and a function branch of `Show`, `Keyed` or `Await` run their cleanups when they go away.
 
+## Testing a view
+
+A test needs no browser and no helper library: mount the view on an element, write a signal, read the DOM. Bindings run synchronously, so there is nothing to await. With [Vitest](https://vitest.dev) and jsdom (`npm i -D vitest jsdom`), and the two [JSX options](#jsx-setup) of the app:
+
+```js
+// vitest.config.js
+export default {
+  test: { environment: 'jsdom' },
+};
+```
+
+```tsx
+import { mount, signal } from '@reely/dommy';
+import type { Signal } from '@reely/dommy';
+import { subscriberCount } from '@reely/signals/testing';
+import { expect, it } from 'vitest';
+
+const TicketTotal = ({ tickets }: { tickets: Signal<number> }): Node => (
+  <p>
+    Tickets: {tickets}, total €{() => tickets.value * 12}
+  </p>
+);
+
+/** The DOM writes `change` makes under `root`. */
+const writesOf = (root: Node, change: () => void): MutationRecord[] => {
+  const observer = new MutationObserver(() => undefined);
+  observer.observe(root, { subtree: true, childList: true, attributes: true, characterData: true });
+  change();
+  const records = observer.takeRecords();
+  observer.disconnect();
+  return records;
+};
+
+it('rewrites the two texts that changed, and releases its signal when it goes', () => {
+  const tickets = signal(1);
+  const host = document.createElement('div');
+  const dispose = mount(host, () => <TicketTotal tickets={tickets} />);
+
+  const writes = writesOf(host, () => (tickets.value = 2));
+
+  expect(host.textContent).toBe('Tickets: 2, total €24');
+  expect(writes.map((write) => write.type)).toEqual(['characterData', 'characterData']);
+  expect(subscriberCount(tickets)).toBe(2);
+  dispose();
+  expect(subscriberCount(tickets)).toBe(0);
+});
+```
+
+`subscriberCount` says who still reads a signal: after `dispose()` it is 0, or the view left something behind.
+
 ## SVG
 
 SVG-only tags are created in the SVG namespace, in JSX and with factories (`svg`, `g`, `path`, `circle`, `text` and other common tags). Props are attributes under the names written in SVG, and bind like any prop.

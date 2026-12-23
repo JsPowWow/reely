@@ -187,6 +187,17 @@ describe('docs', () => {
     });
   });
 
+  describe('demo "testing"', () => {
+    it('adds a ticket to the total, beside the test of the view', () => {
+      const page = renderPage('testing');
+
+      clickButton(page, 'Add a ticket');
+
+      expect(page.querySelector('figure p')?.textContent).toBe('Tickets: 2, total €24');
+      expect(page.querySelector('article')?.textContent).toContain('subscriberCount(tickets)');
+    });
+  });
+
   describe('demo "async"', () => {
     const shown = (root: Element): string | null | undefined => root.querySelector('p')?.textContent;
 

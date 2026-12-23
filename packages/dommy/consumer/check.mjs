@@ -3,7 +3,7 @@
 // then a bundle of each JSX runtime run in jsdom.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { gzipSync } from 'node:zlib';
 import { join, resolve } from 'node:path';
@@ -66,6 +66,8 @@ try {
     `./${tarball}`,
     ...dependencyTarballs,
   ]);
+  // the README's testing recipe imports Vitest: the repo's own is linked in, so nothing is downloaded
+  symlinkSync(resolve(packageDir, '../../node_modules/vitest'), join(work, 'node_modules/vitest'), 'dir');
 
   for (const jsx of ['react-jsx', 'react-jsxdev']) {
     run(process.execPath, [tsc, '-p', work, '--jsx', jsx]);
