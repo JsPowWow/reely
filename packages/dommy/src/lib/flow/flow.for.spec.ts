@@ -112,6 +112,31 @@ describe('For', () => {
     board.remove();
   });
 
+  it('keeps the focus in a row that moves inside a shadow root', () => {
+    const racers = signal<readonly Racer[]>([racer('a'), racer('b')]);
+    const host = document.body.appendChild(document.createElement('div'));
+    const root = host.attachShadow({ mode: 'open' });
+    const board = root.appendChild(ul());
+    mount(board, () =>
+      For({
+        each: racers,
+        by: (item) => item.id,
+        children: (item) =>
+          li(
+            null,
+            button(null, () => item().name)
+          ),
+      })
+    );
+    const focused = board.querySelectorAll('button')[1];
+    focused?.focus();
+
+    racers.value = [racer('b'), racer('a')];
+
+    expect(root.activeElement).toBe(focused);
+    host.remove();
+  });
+
   it('releases the bindings of a removed row, and of every row when disposed', () => {
     const lap = signal(1);
     const racers = signal<readonly Racer[]>([racer('a'), racer('b')]);

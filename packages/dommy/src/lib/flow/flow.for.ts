@@ -1,7 +1,7 @@
 import { forEachSettled } from '@reely/basics';
 import { getOwner, signal, subscribe, withOwner } from '@reely/signals';
 import type { Signal } from '@reely/signals';
-import { isInstanceOf, isNil } from '@reely/utils';
+import { hasProperty, isInstanceOf, isNil } from '@reely/utils';
 
 import { getDommyLogger } from '../config';
 import { toNodes } from '../utils/element.children';
@@ -56,11 +56,14 @@ const findStaying = (oldPositions: readonly number[]): Set<number> => {
   return staying;
 };
 
-// Moving a node blurs the element focused inside it.
-const keepFocus = (move: VoidFunction): void => {
-  const focused = document.activeElement;
+// Moving a node blurs the element focused inside it. Focus is read from the list's own tree: the
+// document sees only the host of a shadow root.
+const keepFocus = (list: Node, move: VoidFunction): void => {
+  const root = list.getRootNode();
+  const activeElement = (): unknown => (hasProperty('activeElement', root) ? root.activeElement : null);
+  const focused = activeElement();
   move();
-  if (isInstanceOf(HTMLElement, focused) && focused.isConnected && document.activeElement !== focused) {
+  if (isInstanceOf(HTMLElement, focused) && focused.isConnected && activeElement() !== focused) {
     focused.focus({ preventScroll: true });
   }
 };
@@ -127,7 +130,7 @@ export const For = <T>({ each, by, children }: ForProps<T>): DocumentFragment =>
     const ordered = Array.from(next.keys());
     const staying = findStaying(ordered.map((itemKey) => oldPositions.get(itemKey) ?? -1));
     const fromLast = Array.from(next.values(), (row, i) => ({ row, stays: staying.has(i) })).reverse();
-    keepFocus(() => {
+    keepFocus(end, () => {
       let anchor: Node = end;
       for (const { row, stays } of fromLast) {
         if (!stays) {
