@@ -510,13 +510,14 @@ const en = {
           <h2>DOM attributes vs. properties</h2>
           <p>
             Live state (<code>value</code>, <code>checked</code>, <code>selected</code>, <code>indeterminate</code>,{' '}
-            <code>muted</code>) is set as a property, so the form shows it. So are the defaults a form reset returns to
-            (<code>defaultValue</code>, <code>defaultChecked</code>) and a boolean (<code>autoplay</code>,{' '}
-            <code>noValidate</code>). Everything else is an attribute, a read-only <code>list</code> included; a
-            property that is no attribute, such as <code>innerHTML</code> or <code>tagName</code>, is no prop. A
-            property that takes an object, such as <code>srcObject</code>, goes through <code>elementRef</code>. Start
-            typing in Choose a flavour: the browser suggests the options of the datalist, which the <code>list</code>{' '}
-            attribute names by its id.
+            <code>selectedIndex</code>, <code>muted</code>, <code>volume</code>, <code>currentTime</code>,{' '}
+            <code>playbackRate</code>) is set as a property, so the form or the player shows it. So are the defaults a
+            form reset returns to (<code>defaultValue</code>, <code>defaultChecked</code>) and a boolean (
+            <code>autoplay</code>, <code>noValidate</code>). Everything else is an attribute, a read-only{' '}
+            <code>list</code> included; a property that is no attribute, such as <code>innerHTML</code> or{' '}
+            <code>tagName</code>, is no prop. A property that takes an object, such as <code>srcObject</code>, goes
+            through <code>elementRef</code>. Start typing in Choose a flavour: the browser suggests the options of the
+            datalist, which the <code>list</code> attribute names by its id.
           </p>
           {flavours}
           <h2>Custom elements and events</h2>
