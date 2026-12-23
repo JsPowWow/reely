@@ -3,32 +3,15 @@
     "name": "getContrastRatio alone",
     "limit": 870,
     "code": "import { getContrastRatio } from '@reely/colors'; console.log(getContrastRatio('#ffffff', 'rgb(37 99 235)'));",
-    "absent": [
-      "mix",
-      "withAlpha",
-      "randomHex",
-      "rgbToHsl",
-      "darken",
-      "lighten"
-    ],
-    "once": [
-      "getContrastRatio"
-    ]
+    "absent": ["mix", "withAlpha", "randomHex", "rgbToHsl", "darken", "lighten"],
+    "once": ["getContrastRatio"]
   },
   {
     "name": "randomHex alone",
     "limit": 340,
     "code": "import { randomHex } from '@reely/colors'; console.log(randomHex());",
-    "absent": [
-      "parseColor",
-      "hexToRgb",
-      "mix",
-      "getContrastRatio",
-      "withAlpha"
-    ],
-    "once": [
-      "randomHex"
-    ]
+    "absent": ["parseColor", "hexToRgb", "mix", "getContrastRatio", "withAlpha"],
+    "once": ["randomHex"]
   },
   {
     "name": "everything",
