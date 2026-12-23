@@ -1,12 +1,22 @@
-# reely evolution was the course at /tutorial
+# reely evolution was the course at /tutorial, then at /evolution; it lives under dommy now
 [[redirects]]
 from = "/tutorial"
-to = "/evolution"
+to = "/dommy/evolution"
 status = 301
 
 [[redirects]]
 from = "/tutorial/*"
-to = "/evolution/:splat"
+to = "/dommy/evolution/:splat"
+status = 301
+
+[[redirects]]
+from = "/evolution"
+to = "/dommy/evolution"
+status = 301
+
+[[redirects]]
+from = "/evolution/*"
+to = "/dommy/evolution/:splat"
 status = 301
 
 # a chunk a later deploy removed is missing, not the app: a stale tab's import must fail, and reload
