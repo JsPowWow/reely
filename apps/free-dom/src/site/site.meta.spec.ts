@@ -17,6 +17,7 @@ const pagesOf: Record<keyof typeof sitePaths, readonly string[]> = {
   // a section of the home page
   packages: [],
   dommy: [sitePaths.dommy],
+  dommyApi: [sitePaths.dommyApi],
   docs: [sitePaths.docs],
   docsTopic: docTopics.map(({ slug }) => docHref(slug)),
   evolution: [sitePaths.evolution],
