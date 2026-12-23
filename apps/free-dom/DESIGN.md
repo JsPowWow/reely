@@ -303,7 +303,10 @@ Plain and firm: a filled or outlined plate with bold text, no icon.
 - **Focus:** the global 3px graphite ring, 2px offset.
 
 ### Install Line
-The `npm i @reely/dommy` command: mono at 0.9375rem, asphalt on graphite, a 1px slate border at 4px, selectable in one click.
+The `npm i @reely/dommy` command: mono at 0.9375rem, asphalt on graphite, a 1px slate border at 4px, selectable in one click, with its copy button beside it.
+
+### Copy Button
+On every code pane, at the far end of its caption row, and beside every install line: a quiet text button (bold 0.875rem on a 2px underline, no fill, no icon), slate on light ground and code-text on graphite, its underline turning signal ink (signal on graphite) on hover. After a copy it reads "Copied" for two seconds, announced through a polite live region. It copies the whole listing, folded or not, without region markers.
 
 ### Navigation
 - **Header:** a graphite strip with the display wordmark at 1.75rem and bold code-text links (Packages, Games, Labs, GitHub); hover lightens to asphalt over a slate 3px underline, the current part of the site gets a signal underline. Below 36em it wraps to two rows: the wordmark and the language plates on the first, the sections on the second.

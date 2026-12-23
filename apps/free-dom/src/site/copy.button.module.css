@@ -1,0 +1,17 @@
+/* The quiet disclosure's look, on light ground and, where its owner sets --copy-ink, on graphite. */
+.copy {
+  padding: 0.25rem 0;
+  border: 0;
+  border-bottom: 2px solid var(--copy-rule, var(--line));
+  background: transparent;
+  color: var(--copy-ink, var(--slate));
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.copy:hover {
+  border-bottom-color: var(--copy-hover-rule, var(--signal-ink));
+  color: var(--copy-hover-ink, var(--graphite));
+}

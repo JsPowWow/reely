@@ -156,14 +156,14 @@ describe('a long listing', () => {
     const host = render(() => <SourceView source={source(30)} caption='short' fold />);
 
     expect(shownLines(host)).toEqual(span(1, 30));
-    expect(host.querySelector('button')).toBeNull();
+    expect(host.querySelector('button[aria-expanded]')).toBeNull();
   });
 
   it('is shown whole unless it is told to fold', () => {
     const host = render(() => <SourceView source={source(86)} caption='long' />);
 
     expect(shownLines(host)).toEqual(span(1, 86));
-    expect(host.querySelector('button')).toBeNull();
+    expect(host.querySelector('button[aria-expanded]')).toBeNull();
   });
 
   it('shows 20 lines behind a disclosure that names how many there are, and folds back', () => {
