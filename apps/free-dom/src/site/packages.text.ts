@@ -25,7 +25,7 @@ const en = {
     logger: 'Console loggers by scope; a named scope stays silent until you enable it.',
     async: 'retry with backoff, a timeout per attempt and an abort signal, for one task or several.',
     colors: 'Mix, lighten and darken colours, give them an alpha, and measure their contrast for WCAG.',
-    strings: 'capitalize every word and slugify a title into a URL, in any script.',
+    strings: 'capitalize every word, slugify a title into a URL and pick the plural form for a count.',
   } satisfies Record<SitePackage, string>,
 };
 
