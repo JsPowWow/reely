@@ -9,6 +9,7 @@ import {
   mountSource,
   routingSource,
   signalsSource,
+  testingSource,
 } from './docs.snippets';
 
 import type { DocsText } from './docs.text';
@@ -380,6 +381,10 @@ export const ru: DocsText = {
             </li>
             <li>Эффект — перед следующим запуском и при остановке.</li>
           </ul>
+          <p>
+            Что представление освободило всё, проверяет тест:{' '}
+            <DocLink slug='testing'>Тестирование представления</DocLink>.
+          </p>
         </>
       ),
     },
@@ -559,6 +564,38 @@ export const ru: DocsText = {
             элемента.
           </p>
           {slideCaption}
+        </>
+      ),
+    },
+    testing: {
+      title: 'Тестирование представления',
+      lead: 'Тесту не нужны ни браузер, ни вспомогательная библиотека: смонтируйте представление в элемент, запишите в сигнал, прочитайте DOM. Привязки выполняются синхронно, так что ждать нечего. Нажмите «Add a ticket»: две правки текста — те самые записи, которые считает тест ниже.',
+      Details: () => (
+        <>
+          <h2>Настройте Vitest</h2>
+          <Code caption='Терминал' source={plain('npm i -D vitest jsdom')} />
+          <Code caption='vitest.config.js' source={plain("export default {\n  test: { environment: 'jsdom' },\n};")} />
+          <p>
+            Для JSX в тестах нужны те же две опции, что и в приложении (см.{' '}
+            <DocLink slug='getting-started'>Начало работы</DocLink>). Отдельный файл может назвать своё окружение
+            комментарием в первой строке, как тест ниже.
+          </p>
+          <h2>Тест</h2>
+          <Code caption='ticket.total.spec.tsx' source={testingSource} />
+          <ul>
+            <li>
+              Достаточно <code>mount</code> в элемент вне документа, а <code>button.click()</code> вызывает там его
+              обработчик.
+            </li>
+            <li>
+              <code>writesOf</code> спрашивает у <code>MutationObserver</code> записи об одном изменении: какого они
+              вида и в каком узле.
+            </li>
+            <li>
+              <code>subscriberCount</code> из <code>@reely/signals/testing</code> говорит, кто ещё читает сигнал. После{' '}
+              <code>dispose()</code> это 0, иначе представление что-то за собой оставило.
+            </li>
+          </ul>
         </>
       ),
     },

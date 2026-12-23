@@ -24,6 +24,8 @@ import { ShopAddress } from './demos/shop.routes';
 import shopRoutesSource from './demos/shop.routes.tsx?highlight';
 import { StopwatchSlot } from './demos/stopwatch';
 import stopwatchSource from './demos/stopwatch.tsx?highlight';
+import { TicketOrder } from './demos/testing/ticket.total';
+import ticketTotalSource from './demos/testing/ticket.total.tsx?highlight';
 
 import type { SourceLines } from '../../highlight/source.types';
 
@@ -46,6 +48,7 @@ export type DocSlug =
   | 'lifecycle'
   | 'routing'
   | 'advanced'
+  | 'testing'
   | 'performance';
 
 /** One docs page: one question, its answer running with DOM writes counted, then the details. */
@@ -70,5 +73,6 @@ export const docTopics: readonly DocTopic[] = [
   { slug: 'lifecycle', group: 'structure', Demo: StopwatchSlot, source: stopwatchSource },
   { slug: 'routing', group: 'structure', Demo: ShopAddress, source: shopRoutesSource },
   { slug: 'advanced', group: 'deeper', Demo: DeliveryCost, source: deliveryCostSource },
+  { slug: 'testing', group: 'deeper', Demo: TicketOrder, source: ticketTotalSource },
   { slug: 'performance', group: 'measure', Demo: LiveBoard, source: fiveHundredSource },
 ];
