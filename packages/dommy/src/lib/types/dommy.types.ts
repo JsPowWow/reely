@@ -31,6 +31,10 @@ export type SingleReelyNode = StaticReelyNode | ReactiveReelyNode;
  */
 export type ReelyNode = SingleReelyNode | readonly ReelyNode[];
 
+/**
+ * A tag factory, such as `div` or `button`: creates the HTML element of its tag from props and children,
+ * signals and getters in them staying bound.
+ */
 export type DOMElementFactoryFunction<Tag extends HtmlElementTag = HtmlElementTag> = (
   props?: Nullable<DOMElementFactoryProps<Tag>>,
   ...children: ReelyNode[]

@@ -136,6 +136,10 @@ export type SvgElementFactoryProps<Tag extends SvgElementTag> =
   | StaticReelyNode
   | ReactiveReelyNode;
 
+/**
+ * An SVG tag factory, such as `svg` or `path`: creates the SVG element of its tag from props and
+ * children, signals and getters in them staying bound.
+ */
 export type SvgElementFactoryFunction<Tag extends SvgElementTag> = (
   props?: Nullable<SvgElementFactoryProps<Tag>>,
   ...children: ReelyNode[]
