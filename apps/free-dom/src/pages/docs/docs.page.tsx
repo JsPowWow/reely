@@ -6,8 +6,7 @@ import { advancedExamples } from './advanced.examples';
 import { docsText } from './docs.text';
 import { docGroups, docTopics } from './docs.topics';
 import { demoText } from '../../demo/demo.text';
-import { MutationMeter } from '../../demo/mutation.meter';
-import { SourceView } from '../../demo/source.view';
+import { DemoWithSource } from '../../demo/demo.with.source';
 import { Localized } from '../../i18n/localized.view';
 import guide from '../../site/guide.module.css';
 import { Pager } from '../../site/pager';
@@ -96,10 +95,7 @@ export const DocsPage = ({ slug }: { slug?: string }): Node => {
                 <p className={guide.lead}>{() => docsText().topics[topic.slug].lead}</p>
               </header>,
               <section className={guide.panels} aria={{ ariaLabel: () => demoText().panelsLabel }}>
-                <MutationMeter>
-                  <topic.Demo />
-                </MutationMeter>
-                <SourceView source={topic.source} caption={() => docsText().sourceCaption} />
+                <DemoWithSource demo={topic.Demo} source={topic.source} caption={() => docsText().sourceCaption} />
               </section>,
               <article className={css.details}>
                 <TopicDetails slug={topic.slug} />

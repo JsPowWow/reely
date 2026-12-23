@@ -22,7 +22,7 @@ Small packages that each do one thing for a consumer who uses no other `@reely` 
 
 - Read alone on a laptop, often beside an editor; also shown on a projector or shared screen in talks; checked on a phone.
 - Deployed by Netlify from the repo: `main` to https://reely-free-dom.netlify.app, every pull request to a deploy preview.
-- The site is built with `@reely/dommy` itself; the sources shown on the page are the modules that render the demos (imported with `?highlight`: Shiki colors them at build time, so the page ships no highlighter), so the code on screen is always the code that runs.
+- The site is built with `@reely/dommy` itself; the sources shown on the page are the modules that render the demos (imported with `?highlight`: Shiki colors them at build time, so the page ships no highlighter), so the code on screen is always the code that runs; the build also wraps each element a demo makes in a call that records its source lines, for the listing to light, and changes nothing else.
 - Routes: the landing page at `/`, a page per package at `/<package>` (`/signals`, `/dommy-kit`, …), dommy's documentation under `/dommy/docs/…` and reely evolution under `/dommy/evolution/…`, games at `/games/…` (the memory game at `/games/memory`), labs at `/labs`.
 
 ## Capabilities and Constraints

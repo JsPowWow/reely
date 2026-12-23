@@ -5,8 +5,7 @@ import type { Nullable } from '@reely/utils';
 import { evolutionSteps } from './evolution.steps';
 import { evolutionText } from './evolution.text';
 import { demoText } from '../../demo/demo.text';
-import { MutationMeter } from '../../demo/mutation.meter';
-import { SourceView } from '../../demo/source.view';
+import { DemoWithSource } from '../../demo/demo.with.source';
 import { Localized } from '../../i18n/localized.view';
 import css from '../../site/guide.module.css';
 import { Pager } from '../../site/pager';
@@ -90,10 +89,8 @@ export const EvolutionPage = ({ slug }: { slug?: string }): Node => {
                 <p className={css.lead}>{() => evolutionText().steps[step.slug].lead}</p>
               </header>,
               <section className={css.panels} aria={{ ariaLabel: () => demoText().panelsLabel }}>
-                <MutationMeter>
-                  <step.Demo />
-                </MutationMeter>
-                <SourceView
+                <DemoWithSource
+                  demo={step.Demo}
                   source={step.source}
                   caption={() =>
                     hasSome(trackPrevious)

@@ -46,6 +46,6 @@ export const ru: DemoText = {
         other: 'записи',
       })} в DOM.`,
   },
-  source: { title: 'Исходный код' },
+  source: { title: 'Исходный код', line: (number) => `строка ${number}` },
   panelsLabel: 'Демо и исходный код',
 };

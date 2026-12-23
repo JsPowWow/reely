@@ -29,7 +29,11 @@ const en = {
         other: 'writes',
       })} since the first render.`,
   },
-  source: { title: 'Source' },
+  source: {
+    title: 'Source',
+    /** Names a lit line that is off the screen. */
+    line: (number: number): string => `line ${number}`,
+  },
   /** Names the section that holds a page's demo and its source. */
   panelsLabel: 'Demo and source',
 };

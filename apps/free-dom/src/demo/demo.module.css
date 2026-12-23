@@ -186,6 +186,75 @@
   background: rgb(245 197 24 / 0.14);
 }
 
+/* the lines that made the element pointed at, or just changed */
+.lit {
+  border-left-color: var(--slate);
+  background: rgb(228 231 235 / 0.1);
+}
+
+/* a new line stays new while lit: the signal edge and wash, under the lit wash */
+.added.lit {
+  border-left-color: var(--signal);
+  background: linear-gradient(rgb(228 231 235 / 0.1), rgb(228 231 235 / 0.1)), rgb(245 197 24 / 0.14);
+}
+
+/* a grid item as wide as its column: long lines scroll inside the listing, not widen it */
+.sourceFrame {
+  min-width: 0;
+}
+
+/* Lit lines off the screen: a bar on the listing's edge nearest them, held at the screen's edge. */
+.beyondAbove,
+.beyondBelow {
+  position: sticky;
+  z-index: 1;
+  height: 0;
+  pointer-events: none;
+}
+
+.beyondAbove {
+  top: 0;
+}
+
+.beyondBelow {
+  bottom: 0;
+}
+
+.beyondAbove span,
+.beyondBelow span {
+  position: absolute;
+  right: 0;
+  left: 0;
+  padding: 0.125rem 1.25rem;
+  background: var(--graphite);
+  color: var(--code-text);
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  text-align: right;
+}
+
+.beyondAbove span {
+  top: 0;
+  border-bottom: 3px solid var(--code-text);
+}
+
+.beyondBelow span {
+  bottom: 0;
+  border-top: 3px solid var(--code-text);
+}
+
+.beyondAbove span:empty,
+.beyondBelow span:empty {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .line,
+  .added {
+    transition: background-color 120ms;
+  }
+}
+
 @media (max-width: 45em) {
   .stage {
     padding: 1.25rem 1rem;

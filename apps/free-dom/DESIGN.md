@@ -318,6 +318,8 @@ The signature component. A white panel (6px, hairline) with the live demo on a s
 ### Code Pane
 Graphite, 6px, code-text mono at 0.8125rem/1.6, lines kept on one line and scrolled horizontally with a light edge showing where a line runs on. Lines added since the previous step get a 4px signal left edge and a 14% signal wash. A slate caption names the module above it.
 
+**The lit line:** pointing at an element of the demo beside the pane, or focusing it from the keyboard, lights the lines that create it (the opening tag or the factory call, through its props) with a 4px slate left edge (code-text would vanish into the page beside the pane) and a 10% code-text wash. A small change lights the lines of everything it touched for 700ms, as long as the nodes' outlines flash: over what is pointed at when the reader's own click or keystroke made it, and only while nothing is pointed at when the demo changes by itself. The wash fades in over 120ms only without reduced motion. Signal yellow stays for new lines: a lit new line keeps its signal edge and wash and takes the lit wash on top, so lit and new never read alike. When every lit line is off the screen, a graphite bar with a 3px code-text rule names the nearest one ("line 42") on that side of the pane, held at the screen's edge; the page is never scrolled for the reader.
+
 **The code that just ran:** a native disclosure under a game's board. Its summary is a quiet link: bold slate on a 2px hairline underline, graphite over a signal-ink underline when hovered or open. Open, one sentence above the pane says what the code did, its identifiers as inline code on asphalt (3px); the pane shows only the region that ran, its caption naming only the file.
 
 ### Story

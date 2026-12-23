@@ -1,12 +1,16 @@
-import { code, div, ins, p, pre, span } from '@reely/dommy';
+import { code, computed, div, ins, p, pre, span } from '@reely/dommy';
+import type { Signal } from '@reely/dommy';
 import type { Nullable } from '@reely/utils';
 import { isNil } from '@reely/utils';
 
 import { demoText } from './demo.text';
+import { watchBeyond } from './source.beyond';
 import { lineText } from '../highlight/source.regions';
 
 import css from './demo.module.css';
 
+import type { Pointed } from './demo.pointing';
+import type { Beyond } from './source.beyond';
 import type { SourceLines, SourceToken } from '../highlight/source.types';
 
 /** Marks the lines of `current` outside its longest common subsequence with `previous`. */
@@ -61,15 +65,32 @@ interface SourceViewProps {
   caption: string | (() => string);
   /** The source this one grows from: lines it lacks are marked; nothing is marked without it. */
   previous?: Nullable<SourceLines>;
+  /** Lights the lines it names, when they are lines of this very `source`. */
+  pointed?: Pointed;
 }
 
 const renderToken = ({ content, color }: SourceToken): HTMLSpanElement =>
   span(isNil(color) ? null : { styles: { color } }, content);
 
+// a marker on the side of the listing where lit lines lie off the screen; it sticks to the screen's edge
+const beyondCue = (edge: Beyond['edge'], beyond: Signal<Nullable<Beyond>>): HTMLElement => {
+  const line = (): Nullable<number> => (beyond.value?.edge === edge ? beyond.value.line : null);
+  return div(
+    { className: edge === 'above' ? css.beyondAbove : css.beyondBelow, aria: { ariaHidden: 'true' } },
+    span({ 'data-beyond': edge }, () => {
+      const shown = line();
+      return isNil(shown) ? '' : demoText().source.line(shown);
+    })
+  );
+};
+
+const framed = (listing: HTMLElement, beyond: Signal<Nullable<Beyond>>): HTMLElement =>
+  div({ className: css.sourceFrame }, beyondCue('above', beyond), listing, beyondCue('below', beyond));
+
 let sourceViews = 0;
 
 /** Shows the source of a demo under its caption, marking the lines added since `previous`. */
-export const SourceView = ({ source, caption, previous }: SourceViewProps): HTMLElement => {
+export const SourceView = ({ source, caption, previous, pointed }: SourceViewProps): HTMLElement => {
   // ids unique per view, for the listing's accessible name
   const titleId = `source-title-${++sourceViews}`;
   const captionId = `source-caption-${sourceViews}`;
@@ -77,6 +98,25 @@ export const SourceView = ({ source, caption, previous }: SourceViewProps): HTML
   const inserted = isNil(previous)
     ? lines.map(() => false)
     : markBlankLines(lines, markInsertedLines(previous.map(lineText), lines));
+  const litLines = computed(() => {
+    const origins = (pointed?.value ?? []).filter((origin) => origin.source === source);
+    return source.flatMap((_line, index) =>
+      origins.some(({ from, to }) => from <= index + 1 && index + 1 <= to) ? [index + 1] : []
+    );
+  });
+  // bound only when there is something to point from; a line is written when it turns lit or dark
+  const classOf = (base: string | undefined, line: number): string | undefined | (() => string) =>
+    isNil(pointed) ? base : (): string => (litLines.value.includes(line) ? `${base} ${css.lit}` : String(base));
+  const rows = source.map((line, index) =>
+    inserted[index]
+      ? ins({ className: classOf(css.added, index + 1) }, line.map(renderToken), '\n')
+      : span({ className: classOf(css.line, index + 1) }, line.map(renderToken), '\n')
+  );
+  const listing = pre(
+    // focusable, so a keyboard can scroll a long line into view
+    { className: css.source, tabIndex: 0, aria: { ariaLabelledby: `${titleId} ${captionId}` } },
+    code(null, rows)
+  );
   return div(
     { className: css.sourcePanel },
     p(
@@ -84,17 +124,6 @@ export const SourceView = ({ source, caption, previous }: SourceViewProps): HTML
       span({ id: titleId, className: 'visually-hidden' }, () => demoText().source.title),
       span({ id: captionId }, caption)
     ),
-    pre(
-      // focusable, so a keyboard can scroll a long line into view
-      { className: css.source, tabIndex: 0, aria: { ariaLabelledby: `${titleId} ${captionId}` } },
-      code(
-        null,
-        source.map((line, index) =>
-          inserted[index]
-            ? ins({ className: css.added }, line.map(renderToken), '\n')
-            : span({ className: css.line }, line.map(renderToken), '\n')
-        )
-      )
-    )
+    isNil(pointed) ? listing : framed(listing, watchBeyond(rows, litLines))
   );
 };

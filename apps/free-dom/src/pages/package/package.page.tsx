@@ -3,8 +3,7 @@ import type { ReelyNode } from '@reely/dommy';
 
 import { packageExamples } from './package.examples';
 import { packageText } from './package.text';
-import { MutationMeter } from '../../demo/mutation.meter';
-import { SourceView } from '../../demo/source.view';
+import { DemoWithSource } from '../../demo/demo.with.source';
 import { kB, packages } from '../../measure/measures';
 import band from '../../site/band.module.css';
 import exampleCss from '../../site/example.module.css';
@@ -36,10 +35,7 @@ const Example = ({ example, children }: { example: PackageExample; children?: Re
       {children}
     </header>
     <div className={exampleCss.panels}>
-      <MutationMeter>
-        <example.Demo />
-      </MutationMeter>
-      <SourceView source={example.source} caption={example.file} />
+      <DemoWithSource demo={example.Demo} source={example.source} caption={example.file} />
     </div>
   </section>
 );
