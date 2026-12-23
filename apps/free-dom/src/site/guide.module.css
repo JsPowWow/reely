@@ -90,6 +90,13 @@
   text-decoration: none;
 }
 
+button.start {
+  border: 0;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 .start:hover {
   background: var(--slate);
 }
