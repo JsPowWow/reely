@@ -1,6 +1,6 @@
 {
   "name": "@reely/strings",
-  "version": "0.0.11",
+  "version": "0.0.12",
   "description": "Capitalize words, make URL slugs and pick plural forms, in any script.",
   "license": "MIT",
   "type": "module",
