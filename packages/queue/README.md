@@ -1,5 +1,7 @@
 # @reely/queue
 
+[Live docs](https://reely-free-dom.netlify.app/queue)
+
 Two task queues: a sync one that runs a task to completion before the next, and an async one that runs at most `concurrency` tasks at a time.
 
 ```sh

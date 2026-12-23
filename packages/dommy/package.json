@@ -2,6 +2,18 @@
   "name": "@reely/dommy",
   "version": "0.7.0",
   "description": "DOM elements from tag factories and JSX, bound to signals: no virtual DOM, one DOM node updated per change.",
+  "keywords": [
+    "signals",
+    "jsx",
+    "dom",
+    "ui",
+    "reactive",
+    "no-virtual-dom",
+    "frontend",
+    "typescript"
+  ],
+  "homepage": "https://reely-free-dom.netlify.app/dommy",
+  "bugs": "https://github.com/JsPowWow/reely/issues",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,

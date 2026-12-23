@@ -2,6 +2,16 @@
   "name": "@reely/strings",
   "version": "0.0.12",
   "description": "Capitalize words, make URL slugs and pick plural forms, in any script.",
+  "keywords": [
+    "slugify",
+    "slug",
+    "plural",
+    "capitalize",
+    "unicode",
+    "typescript"
+  ],
+  "homepage": "https://reely-free-dom.netlify.app/strings",
+  "bugs": "https://github.com/JsPowWow/reely/issues",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",

@@ -2,6 +2,18 @@
   "name": "@reely/colors",
   "version": "0.0.11",
   "description": "Convert, mix, lighten and darken colours (hex or CSS rgb()), give them an alpha, and check the contrast between two.",
+  "keywords": [
+    "color",
+    "colour",
+    "hex",
+    "rgb",
+    "contrast",
+    "lighten",
+    "darken",
+    "typescript"
+  ],
+  "homepage": "https://reely-free-dom.netlify.app/colors",
+  "bugs": "https://github.com/JsPowWow/reely/issues",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",

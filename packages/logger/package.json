@@ -2,6 +2,15 @@
   "name": "@reely/logger",
   "version": "0.0.7",
   "description": "Scoped console loggers that stay silent until enabled, with a pass-through `logWith` for pipelines.",
+  "keywords": [
+    "logger",
+    "logging",
+    "console",
+    "debug",
+    "typescript"
+  ],
+  "homepage": "https://reely-free-dom.netlify.app/logger",
+  "bugs": "https://github.com/JsPowWow/reely/issues",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,

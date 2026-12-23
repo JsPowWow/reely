@@ -2,6 +2,17 @@
   "name": "@reely/router",
   "version": "0.3.3",
   "description": "A small typed router for any web app: routes from path patterns, lazy pages, links and history taken over, scroll and focus kept, no framework.",
+  "keywords": [
+    "router",
+    "routing",
+    "spa",
+    "history",
+    "lazy-loading",
+    "typed-routes",
+    "typescript"
+  ],
+  "homepage": "https://reely-free-dom.netlify.app/router",
+  "bugs": "https://github.com/JsPowWow/reely/issues",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,

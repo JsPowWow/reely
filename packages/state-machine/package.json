@@ -2,6 +2,15 @@
   "name": "@reely/state-machine",
   "version": "0.1.3",
   "description": "A finite state machine with a config that reads like XState's: sync by default, async on request, one transition at a time.",
+  "keywords": [
+    "state-machine",
+    "fsm",
+    "finite-state-machine",
+    "statechart",
+    "typescript"
+  ],
+  "homepage": "https://reely-free-dom.netlify.app/state-machine",
+  "bugs": "https://github.com/JsPowWow/reely/issues",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,

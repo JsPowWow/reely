@@ -1,5 +1,7 @@
 # @reely/colors
 
+[Live docs](https://reely-free-dom.netlify.app/colors)
+
 Convert, mix, lighten and darken colours, and check the contrast between two.
 
 ```sh
