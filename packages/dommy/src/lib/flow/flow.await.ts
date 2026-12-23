@@ -1,4 +1,4 @@
-import { isSomeFunction, toErrorWithMessage } from '@reely/basics';
+import { isSomeFunction, reportUncaught, toErrorWithMessage } from '@reely/basics';
 import { onCleanup } from '@reely/signals';
 import { toErrorString } from '@reely/utils';
 
@@ -31,29 +31,45 @@ function attempt<T>(get: () => PromiseLike<T>): Promise<T> {
 }
 
 /**
- * Shows the fallback while a promise is pending, then its result or its error. Only the latest
- * promise counts: an earlier one, or one settling after disposal, renders nothing.
+ * Shows the fallback while a promise is pending, then its result or its error, a result view that
+ * throws included. Only the latest promise counts: an earlier one, or one settling after disposal,
+ * renders nothing.
  */
 export const Await = <T>({ promise, children, fallback, catch: renderError }: AwaitProps<T>): DocumentFragment => {
   const slot = createFlowSlot('Await');
   let latest = 0;
+
+  const showError = (reason: unknown): void => {
+    try {
+      slot.show(() => (isSomeFunction(renderError) ? renderError(toErrorWithMessage(reason)) : toErrorString(reason)));
+    } catch (error) {
+      reportUncaught(error);
+    }
+  };
 
   const wait = (pending: PromiseLike<T>): void => {
     const turn = ++latest;
     slot.show(fallback);
     pending.then(
       (value) => {
-        if (turn === latest) {
-          slot.show(() => children(value));
-        }
-      },
-      (reason: unknown) => {
         if (turn !== latest) {
           return;
         }
-        slot.show(() =>
-          isSomeFunction(renderError) ? renderError(toErrorWithMessage(reason)) : toErrorString(reason)
-        );
+        try {
+          slot.show(() => children(value));
+        } catch (error) {
+          // a view that replaced its own promise has no slot left to show the error in
+          if (turn === latest) {
+            showError(error);
+          } else {
+            reportUncaught(error);
+          }
+        }
+      },
+      (reason: unknown) => {
+        if (turn === latest) {
+          showError(reason);
+        }
       }
     );
   };

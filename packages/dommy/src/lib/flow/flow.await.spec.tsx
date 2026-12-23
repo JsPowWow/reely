@@ -1,6 +1,6 @@
 import { subscriberCount } from '@reely/signals/testing';
 
-import { Await, For, mount, signal } from '../../index';
+import { Await, effect, For, mount, signal } from '../../index';
 
 import type { AwaitProps } from '../../index';
 
@@ -61,7 +61,11 @@ describe('Await', () => {
 
   it('renders nothing while pending without a fallback', async () => {
     const panel = document.createElement('section');
-    mount(panel, () => <Await catch={(error) => error.message} promise={Promise.resolve(3)}>{(laps) => <p>{laps} laps</p>}</Await>);
+    mount(panel, () => (
+      <Await catch={(error) => error.message} promise={Promise.resolve(3)}>
+        {(laps) => <p>{laps} laps</p>}
+      </Await>
+    ));
     const pending = panel.childNodes.length;
 
     await settle();
@@ -75,7 +79,14 @@ describe('Await', () => {
     const panel = document.createElement('section');
     mount(panel, () => (
       <div>
-        <Await promise={Promise.reject(new TypeError('No timing data'))} catch={(error) => <p>{error.name}: {error.message}</p>}>
+        <Await
+          promise={Promise.reject(new TypeError('No timing data'))}
+          catch={(error) => (
+            <p>
+              {error.name}: {error.message}
+            </p>
+          )}
+        >
           {() => <p>Results</p>}
         </Await>
         <Await promise={Promise.reject('offline')} catch={(error) => <p>{error.message}</p>}>
@@ -114,23 +125,83 @@ describe('Await', () => {
     expect(panel.textContent).toBe('No timing for lap 2');
   });
 
-  it('leaves a throw from the shown branch unhandled rather than lost', async () => {
+  it('shows the catch branch when the result view throws, releasing what that view made', async () => {
     const panel = document.createElement('section');
-    const failure = new Error('broken results');
+    const lap = signal(1);
+    const Lap = (): never => {
+      effect(() => void lap.value);
+      throw new TypeError('broken results');
+    };
 
     const unhandled = await collectUnhandled(async () => {
       mount(panel, () => (
-        <Await catch={(error) => error.message} promise={Promise.resolve('Car 7')}>
-          {() => {
-            throw failure;
-          }}
+        <Await catch={(error) => <p>{error.message}</p>} promise={Promise.resolve('Car 7')}>
+          {() => <Lap />}
         </Await>
       ));
       await settle();
     });
 
-    expect(unhandled).toEqual([failure]);
+    expect(unhandled).toEqual([]);
+    expect(panel.textContent).toBe('broken results');
+    expect(subscriberCount(lap)).toBe(0);
+  });
+
+  it.each([
+    ['after the result view', () => Promise.resolve('Car 7')],
+    ['after a rejection', () => Promise.reject(new Error('offline'))],
+  ])('reports a throw from the catch branch %s and leaves the slot empty', async (_case, load) => {
+    const reportError = vi.fn();
+    vi.stubGlobal('reportError', reportError);
+    const failure = new Error('broken error view');
+    const lap = signal(1);
+    const dots = signal('.');
+    const panel = document.createElement('section');
+    const Broken = (): never => {
+      effect(() => void lap.value);
+      throw failure;
+    };
+
+    const unhandled = await collectUnhandled(async () => {
+      mount(panel, () => (
+        <Await catch={() => <Broken />} promise={load()} fallback={() => <p>Loading{dots}</p>}>
+          {() => <Broken />}
+        </Await>
+      ));
+      await settle();
+    });
+    vi.unstubAllGlobals();
+
+    expect(unhandled).toEqual([]);
+    expect(reportError.mock.calls).toEqual([[failure]]);
     expect(panel.textContent).toBe('');
+    expect(subscriberCount(lap)).toBe(0);
+    expect(subscriberCount(dots)).toBe(0);
+  });
+
+  it('reports a throw from a result view whose promise it replaced while building', async () => {
+    const reportError = vi.fn();
+    vi.stubGlobal('reportError', reportError);
+    const failure = new Error('broken results');
+    const promise = signal(Promise.resolve('Car 7'));
+    const panel = document.createElement('section');
+    mount(panel, () => (
+      <Await catch={(error) => error.message} promise={promise}>
+        {(leader) => {
+          if (leader === 'Car 7') {
+            promise.value = Promise.resolve('Car 3');
+            throw failure;
+          }
+          return leader;
+        }}
+      </Await>
+    ));
+
+    await settle();
+    vi.unstubAllGlobals();
+
+    expect(reportError.mock.calls).toEqual([[failure]]);
+    expect(panel.textContent).toBe('Car 3');
   });
 
   it('shows the error as text when a caller leaves out the required catch branch', async () => {
@@ -150,7 +221,11 @@ describe('Await', () => {
     const load = vi.fn((n: number) => loads.get(n)?.promise ?? Promise.reject(new Error('no lap')));
     const panel = document.createElement('section');
     mount(panel, () => (
-      <Await catch={(error) => error.message} promise={() => load(lap.value)} fallback={() => <p>Loading lap {String(lap.value)}</p>}>
+      <Await
+        catch={(error) => error.message}
+        promise={() => load(lap.value)}
+        fallback={() => <p>Loading lap {String(lap.value)}</p>}
+      >
         {(leader) => <p>Leader: {leader}</p>}
       </Await>
     ));
@@ -250,7 +325,11 @@ describe('Await', () => {
     const lap = signal(1);
     const load = vi.fn(() => (stop.value, deferred<string>().promise));
     mount(document.createElement('div'), () => (
-      <Await catch={(error) => error.message} promise={load} fallback={() => <p>In the pits on lap {String(lap.value)}</p>}>
+      <Await
+        catch={(error) => error.message}
+        promise={load}
+        fallback={() => <p>In the pits on lap {String(lap.value)}</p>}
+      >
         {(time) => <p>{time}</p>}
       </Await>
     ));
@@ -274,7 +353,11 @@ describe('Await', () => {
         {(car) => (
           <li>
             Car {car}:{' '}
-            <Await catch={(error) => error.message} promise={times.get(car())?.promise ?? Promise.resolve(0)} fallback={() => 'timing'}>
+            <Await
+              catch={(error) => error.message}
+              promise={times.get(car())?.promise ?? Promise.resolve(0)}
+              fallback={() => 'timing'}
+            >
               {(seconds) => `${seconds} s`}
             </Await>
           </li>
@@ -303,9 +386,11 @@ describe('Await', () => {
     await settle();
 
     expect(panel.textContent).toBe('5');
-    expectTypeOf<{ promise: Promise<string>; children: (laps: number) => number; catch: () => null }>().not.toMatchTypeOf<
-      AwaitProps<number>
-    >();
+    expectTypeOf<{
+      promise: Promise<string>;
+      children: (laps: number) => number;
+      catch: () => null;
+    }>().not.toMatchTypeOf<AwaitProps<number>>();
     expectTypeOf<{ promise: Promise<number>; children: (laps: number) => number }>().not.toMatchTypeOf<
       AwaitProps<number>
     >();
