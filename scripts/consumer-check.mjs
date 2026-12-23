@@ -1,7 +1,8 @@
 // A package as a consumer gets it: packed with its @reely dependencies and peers, installed in a clean
 // project, `consumer/*.ts` compiled (strict, no DOM lib unless `consumer/tsconfig.json` asks for one)
-// and run (with `--readme`, the README's `ts` examples compiled too), then tree shaking checked:
-// a bare import ships nothing, and `consumer/shake.json` names are declared `once` or are `absent`.
+// and run, every `ts` and `tsx` block of the README compiled as a module of its own (with the DOM lib,
+// not run; any other fence language is not checked), then tree shaking checked: a bare import ships
+// nothing, and `consumer/shake.json` names are declared `once` or are `absent`.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -41,14 +42,11 @@ try {
     ? JSON.parse(readFileSync(tsconfigFile, 'utf8'))
     : {};
   const shakeCases = existsSync(shakeFile) ? JSON.parse(readFileSync(shakeFile, 'utf8')) : [];
-  // with `--readme`, the README's `ts` examples compile against the packed packages too, but are not run
-  const examples = process.argv.includes('--readme')
-    ? [...readFileSync(join(packageDir, 'README.md'), 'utf8').matchAll(/```ts\n([\s\S]*?)```/g)].map(([, code]) => code)
-    : [];
-  assert.ok(!process.argv.includes('--readme') || examples.length > 0, 'the README has no ```ts example');
+  const examples = [...readFileSync(join(packageDir, 'README.md'), 'utf8').matchAll(/^```(tsx?)\n([\s\S]*?)^```$/gm)];
+  assert.ok(examples.length > 0, 'the README has no ```ts example');
   // the other @reely packages a case or an example uses together with this one
-  const usedTogether = [...shakeCases.map(({ code }) => code), ...examples].flatMap((code) =>
-    [...code.matchAll(/['"`]@reely\/([\w-]+)['"`]/g)].map(([, dir]) => dir)
+  const usedTogether = [...shakeCases.map(({ code }) => code), ...examples.map(([, , code]) => code)].flatMap((code) =>
+    [...code.matchAll(/['"`]@reely\/([\w-]+)(?=['"`/])/g)].map(([, dir]) => dir)
   );
   const packageDirs = new Set();
   for (const dir of [packageDir, ...usedTogether.map((name) => join(packagesDir, name))]) {
@@ -77,21 +75,26 @@ try {
   );
   run('npm', ['install', '--no-audit', '--no-fund', '--registry', 'https://registry.npmjs.org', ...tarballs]);
   run(process.execPath, [tsc, '-p', work]);
-  if (examples.length > 0) {
-    mkdirSync(join(work, 'readme'));
-    examples.forEach((code, index) =>
-      writeFileSync(join(work, 'readme', `example-${index}.ts`), `${code}\nexport {};\n`)
-    );
-    writeFileSync(
-      join(work, 'tsconfig.readme.json'),
-      JSON.stringify({
-        extends: './tsconfig.json',
-        compilerOptions: { noEmit: true, rootDir: '.' },
-        include: ['readme'],
-      })
-    );
-    run(process.execPath, [tsc, '-p', join(work, 'tsconfig.readme.json')]);
-  }
+  mkdirSync(join(work, 'readme'));
+  examples.forEach(([, language, code], index) =>
+    writeFileSync(join(work, 'readme', `example-${index}.${language}`), `${code}\nexport {};\n`)
+  );
+  writeFileSync(
+    join(work, 'tsconfig.readme.json'),
+    JSON.stringify({
+      extends: './tsconfig.json',
+      // an example is an app's code, so it has the DOM; JSX in a README is dommy's
+      compilerOptions: {
+        lib: ['es2022', 'dom', 'dom.iterable'],
+        jsx: 'react-jsx',
+        jsxImportSource: '@reely/dommy',
+        noEmit: true,
+        rootDir: '.',
+      },
+      include: ['readme'],
+    })
+  );
+  run(process.execPath, [tsc, '-p', join(work, 'tsconfig.readme.json')]);
   for (const file of readdirSync(join(work, 'out')).filter((name) => name.endsWith('.js'))) {
     run(process.execPath, [join(work, 'out', file)]);
   }
