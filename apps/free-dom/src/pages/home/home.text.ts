@@ -28,7 +28,8 @@ const en = {
   },
   packages: {
     title: 'Packages',
-    lead: 'In layers: each layer is built only on the layers above it. Point at a package to see what it stands on.',
+    lead: 'In layers: each layer is built only on the layers above it. Sizes are minified and gzipped, with what a package uses.',
+    pointHint: 'Point at a package to see what it stands on.',
     layer: 'Layer',
   },
 };
