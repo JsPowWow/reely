@@ -7,9 +7,11 @@ import {
 } from '@reely/dommy/router';
 import { isNumber } from '@reely/utils';
 
+import { say, sayName, t } from '../../../../demo/demo.words';
+
 import css from './router.module.css';
 
-// a folder holds folders and files; a file is its size in kB
+// a folder holds folders and files; a file is its size in kB; a name is a word of the demo
 interface Folder {
   [name: string]: Folder | number;
 }
@@ -40,14 +42,20 @@ const itemAt = (names: readonly string[]): Folder | number | undefined =>
   );
 // #endregion
 
+// a name stays in the address as it is, and is shown in the language of the site
+const named =
+  (name: string): (() => string) =>
+  () =>
+    sayName(name);
+
 const Crumbs = ({ names }: { names: readonly string[] }): Node => (
-  <ol className={css.crumbs} aria={{ ariaLabel: 'Where you are' }}>
+  <ol className={css.crumbs} aria={{ ariaLabel: t('Where you are') }}>
     <li>
-      <a href={driveHref()}>Drive</a>
+      <a href={driveHref()}>{t('Drive')}</a>
     </li>
     {names.map((name, index) => (
       <li>
-        <a href={driveHref(...names.slice(0, index + 1))}>{name}</a>
+        <a href={driveHref(...names.slice(0, index + 1))}>{named(name)}</a>
       </li>
     ))}
   </ol>
@@ -62,16 +70,21 @@ const FolderView = ({
 }): Node => (
   <div>
     <Crumbs names={names} />
-    <h2>{names.at(-1) ?? 'Drive'}</h2>
+    <h2>{named(names.at(-1) ?? 'Drive')}</h2>
     <ul className={css.rows}>
       {Object.entries(folder).map(([name, item]) => (
         <li>
           <a href={driveHref(...names, name)}>
-            {name}
+            {named(name)}
             <small>
               {isNumber(item)
                 ? `${item} kB`
-                : `${Object.keys(item).length} items`}
+                : (): string => {
+                    const count = Object.keys(item).length;
+                    return say(count === 1 ? '{count} item' : '{count} items', {
+                      count,
+                    });
+                  }}
             </small>
           </a>
         </li>
@@ -89,8 +102,8 @@ const FileView = ({
 }): Node => (
   <div>
     <Crumbs names={names} />
-    <h2>{names.at(-1)}</h2>
-    <p>{size} kB, shared with your team.</p>
+    <h2>{named(names.at(-1) ?? '')}</h2>
+    <p>{t('{size} kB, shared with your team.', { size })}</p>
   </div>
 );
 

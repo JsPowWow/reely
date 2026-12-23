@@ -1,5 +1,6 @@
 import { signal } from '@reely/dommy';
 
+import { say, t } from '../../../demo/demo.words';
 import css from '../../../demo/examples.module.css';
 
 const maxLength = 15;
@@ -13,16 +14,23 @@ export const LivePreview = (): Node => {
   return (
     <div className={css.stack}>
       <label className={css.field}>
-        Username
+        {t('Username')}
         <input
           value={username}
           maxLength={maxLength}
           onInput={(event) => (username.value = event.currentTarget.value)}
         />
       </label>
-      <p className={css.badge}>example.com/@{() => username.value || 'you'}</p>
+      <p className={css.badge}>
+        example.com/@{() => username.value || say('you')}
+      </p>
       <p className={css.note}>
-        {() => `${left()} ${left() === 1 ? 'character' : 'characters'} left`}
+        {() =>
+          say(
+            left() === 1 ? '{count} character left' : '{count} characters left',
+            { count: left() }
+          )
+        }
       </p>
     </div>
   );

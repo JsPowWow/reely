@@ -2,18 +2,19 @@ import arrowIcon from '../../../assets/arrow.svg';
 import codeIcon from '../../../assets/code.svg';
 import docIcon from '../../../assets/doc.svg';
 import flagIcon from '../../../assets/flag.svg';
+import { t } from '../../../demo/demo.words';
 
 import css from './links.module.css';
 
 // JSX compiles to the same calls: `<a href='…'>` becomes `jsx('a', { href: '…', children })`.
 export const ReelyLinks = (): Node => (
   <section className={css.card}>
-    <h2>Where reely lives</h2>
+    <h2>{t('Where reely lives')}</h2>
     <a className={css.link} href='https://github.com/JsPowWow/reely'>
       <img src={codeIcon} alt='' />
       <span className={css.text}>
-        reely on GitHub
-        <span className={css.hint}>Source, tests and issues</span>
+        {t('reely on GitHub')}
+        <span className={css.hint}>{t('Source, tests and issues')}</span>
       </span>
       <img src={arrowIcon} alt='' />
     </a>
@@ -24,7 +25,7 @@ export const ReelyLinks = (): Node => (
       <img src={docIcon} alt='' />
       <span className={css.text}>
         @reely/dommy
-        <span className={css.hint}>Tag factories, JSX and signals</span>
+        <span className={css.hint}>{t('Tag factories, JSX and signals')}</span>
       </span>
       <img src={arrowIcon} alt='' />
     </a>
@@ -32,7 +33,7 @@ export const ReelyLinks = (): Node => (
       <img src={flagIcon} alt='' />
       <span className={css.text}>
         ai-race
-        <span className={css.hint}>The first app built on dommy</span>
+        <span className={css.hint}>{t('The first app built on dommy')}</span>
       </span>
       <img src={arrowIcon} alt='' />
     </a>

@@ -1,5 +1,6 @@
 import { media, persisted } from '@reely/dommy-kit';
 
+import { say, t, type DemoWord } from '../../../demo/demo.words';
 import css from '../../../demo/examples.module.css';
 
 import own from './demos.module.css';
@@ -7,7 +8,7 @@ import own from './demos.module.css';
 const sizes = ['small', 'medium', 'large'] as const;
 type Size = (typeof sizes)[number];
 
-const labels: Record<Size, string> = {
+const labels: Record<Size, DemoWord> = {
   small: 'Small',
   medium: 'Medium',
   large: 'Large',
@@ -25,22 +26,32 @@ export const ReaderSettings = (): Node => {
 
   return (
     <div className={css.stack}>
-      <div className={css.row} role='group' aria={{ ariaLabel: 'Text size' }}>
+      <div
+        className={css.row}
+        role='group'
+        aria={{ ariaLabel: t('Text size') }}
+      >
         {sizes.map((choice) => (
           <button
             type='button'
             aria={{ ariaPressed: () => size.value === choice }}
             onClick={() => (size.value = choice)}
           >
-            {labels[choice]}
+            {t(labels[choice])}
           </button>
         ))}
       </div>
       <article className={own.article} data-size={size}>
-        Three of us split the bill, and the waiter brought four forks.
+        {t('Three of us split the bill, and the waiter brought four forks.')}
       </article>
       <p className={css.note}>
-        {() => `Your system asks for ${dark.value ? 'a dark' : 'a light'} page`}
+        {() =>
+          say(
+            dark.value
+              ? 'Your system asks for a dark page'
+              : 'Your system asks for a light page'
+          )
+        }
       </p>
     </div>
   );

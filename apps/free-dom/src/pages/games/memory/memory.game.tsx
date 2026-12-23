@@ -6,7 +6,13 @@ import { MemoryCard } from './memory.card';
 import { BestTen, Victory } from './memory.dialogs';
 import { isBoard } from './memory.leaderboard';
 import { memoryMachine } from './memory.machine';
-import { MomentCode, momentOf, moments, refused } from './memory.moments';
+import {
+  gameWords,
+  MomentCode,
+  momentOf,
+  moments,
+  refused,
+} from './memory.moments';
 import { cardAt, dealTable } from './memory.rules';
 
 import css from './memory.module.css';
@@ -52,7 +58,8 @@ export const MemoryGame = ({
   // #endregion
 
   const phase = signal(game.state);
-  const status = signal(moments.deal.status(table()));
+  // what was said, and about which table: read again in whatever language
+  const said = signal({ moment: moments.deal, table: table.peek() });
   const code = signal<CodeMoment>(moments.deal);
   const victoryOpen = signal(false);
   const bestTenOpen = signal(false);
@@ -61,7 +68,7 @@ export const MemoryGame = ({
     game.on('stateChanged', (change) => {
       const moment = momentOf(change);
       phase.set(change.to);
-      status.set(moment.status(table()));
+      said.set({ moment, table: table() });
       code.set(moment);
       victoryOpen.set(change.to === 'won');
     })
@@ -93,24 +100,24 @@ export const MemoryGame = ({
         <div className={css.bar}>
           <dl className={css.counters}>
             <div>
-              <dt>Moves</dt>
+              <dt>{() => gameWords().moves}</dt>
               <dd>{() => table().moves}</dd>
             </div>
             <div>
-              <dt>Pairs</dt>
+              <dt>{() => gameWords().pairs}</dt>
               <dd>{() => `${table().found.length}/${pairs}`}</dd>
             </div>
           </dl>
           <div className={css.controls}>
             <button type='button' className={css.solid} onClick={newGame}>
-              New game
+              {() => gameWords().newGame}
             </button>
             <button type='button' onClick={() => bestTenOpen.set(true)}>
-              Leaderboard
+              {() => gameWords().leaderboard}
             </button>
           </div>
           <p className={css.status} aria={{ ariaLive: 'polite' }}>
-            {status}
+            {() => said().moment.status(said().table)}
           </p>
         </div>
         <Keyed value={cards}>
@@ -118,7 +125,7 @@ export const MemoryGame = ({
             <ul
               className={css.board}
               aria={{
-                ariaLabel: 'Cards',
+                ariaLabel: () => gameWords().cards,
                 ariaBusy: () => phase() === 'wrongPair',
               }}
             >

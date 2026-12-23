@@ -1,10 +1,11 @@
 import { For, signal } from '@reely/dommy';
 
+import { say, t, type DemoWord } from '../../../demo/demo.words';
 import css from '../../../demo/examples.module.css';
 
 interface Task {
   id: number;
-  title: string;
+  title: DemoWord;
 }
 
 const tasks: readonly Task[] = [
@@ -32,18 +33,21 @@ export const KeyedNotes = (): Node => {
         <For each={rows} by={(task) => task.id}>
           {(task) => (
             <li className={css.item}>
-              <span className={css.title}>{() => task().title}</span>
+              <span className={css.title}>{() => say(task().title)}</span>
               <input
-                placeholder='Your note'
-                aria={{ ariaLabel: () => `Note on ${task().title}` }}
+                placeholder={t('Your note')}
+                aria={{
+                  ariaLabel: () =>
+                    say('Note on {title}', { title: say(task().title) }),
+                }}
               />
             </li>
           )}
         </For>
       </ol>
       <div className={css.row}>
-        <button onClick={reverse}>Reverse</button>
-        <button onClick={firstToLast}>First to last</button>
+        <button onClick={reverse}>{t('Reverse')}</button>
+        <button onClick={firstToLast}>{t('First to last')}</button>
       </div>
     </div>
   );

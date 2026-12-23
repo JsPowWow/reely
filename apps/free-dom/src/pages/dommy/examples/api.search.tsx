@@ -1,5 +1,6 @@
 import { Await, Show, signal } from '@reely/dommy';
 
+import { t } from '../../../demo/demo.words';
 import css from '../../../demo/examples.module.css';
 
 const api = [
@@ -46,29 +47,33 @@ export const ApiSearch = (): Node => {
   return (
     <div className={css.stack}>
       <label className={css.field}>
-        Search the API
+        {t('Search the API')}
         <input
           type='search'
-          placeholder='Type eff quickly'
+          placeholder={t('Type eff quickly')}
           onInput={(event) => (query.value = event.currentTarget.value)}
         />
       </label>
       <Show
         when={query}
         fallback={() => (
-          <p className={css.note}>Type to search {api.length} names</p>
+          <p className={css.note}>
+            {t('Type to search {count} names', { count: api.length })}
+          </p>
         )}
       >
         {() => (
           // #region focus
           <Await
             promise={() => search(query.value)}
-            fallback={() => <p className={css.note}>Searching…</p>}
+            fallback={() => <p className={css.note}>{t('Searching…')}</p>}
             catch={(error) => <p className={css.note}>{error.message}</p>}
           >
             {(answer) => (
               <div className={css.stack}>
-                <p className={css.note}>Answer to “{answer.query}”:</p>
+                <p className={css.note}>
+                  {t('Answer to “{query}”:', { query: answer.query })}
+                </p>
                 <ul className={css.results}>
                   {answer.found.map((name) => (
                     <li>
@@ -82,7 +87,9 @@ export const ApiSearch = (): Node => {
           // #endregion
         )}
       </Show>
-      <p className={css.note}>Late answers dropped: {late}</p>
+      <p className={css.note}>
+        {t('Late answers dropped:')} {late}
+      </p>
     </div>
   );
 };

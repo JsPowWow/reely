@@ -2,6 +2,7 @@ import { For, Show } from '@reely/dommy';
 import type { Signal } from '@reely/dommy';
 import { isNonEmpty } from '@reely/utils';
 
+import { gamesText } from '../games.text';
 import { formatDay } from './memory.leaderboard';
 import { movesOf } from './memory.moments';
 import { Modal } from './modal';
@@ -24,13 +25,13 @@ export const Victory = ({
   place,
   onNewGame,
 }: VictoryProps): Node => (
-  <Modal open={open} title='All pairs found'>
+  <Modal open={open} title={() => gamesText().game.victory.title}>
     <div className={css.score}>
       <p className={css.posted}>{() => movesOf(moves())}</p>
       <Show
         when={place}
         fallback={() => (
-          <p className={css.note}>Not in the best ten this time.</p>
+          <p className={css.note}>{() => gamesText().game.victory.notRanked}</p>
         )}
       >
         {(posted) => (
@@ -38,17 +39,17 @@ export const Victory = ({
             <span className={css.place} data-place={posted}>
               {posted}
             </span>{' '}
-            on the leaderboard
+            {() => gamesText().game.victory.onLeaderboard}
           </p>
         )}
       </Show>
     </div>
     <div className={css.actions}>
       <button type='button' className={css.solid} onClick={onNewGame}>
-        New game
+        {() => gamesText().game.newGame}
       </button>
       <button type='button' onClick={() => open.set(false)}>
-        Close
+        {() => gamesText().game.victory.close}
       </button>
     </div>
   </Modal>
@@ -62,25 +63,23 @@ interface BestTenProps {
 
 /** The best ten as a timing sheet: the leader's plate in signal, by CSS. */
 export const BestTen = ({ open, best, place }: BestTenProps): Node => (
-  <Modal open={open} title='Leaderboard'>
+  <Modal open={open} title={() => gamesText().game.leaderboard}>
     <Show
       when={() => isNonEmpty(best())}
       fallback={() => (
-        <p className={css.note}>
-          No wins yet. Find every pair to post the first.
-        </p>
+        <p className={css.note}>{() => gamesText().game.best.empty}</p>
       )}
     >
       {() => (
         <table className={css.results}>
           <caption className='visually-hidden'>
-            The best ten wins, fewest moves first
+            {() => gamesText().game.best.caption}
           </caption>
           <thead>
             <tr>
-              <th scope='col'>Place</th>
-              <th scope='col'>Moves</th>
-              <th scope='col'>Date</th>
+              <th scope='col'>{() => gamesText().game.best.place}</th>
+              <th scope='col'>{() => gamesText().game.best.moves}</th>
+              <th scope='col'>{() => gamesText().game.best.date}</th>
             </tr>
           </thead>
           <tbody>
@@ -106,7 +105,7 @@ export const BestTen = ({ open, best, place }: BestTenProps): Node => (
     </Show>
     <div className={css.actions}>
       <button type='button' onClick={() => open.set(false)}>
-        Close
+        {() => gamesText().game.victory.close}
       </button>
     </div>
   </Modal>

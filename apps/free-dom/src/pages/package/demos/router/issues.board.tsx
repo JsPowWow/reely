@@ -7,11 +7,13 @@ import {
   Router,
 } from '@reely/dommy/router';
 
+import { say, t, type DemoWord } from '../../../../demo/demo.words';
+
 import css from './router.module.css';
 
 interface Issue {
   id: string;
-  title: string;
+  title: DemoWord;
   label: 'bug' | 'feature' | 'docs';
   open: boolean;
 }
@@ -20,21 +22,27 @@ const paths = { issues: '/issues', issue: '/issues/:id' } as const;
 
 const states = ['open', 'closed'] as const;
 const labels = ['all', 'bug', 'feature', 'docs'] as const;
+type State = (typeof states)[number];
+type Label = (typeof labels)[number];
+
+// the address is the reader's to edit: anything else reads as the first
+const oneOf = <T extends string>(
+  all: readonly [T, ...T[]],
+  value: string | null
+): T => all.find((each) => each === value) ?? all[0];
 
 // the filters live in the address, so each one is a plain link
 const issuesHref = (state: string, label: string): string =>
   `${href(paths.issues)}?${new URLSearchParams({ state, label })}`;
 
 // "2 open bug issues", "1 closed issue"
-const countOf = (count: number, state: string, label: string): string =>
-  [
-    String(count),
-    state,
-    label === 'all' ? '' : label,
-    count === 1 ? 'issue' : 'issues',
-  ]
-    .filter((word) => word !== '')
-    .join(' ');
+const countOf = (count: number, state: State, label: Label): string =>
+  say(
+    count === 1
+      ? '{count} {state} {label} issue'
+      : '{count} {state} {label} issues',
+    { count, state: say(state), label: label === 'all' ? '' : ` ${say(label)}` }
+  ).replace('  ', ' ');
 
 export const IssuesBoard = (): Node => {
   const issues = signal<Issue[]>([
@@ -70,8 +78,8 @@ export const IssuesBoard = (): Node => {
     state,
     label,
   }: {
-    state: string;
-    label: string;
+    state: State;
+    label: Label;
   }): Node => {
     const shown = computed(() =>
       issues.value.filter(
@@ -89,7 +97,7 @@ export const IssuesBoard = (): Node => {
               href={issuesHref(each, label)}
               aria={{ ariaCurrent: each === state ? 'page' : undefined }}
             >
-              {each}
+              {t(each)}
             </a>
           ))}
         </p>
@@ -99,7 +107,7 @@ export const IssuesBoard = (): Node => {
               href={issuesHref(state, each)}
               aria={{ ariaCurrent: each === label ? 'page' : undefined }}
             >
-              {each}
+              {t(each)}
             </a>
           ))}
         </p>
@@ -108,8 +116,8 @@ export const IssuesBoard = (): Node => {
             {(issue) => (
               <li>
                 <a href={href(paths.issue, { id: issue().id })}>
-                  {() => issue().title}
-                  <small>{() => `#${issue().id} ${issue().label}`}</small>
+                  {() => say(issue().title)}
+                  <small>{() => `#${issue().id} ${say(issue().label)}`}</small>
                 </a>
               </li>
             )}
@@ -123,18 +131,18 @@ export const IssuesBoard = (): Node => {
     const issue = computed(() => issues.value.find((each) => each.id === id));
     return (
       <div>
-        <h2>{() => `#${id} ${issue.value?.title ?? ''}`}</h2>
-        <p>{() => (issue.value?.open ? 'Open' : 'Closed')}</p>
+        <h2>{() => `#${id} ${issue.value ? say(issue.value.title) : ''}`}</h2>
+        <p>{() => say(issue.value?.open ? 'Open' : 'Closed')}</p>
         <p className={css.sorts}>
           <button
             type='button'
             disabled={() => !issue.value?.open}
             onClick={() => close(id)}
           >
-            Close the issue
+            {t('Close the issue')}
           </button>
           <a href={issuesHref('open', issue.value?.label ?? 'all')}>
-            Back to the open ones
+            {t('Back to the open ones')}
           </a>
         </p>
       </div>
@@ -147,8 +155,8 @@ export const IssuesBoard = (): Node => {
     [paths.issues]: (_params, query) => (): Node =>
       (
         <IssueList
-          state={query.get('state') ?? 'open'}
-          label={query.get('label') ?? 'all'}
+          state={oneOf(states, query.get('state'))}
+          label={oneOf(labels, query.get('label'))}
         />
       ),
     // an id no issue has passes on, and the router's catch says so

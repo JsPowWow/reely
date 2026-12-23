@@ -7,6 +7,13 @@ import {
 } from '@reely/router';
 import { effect } from '@reely/signals';
 
+import {
+  follow,
+  say,
+  sayName,
+  word,
+  type DemoWord,
+} from '../../../../demo/demo.words';
 import { addressOf, frame, markCurrent } from './frame';
 import { el } from './vanilla.dom';
 
@@ -14,9 +21,11 @@ import css from './router.module.css';
 
 // whatever the app shows for an address; the router never looks inside
 interface Page {
-  title: string;
+  title: () => Node;
   view: () => Node;
 }
+
+type Folder = 'inbox' | 'sent' | 'spam';
 
 const paths = {
   folder: '/:folder',
@@ -24,7 +33,14 @@ const paths = {
   unknown: '/*rest',
 } as const;
 
-const mailbox = {
+interface Letter {
+  id: string;
+  from: DemoWord;
+  subject: DemoWord;
+  body: DemoWord;
+}
+
+const mailbox: Readonly<Record<Folder, readonly Letter[]>> = {
   inbox: [
     {
       id: '41',
@@ -57,12 +73,10 @@ const mailbox = {
   ],
 };
 
-type Folder = keyof typeof mailbox;
-
 const isFolder = (name: string): name is Folder => Object.hasOwn(mailbox, name);
 
 const folderPage = (folder: Folder): Page => ({
-  title: folder,
+  title: (): Node => word(folder),
   view: () =>
     el(
       'ul',
@@ -74,8 +88,8 @@ const folderPage = (folder: Folder): Page => ({
           el(
             'a',
             { href: href(paths.message, { folder, id }) },
-            subject,
-            el('small', {}, from)
+            word(subject),
+            el('small', {}, word(from))
           )
         )
       )
@@ -84,8 +98,9 @@ const folderPage = (folder: Folder): Page => ({
 
 export const MailClient = (): Node => {
   // archive is no folder of the mailbox: its link shows the page for unknown paths
-  const menu = [...Object.keys(mailbox), 'archive'].map((folder) =>
-    el('a', { href: href(paths.folder, { folder }) }, folder)
+  const folders = ['inbox', 'sent', 'spam', 'archive'] as const;
+  const menu = folders.map((folder) =>
+    el('a', { href: href(paths.folder, { folder }) }, word(folder))
   );
   const { app, address, page } = frame(menu);
   const history = memoryHistory(href(paths.folder, { folder: 'inbox' }));
@@ -102,24 +117,37 @@ export const MailClient = (): Node => {
         : undefined;
       return (
         message && {
-          title: message.subject,
+          title: (): Node => word(message.subject),
           view: (): Node =>
             el(
               'div',
               {},
-              el('p', {}, `From ${message.from}: ${message.body}`),
+              el(
+                'p',
+                {},
+                follow(document.createTextNode(''), (node) => {
+                  node.data = say('From {from}: {body}', {
+                    from: say(message.from),
+                    body: say(message.body),
+                  });
+                })
+              ),
               el(
                 'a',
                 { href: href(paths.folder, { folder }) },
-                `Back to ${folder}`
+                follow(document.createTextNode(''), (node) => {
+                  node.data = say('Back to {folder}', {
+                    folder: sayName(folder),
+                  });
+                })
               )
             ),
         }
       );
     },
     [paths.unknown]: ({ rest }) => ({
-      title: 'Not found',
-      view: (): Node => el('p', {}, `There is no /${rest}.`),
+      title: (): Node => word('Not found'),
+      view: (): Node => el('p', {}, word('There is no /{rest}.', { rest })),
     }),
   });
 
@@ -127,11 +155,11 @@ export const MailClient = (): Node => {
     history,
     show: ({ title, view }) => {
       address.textContent = addressOf(history.url());
-      page.replaceChildren(el('h2', {}, title), view());
+      page.replaceChildren(el('h2', {}, title()), view());
       return page;
     },
     fail: (error) => ({
-      title: 'Something went wrong',
+      title: (): Node => word('Something went wrong'),
       view: (): Node => el('p', {}, error.message),
     }),
   });

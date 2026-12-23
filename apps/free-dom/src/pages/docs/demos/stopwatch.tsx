@@ -1,6 +1,8 @@
 import { mount, onCleanup, signal } from '@reely/dommy';
 import { hasSome, noop } from '@reely/utils';
 
+import { say, t } from '../../../demo/demo.words';
+
 import css from './demos.module.css';
 
 const runningTimers = signal(0);
@@ -46,9 +48,11 @@ export const StopwatchSlot = (): Node => {
         }}
       />
       <button onClick={toggle}>
-        {() => (running.value ? 'Stop and unmount' : 'Mount a stopwatch')}
+        {() => say(running.value ? 'Stop and unmount' : 'Mount a stopwatch')}
       </button>
-      <p className={css.status}>Timers running: {runningTimers}</p>
+      <p className={css.status}>
+        {t('Timers running:')} {runningTimers}
+      </p>
     </div>
   );
 };

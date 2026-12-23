@@ -7,6 +7,7 @@ import {
 } from '@reely/router';
 import { effect, signal } from '@reely/signals';
 
+import { say, word, type DemoWord } from '../../../../demo/demo.words';
 import { addressOf, frame, markCurrent } from './frame';
 import { el } from './vanilla.dom';
 
@@ -22,31 +23,31 @@ const paths = {
 } as const;
 
 const page =
-  (title: string, ...content: (Node | string)[]): Page =>
+  (title: Node, ...content: (Node | string)[]): Page =>
   () =>
     el('div', {}, el('h2', {}, title), ...content);
 
-const button = (label: string, onclick: () => void): HTMLButtonElement =>
-  el('button', { type: 'button', onclick }, label);
+const button = (label: DemoWord, onclick: () => void): HTMLButtonElement =>
+  el('button', { type: 'button', onclick }, word(label));
 
 export const AccountGuard = (): Node => {
   const menu = [
-    el('a', { href: href(paths.home) }, 'Home'),
-    el('a', { href: href(paths.orders) }, 'Orders'),
-    el('a', { href: href(paths.account) }, 'Account'),
+    el('a', { href: href(paths.home) }, word('Home')),
+    el('a', { href: href(paths.orders) }, word('Orders')),
+    el('a', { href: href(paths.account) }, word('Account')),
   ];
   const { app, address, page: place } = frame(menu);
   const history = memoryHistory(href(paths.home));
   // the links of the frame go to this history, not to the site's
   followLinks(app, history.navigate);
-  const user = signal<string | undefined>(undefined);
+  const user = signal<DemoWord | undefined>(undefined);
 
   // #region focus
   // a guard is a function around a route's answer: signed out, the reader is sent to sign in, and
   // the page they asked for waits in the address
   const signedIn = (
     from: string,
-    answer: (name: string) => Page
+    answer: (name: DemoWord) => Page
   ): Page | undefined => {
     const name = user.value;
     if (name !== undefined) {
@@ -62,19 +63,22 @@ export const AccountGuard = (): Node => {
 
   const routes = defineRoutes({
     [paths.home]: () =>
-      page('Welcome', el('p', {}, 'Orders and Account need you to sign in.')),
+      page(
+        word('Welcome'),
+        el('p', {}, word('Orders and Account need you to sign in.'))
+      ),
     [paths.orders]: () =>
       signedIn(paths.orders, (name) =>
         page(
-          `${name}’s orders`,
-          el('p', {}, '#1042, a beech chair, ships on Monday.')
+          word('{name}’s orders', { name: say(name) }),
+          el('p', {}, word('#1042, a beech chair, ships on Monday.'))
         )
       ),
     [paths.account]: () =>
       signedIn(paths.account, (name) =>
         page(
-          name,
-          el('p', {}, 'Signed in.'),
+          word(name),
+          el('p', {}, word('Signed in.')),
           button('Sign out', () => {
             user.value = undefined;
             history.navigate(href(paths.home));
@@ -84,8 +88,8 @@ export const AccountGuard = (): Node => {
     [paths.login]: (_params, query) => {
       const next = query.get('next') ?? href(paths.home);
       return page(
-        'Sign in',
-        el('p', {}, `Then you go on to ${next}.`),
+        word('Sign in'),
+        el('p', {}, word('Then you go on to {next}.', { next })),
         button('Sign in as Ana', () => {
           user.value = 'Ana';
           // where the reader was going; in the browser, `replace` keeps the sign-in page out of Back
@@ -104,7 +108,7 @@ export const AccountGuard = (): Node => {
     },
     fail: (error) =>
       page(
-        'Something went wrong',
+        word('Something went wrong'),
         el('p', { className: css.failed }, error.message)
       ),
   });

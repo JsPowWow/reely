@@ -1,6 +1,5 @@
 import { dialog, effect } from '@reely/dommy';
 import type { ReelyNode, Signal } from '@reely/dommy';
-import { slugify } from '@reely/strings';
 
 import css from './memory.module.css';
 
@@ -10,9 +9,11 @@ interface ModalProps {
    * closes it.
    */
   open: Signal<boolean>;
-  title: string;
+  title: () => string;
   children?: ReelyNode;
 }
+
+let modals = 0;
 
 /**
  * A modal dialog: while it is open the page behind it is dimmed, inert and
@@ -24,7 +25,7 @@ export const Modal = ({
   title,
   children,
 }: ModalProps): HTMLDialogElement => {
-  const titleId = `${slugify(title)}-title`;
+  const titleId = `modal-${++modals}-title`;
   const box = dialog(
     {
       className: css.modal,

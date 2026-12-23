@@ -1,3 +1,5 @@
+import { plural } from '@reely/strings';
+
 import { localized } from '../../i18n/localized';
 
 import type { SitePackage } from '../../site/site.packages';
@@ -34,6 +36,62 @@ const en = {
   title: 'Memory game',
   pitch: 'Sixteen cards, eight reely packages: find every pair in as few moves as you can.',
   loadingSource: 'Loading the source…',
+  /** The words of the game itself: its counters, board, dialogs, code panel and diagram. */
+  game: {
+    moves: 'Moves',
+    pairs: 'Pairs',
+    newGame: 'New game',
+    leaderboard: 'Leaderboard',
+    cards: 'Cards',
+    card: {
+      down: (place: number): string => `Card ${place}, face down`,
+      up: (place: number, face: string): string => `Card ${place}, ${face}`,
+      found: (place: number, face: string): string => `Card ${place}, ${face}, found`,
+    },
+    turnACard: 'Turn a card.',
+    nowFindThePair: (face: string): string => `${face}: now find its pair.`,
+    pairOf: (face: string): string => `A pair of ${face}.`,
+    noMatch: (faces: readonly string[]): string => `${faces.join(' and ')} do not match.`,
+    allFound: (pairs: number, moves: string): string => `All ${pairs} pairs found in ${moves}.`,
+    movesOf: (count: number): string => `${count} ${plural(count, { one: 'move', other: 'moves' }, 'en')}`,
+    code: {
+      summary: 'The code that just ran',
+      loading: 'Loading the code…',
+      failed: 'The code failed to load.',
+      deal: 'New game: `deal` is taken from any state; `exit` stops the timer.',
+      oneUp: 'The first card: one card up is `oneUp`, whose `entry` turns it.',
+      ready: 'A pair: no card is left up, so the game is `ready` again.',
+      wrongPair: 'No match: `wrongPair` refuses every `turn` until `turnBack`.',
+      turnBack: 'A second later `turnBack` came, and `exit` turned the pair down.',
+      won: 'Every pair found: `won` posts the result to the leaderboard.',
+      refused: (state: string): string => `Refused: \`${state}\` takes this card nowhere, so nothing changes.`,
+    },
+    victory: {
+      title: 'All pairs found',
+      notRanked: 'Not in the best ten this time.',
+      onLeaderboard: 'on the leaderboard',
+      close: 'Close',
+    },
+    best: {
+      empty: 'No wins yet. Find every pair to post the first.',
+      caption: 'The best ten wins, fewest moves first',
+      place: 'Place',
+      moves: 'Moves',
+      date: 'Date',
+    },
+    diagram: {
+      name: 'The memory game as a state machine: four states and the events between them',
+      aPair: 'a pair',
+      noMatch: 'no match',
+      lastPair: 'the last pair',
+      afterASecond: 'after a second',
+      anyState: 'any state',
+      from: (state: string): string => `from ${state}`,
+      no: 'no',
+      goes: (from: string, event: string, to: string): string => `${from}, on ${event}, goes to ${to}`,
+      takesNo: (state: string, event: string): string => `${state} takes no ${event}`,
+    },
+  },
   chapterIndex: 'Chapters',
   sourceFailed: 'The source failed to load; reload the page to try again.',
   madeWith: 'The game is made with',

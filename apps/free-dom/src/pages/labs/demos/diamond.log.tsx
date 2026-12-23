@@ -1,5 +1,6 @@
 import { For, computed, effect, signal } from '@reely/dommy';
 
+import { t } from '../../../demo/demo.words';
 import css from '../../docs/demos/demos.module.css';
 
 // The diamond of the lab, in @reely/signals, read in the lab's own Angular
@@ -16,7 +17,9 @@ export const DiamondLog = (): Node => {
 
   return (
     <div className={css.row}>
-      <button onClick={() => count.update((n) => n + 1)}>count + 1</button>
+      <button onClick={() => count.update((n) => n + 1)}>
+        {t('count + 1')}
+      </button>
       <ol className={css.status}>
         <For each={log} by={(entry) => entry.run}>
           {(entry) => <li>{entry().pair}</li>}

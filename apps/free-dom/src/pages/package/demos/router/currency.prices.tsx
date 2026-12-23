@@ -7,11 +7,19 @@ import {
   Router,
 } from '@reely/dommy/router';
 
+import { say, t, type DemoWord } from '../../../../demo/demo.words';
+
 import css from './router.module.css';
 
 const paths = { shop: '/', product: '/products/:slug' } as const;
 
-const products = [
+interface Product {
+  slug: string;
+  name: DemoWord;
+  euros: number;
+}
+
+const products: readonly Product[] = [
   { slug: 'oak-desk-lamp', name: 'Oak desk lamp', euros: 59 },
   { slug: 'beech-chair', name: 'Beech chair', euros: 89 },
 ];
@@ -46,7 +54,7 @@ export const CurrencyPrices = (): Node => {
           {products.map(({ slug, name, euros }) => (
             <li>
               <a href={href(paths.product, { slug })}>
-                {name}
+                {t(name)}
                 <small>{() => price(euros)}</small>
               </a>
             </li>
@@ -61,9 +69,9 @@ export const CurrencyPrices = (): Node => {
           const count = signal('1');
           return (
             <div>
-              <h2>{product.name}</h2>
+              <h2>{t(product.name)}</h2>
               <label>
-                How many{' '}
+                {t('How many')}{' '}
                 <input
                   type='number'
                   min='1'
@@ -73,10 +81,12 @@ export const CurrencyPrices = (): Node => {
               </label>
               <p>
                 {() =>
-                  `Total: ${price(product.euros * (Number(count()) || 0))}`
+                  say('Total: {price}', {
+                    price: price(product.euros * (Number(count()) || 0)),
+                  })
                 }
               </p>
-              <a href={href(paths.shop)}>Back to the shop</a>
+              <a href={href(paths.shop)}>{t('Back to the shop')}</a>
             </div>
           );
         })
