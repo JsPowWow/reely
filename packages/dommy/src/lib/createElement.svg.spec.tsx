@@ -86,4 +86,20 @@ describe('createElement: SVG', () => {
     expect(whileMounted).toBe(2);
     expect(subscriberCount(color)).toBe(0);
   });
+
+  // `title` is an HTML tag too; the README gives this way to an SVG one
+  it('takes an SVG `<title>` through `elementRef`, ahead of the other children', () => {
+    const titled =
+      (text: string) =>
+      (shape: SVGElement): void => {
+        const title = document.createElementNS(SVG_NS, 'title');
+        title.textContent = text;
+        shape.append(title);
+      };
+
+    const dot = circle({ r: 4, elementRef: titled('Leader') }, path({ d: 'M0 0' }));
+
+    expect(dot.firstElementChild).toBeInstanceOf(SVGTitleElement);
+    expect(dot.firstElementChild?.textContent).toBe('Leader');
+  });
 });
