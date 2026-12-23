@@ -10,9 +10,14 @@ export interface NavigateOptions {
   replace?: boolean;
 }
 
-/** Goes to a URL of this site without loading the document; the router shows its page. */
+/** Goes to a URL: one of this site without loading the document, one of another origin by leaving for it. */
 export const navigate = (to: string | URL, { replace = false }: NavigateOptions = {}): void => {
   const url = new URL(to, location.href);
+  // history takes no other origin; a `javascript:` URL, which `location` would run, stays for it to refuse
+  if (url.origin !== location.origin && url.protocol !== 'javascript:') {
+    location[replace ? 'replace' : 'assign'](url);
+    return;
+  }
   // replacing the URL shown with itself is bookkeeping, not a move: a failed page is not loaded again
   if (replace && url.href === location.href) {
     return;
