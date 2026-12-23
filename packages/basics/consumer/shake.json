@@ -1,6 +1,7 @@
 [
   {
     "name": "forEachSettled alone",
+    "limit": 190,
     "code": "import { forEachSettled } from '@reely/basics'; forEachSettled([1], () => undefined);",
     "absent": [
       "reportUncaught",
@@ -17,6 +18,7 @@
   },
   {
     "name": "isSomeFunction alone",
+    "limit": 90,
     "code": "import { isSomeFunction } from '@reely/basics'; console.log(isSomeFunction(1));",
     "absent": [
       "forEachSettled",
@@ -33,6 +35,7 @@
   },
   {
     "name": "isPlainObject alone",
+    "limit": 150,
     "code": "import { isPlainObject } from '@reely/basics'; console.log(isPlainObject({}));",
     "absent": [
       "forEachSettled",
@@ -49,6 +52,7 @@
   },
   {
     "name": "hasSome alone",
+    "limit": 80,
     "code": "import { hasSome } from '@reely/basics'; console.log(hasSome(1));",
     "absent": [
       "forEachSettled",
@@ -65,6 +69,7 @@
   },
   {
     "name": "isString alone",
+    "limit": 90,
     "code": "import { isString } from '@reely/basics'; console.log(isString(1));",
     "absent": [
       "forEachSettled",
@@ -81,18 +86,21 @@
   },
   {
     "name": "reportUncaught alone",
+    "limit": 160,
     "code": "import { reportUncaught } from '@reely/basics'; reportUncaught(new Error('lost'));",
     "absent": ["forEachSettled", "isPlainObject", "createObjectReference"],
     "once": ["reportUncaught"]
   },
   {
     "name": "messageOf alone",
+    "limit": 320,
     "code": "import { messageOf } from '@reely/basics'; console.log(messageOf('offline'));",
     "absent": ["forEachSettled", "reportUncaught", "isPlainObject", "isSomeFunction", "createObjectReference"],
     "once": ["messageOf", "toErrorWithMessage"]
   },
   {
     "name": "createObjectReference alone",
+    "limit": 80,
     "code": "import { createObjectReference } from '@reely/basics'; console.log(createObjectReference().current);",
     "absent": [
       "forEachSettled",
@@ -109,6 +117,7 @@
   },
   {
     "name": "isBoolean alone",
+    "limit": 90,
     "code": "import { isBoolean } from '@reely/basics'; console.log(isBoolean(1));",
     "absent": [
       "forEachSettled",
@@ -122,5 +131,10 @@
       "createObjectReference"
     ],
     "once": ["isBoolean"]
+  },
+  {
+    "name": "everything",
+    "limit": 730,
+    "code": "import * as all from '@reely/basics'; console.log(all);"
   }
 ]

@@ -7,6 +7,7 @@
     "release": "npx nx release --skip-publish"
   },
   "devDependencies": {
+    "@arethetypeswrong/core": "^0.18.5",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-angular": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
@@ -38,6 +39,7 @@
     "magic-string": "^1.5.3",
     "nx": "24.1.1",
     "prettier": "^2.6.2",
+    "publint": "^0.3.25",
     "shiki": "4.8.2",
     "swc-loader": "0.1.15",
     "tslib": "^2.9.1",

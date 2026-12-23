@@ -2,15 +2,18 @@
 // project, `consumer/*.ts` compiled (strict, no DOM lib unless `consumer/tsconfig.json` asks for one)
 // and run, every `ts` and `tsx` block of the README compiled as a module of its own (with the DOM lib,
 // not run; any other fence language is not checked), then tree shaking checked: a bare import ships
-// nothing, and `consumer/shake.json` names are declared `once` or are `absent`.
+// nothing, `consumer/shake.json` names are declared `once` or are `absent` and each case stays within its
+// size `limit`, and the package's own tarball passes publint and "Are the types wrong?".
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { gzipSync } from 'node:zlib';
 
 import { build } from 'esbuild';
+
+import { lintTarball } from './package-lint.mjs';
+import { checkShakeCases } from './shake-cases.mjs';
 
 const packageDir = process.cwd();
 const packagesDir = resolve(packageDir, '..');
@@ -56,7 +59,10 @@ try {
     (dir) => `./${run('npm', ['pack', '--silent', '--pack-destination', work], dir).trim().split('\n').at(-1)}`
   );
   writeFileSync(join(work, 'package.json'), JSON.stringify({ name: 'consumer', private: true, type: 'module' }));
-  cpSync(join(packageDir, 'consumer'), join(work, 'src'), { recursive: true, filter: (from) => !from.endsWith('.json') });
+  cpSync(join(packageDir, 'consumer'), join(work, 'src'), {
+    recursive: true,
+    filter: (from) => !from.endsWith('.json'),
+  });
   writeFileSync(
     join(work, 'tsconfig.json'),
     JSON.stringify({
@@ -115,7 +121,10 @@ try {
   const entries = Object.keys(manifest.exports ?? { '.': '' })
     .filter((subpath) => subpath !== './package.json')
     .map((subpath) => manifest.name + subpath.slice(1));
-  for (const [entry, ignoreAnnotations] of entries.flatMap((entry) => [[entry, false], [entry, true]])) {
+  for (const [entry, ignoreAnnotations] of entries.flatMap((entry) => [
+    [entry, false],
+    [entry, true],
+  ])) {
     const { outputFiles } = await build({
       stdin: { contents: `import '${entry}';`, resolveDir: work },
       absWorkingDir: work,
@@ -126,20 +135,15 @@ try {
       write: false,
       logLevel: 'error',
     });
-    assert.equal(outputFiles[0].text.trim(), '', `importing ${entry} ships code (ignoreAnnotations: ${ignoreAnnotations})`);
+    assert.equal(
+      outputFiles[0].text.trim(),
+      '',
+      `importing ${entry} ships code (ignoreAnnotations: ${ignoreAnnotations})`
+    );
   }
-  for (const { name, code, absent = [], once = [] } of shakeCases) {
-    const text = await bundle(code, false);
-    const declarations = (declared) =>
-      text.match(new RegExp(`\\b(?:var|let|const|function|class) ${declared}\\d*\\b`, 'g'))?.length ?? 0;
-    for (const declared of absent) {
-      assert.equal(declarations(declared), 0, `${name}: the bundle declares ${declared}`);
-    }
-    for (const declared of once) {
-      assert.equal(declarations(declared), 1, `${name}: the bundle declares ${declared} not exactly once`);
-    }
-    console.log(`${name}: ${gzipSync(await bundle(code, true)).length} B gzip`);
-  }
+  await checkShakeCases(shakeCases, bundle);
+  // the first is the package itself, the rest what it needs or is used with
+  await lintTarball(join(work, tarballs[0]));
   console.log(`${manifest.name} consumer check passed: ${tarballs.join(', ')}`);
 } catch (error) {
   // tsc and npm report on stdout

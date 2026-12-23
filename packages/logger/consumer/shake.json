@@ -1,0 +1,7 @@
+[
+  {
+    "name": "everything",
+    "code": "import * as all from '@reely/logger'; console.log(all);",
+    "limit": 450
+  }
+]

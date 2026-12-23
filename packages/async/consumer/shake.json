@@ -1,14 +1,21 @@
 [
   {
     "name": "TimeoutError alone",
+    "limit": 160,
     "code": "import { TimeoutError } from '@reely/async'; console.log(new TimeoutError());",
     "absent": ["retry", "runAttempt", "together", "toErrorWithMessage"],
     "once": ["TimeoutError"]
   },
   {
     "name": "retry alone",
+    "limit": 990,
     "code": "import { retry } from '@reely/async'; await retry(() => fetch('/laps'), { retries: 2, timeout: 5000 });",
     "absent": ["retryAll", "retryRace", "retryAllSettled", "together"],
     "once": ["retry"]
+  },
+  {
+    "name": "everything",
+    "limit": 1300,
+    "code": "import * as all from '@reely/async'; console.log(all);"
   }
 ]
