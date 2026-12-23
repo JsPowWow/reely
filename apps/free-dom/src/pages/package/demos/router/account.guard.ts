@@ -41,6 +41,7 @@ export const AccountGuard = (): Node => {
   followLinks(app, history.navigate);
   const user = signal<string | undefined>(undefined);
 
+  // #region focus
   // a guard is a function around a route's answer: signed out, the reader is sent to sign in, and
   // the page they asked for waits in the address
   const signedIn = (
@@ -57,6 +58,7 @@ export const AccountGuard = (): Node => {
     );
     return undefined;
   };
+  // #endregion
 
   const routes = defineRoutes({
     [paths.home]: () =>

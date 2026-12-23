@@ -117,6 +117,7 @@ export const Board = (): Node => {
       timings.value = [];
     });
   };
+  // #region focus
   // `peek` reads without subscribing: the key is read while the list updates, not to update it
   const keyOf = (stock: Stock): string =>
     newKeys.peek() ? `${tick.peek()}:${stock.id}` : stock.id;
@@ -144,6 +145,7 @@ export const Board = (): Node => {
                 {() => formatChange(stock().change)}
               </data>
             </li>
+            // #endregion
           )}
         </For>
       </ol>

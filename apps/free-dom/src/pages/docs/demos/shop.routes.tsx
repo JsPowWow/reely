@@ -12,6 +12,7 @@ const page =
   (): Node =>
     <p className={className}>{text}</p>;
 
+// #region focus
 // Each pattern names its params, typed: `id` is a string here, `topic` would not compile.
 const shop = defineRoutes({
   '/': () => page('Shop: 24 products'),
@@ -22,6 +23,7 @@ const shop = defineRoutes({
     ),
   '/*rest': ({ rest }) => page(`No page at /${rest}`, css.failed),
 });
+// #endregion
 
 const addresses = ['/', '/products/42', '/cart', '/orders/7'];
 

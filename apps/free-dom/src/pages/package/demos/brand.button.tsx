@@ -33,10 +33,12 @@ export const BrandButton = (): Node => {
         className={own.brand}
         data-text={text}
         styles={{
+          // #region focus
           '--brand': brand,
           '--hover': () => lighten(brand.value, 10),
           '--active': () => darken(brand.value, 10),
           color: text,
+          // #endregion
         }}
       >
         Start free trial

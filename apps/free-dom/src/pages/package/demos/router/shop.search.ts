@@ -96,6 +96,7 @@ export const ShopSearch = (): Node => {
     return form;
   };
 
+  // #region focus
   const routes = defineRoutes({
     [paths.home]: (): Page =>
       el('div', {}, el('h2', {}, 'Find something for your home'), searchForm()),
@@ -107,6 +108,7 @@ export const ShopSearch = (): Node => {
           `${name} ${kind}`.toLowerCase().includes(words.toLowerCase())
         )
         .sort(orders[sort] ?? ((): number => 0));
+      // #endregion
       return el(
         'div',
         {},

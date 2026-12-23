@@ -5,6 +5,7 @@ import css from '../../../demo/examples.module.css';
 
 import own from './demos.module.css';
 
+// #region focus
 const checkout = scopedLogger('checkout');
 
 const fetchPrices = (): Promise<number[]> => Promise.resolve([12.5, 30]);
@@ -24,6 +25,7 @@ export const CheckoutLog = (): Node => {
       .then((sum) => {
         total.value = `Total: ${sum.toFixed(2)}`;
       });
+  // #endregion
 
   return (
     <div className={css.stack}>

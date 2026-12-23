@@ -46,6 +46,7 @@ export const LazySettings = (): Node => {
   // the links of the frame go to this history, not to the site's
   followLinks(app, history.navigate);
 
+  // #region focus
   const routes = defineRoutes({
     [paths.tab]: ({ tab }) => {
       switch (tab) {
@@ -89,6 +90,7 @@ export const LazySettings = (): Node => {
           el('p', { className: css.failed }, error.message)
         ),
   });
+  // #endregion
 
   effect(() => markCurrent(menu, router.path()));
   // the page shown stays while the next one loads: the bar under the address says one is coming

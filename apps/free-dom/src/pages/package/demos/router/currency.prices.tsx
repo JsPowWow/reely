@@ -92,6 +92,7 @@ export const CurrencyPrices = (): Node => {
     return `${pathname}${search}`;
   });
 
+  // #region focus
   const app = (
     <div className={css.app}>
       <p className={css.address}>{address}</p>
@@ -118,6 +119,7 @@ export const CurrencyPrices = (): Node => {
       </div>
     </div>
   );
+  // #endregion
   followLinks(app, shop.navigate);
   return app;
 };

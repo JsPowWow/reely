@@ -22,7 +22,7 @@ export const DemoWithSource = ({ demo: Demo, source, caption, previous }: DemoWi
       <MutationMeter pointed={pointed}>
         <Demo />
       </MutationMeter>
-      <SourceView source={source} caption={caption} previous={previous} pointed={pointed} />
+      <SourceView source={source} caption={caption} previous={previous} pointed={pointed} fold />
     </>
   );
 };

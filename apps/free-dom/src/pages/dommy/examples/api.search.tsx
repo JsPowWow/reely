@@ -60,6 +60,7 @@ export const ApiSearch = (): Node => {
         )}
       >
         {() => (
+          // #region focus
           <Await
             promise={() => search(query.value)}
             fallback={() => <p className={css.note}>Searching…</p>}
@@ -78,6 +79,7 @@ export const ApiSearch = (): Node => {
               </div>
             )}
           </Await>
+          // #endregion
         )}
       </Show>
       <p className={css.note}>Late answers dropped: {late}</p>

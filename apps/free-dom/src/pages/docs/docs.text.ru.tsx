@@ -36,7 +36,6 @@ export const ru: DocsText = {
     lead: 'Выберите тему из списка или начните с самого начала.',
     start: 'Начало работы',
   },
-  sourceCaption: 'Модуль, который отрисовывает это демо',
   onward: 'Как это собирается, шаг за шагом: эволюция reely',
   topics: {
     'getting-started': {

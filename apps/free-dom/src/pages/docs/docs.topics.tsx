@@ -56,23 +56,37 @@ export interface DocTopic {
   slug: DocSlug;
   group: DocGroup;
   Demo: () => Node;
+  /** The module's file, as the source caption names it. */
+  file: string;
   /** The module that renders the demo, highlighted at build time. */
   source: SourceLines;
 }
 
 export const docTopics: readonly DocTopic[] = [
-  { slug: 'getting-started', group: 'start', Demo: LikeButton, source: likeButtonSource },
-  { slug: 'elements', group: 'markup', Demo: JsxLinks, source: jsxSource },
-  { slug: 'components', group: 'markup', Demo: ComponentLinks, source: componentsSource },
-  { slug: 'signals', group: 'reactivity', Demo: DerivedTickets, source: derivedSource },
-  { slug: 'bindings', group: 'reactivity', Demo: GetterTickets, source: getterSource },
-  { slug: 'batch', group: 'reactivity', Demo: BatchTickets, source: batchSource },
-  { slug: 'lists', group: 'structure', Demo: KeyedBoard, source: keyedListSource },
-  { slug: 'conditions', group: 'structure', Demo: DeliveryTracker, source: deliveryTrackerSource },
-  { slug: 'async', group: 'structure', Demo: ExchangeRate, source: exchangeRateSource },
-  { slug: 'lifecycle', group: 'structure', Demo: StopwatchSlot, source: stopwatchSource },
-  { slug: 'routing', group: 'structure', Demo: ShopAddress, source: shopRoutesSource },
-  { slug: 'advanced', group: 'deeper', Demo: DeliveryCost, source: deliveryCostSource },
-  { slug: 'testing', group: 'deeper', Demo: TicketOrder, source: ticketTotalSource },
-  { slug: 'performance', group: 'measure', Demo: LiveBoard, source: fiveHundredSource },
+  { slug: 'getting-started', group: 'start', Demo: LikeButton, file: 'like.button.tsx', source: likeButtonSource },
+  { slug: 'elements', group: 'markup', Demo: JsxLinks, file: 'step2.jsx.tsx', source: jsxSource },
+  { slug: 'components', group: 'markup', Demo: ComponentLinks, file: 'step3.components.tsx', source: componentsSource },
+  { slug: 'signals', group: 'reactivity', Demo: DerivedTickets, file: 'step8.derived.ts', source: derivedSource },
+  { slug: 'bindings', group: 'reactivity', Demo: GetterTickets, file: 'step9.getter.ts', source: getterSource },
+  { slug: 'batch', group: 'reactivity', Demo: BatchTickets, file: 'step11.batch.ts', source: batchSource },
+  { slug: 'lists', group: 'structure', Demo: KeyedBoard, file: 'step12.keyed-list.tsx', source: keyedListSource },
+  {
+    slug: 'conditions',
+    group: 'structure',
+    Demo: DeliveryTracker,
+    file: 'delivery.tracker.tsx',
+    source: deliveryTrackerSource,
+  },
+  { slug: 'async', group: 'structure', Demo: ExchangeRate, file: 'exchange.rate.tsx', source: exchangeRateSource },
+  { slug: 'lifecycle', group: 'structure', Demo: StopwatchSlot, file: 'stopwatch.tsx', source: stopwatchSource },
+  { slug: 'routing', group: 'structure', Demo: ShopAddress, file: 'shop.routes.tsx', source: shopRoutesSource },
+  { slug: 'advanced', group: 'deeper', Demo: DeliveryCost, file: 'delivery.cost.tsx', source: deliveryCostSource },
+  { slug: 'testing', group: 'deeper', Demo: TicketOrder, file: 'ticket.total.tsx', source: ticketTotalSource },
+  {
+    slug: 'performance',
+    group: 'measure',
+    Demo: LiveBoard,
+    file: 'step13.five-hundred.tsx',
+    source: fiveHundredSource,
+  },
 ];

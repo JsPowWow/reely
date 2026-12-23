@@ -35,6 +35,7 @@ export const PipelineRuns = (): Node => {
       <ul className={css.runs}>
         <For each={runs} by={(run) => run.id}>
           {(run) => (
+            // #region focus
             <li className={css.run}>
               <b>{() => run().id}</b>
               <span>attempt {() => run().attempt}</span>
@@ -46,6 +47,7 @@ export const PipelineRuns = (): Node => {
                 <Keyed value={run}>{(now) => stepChips(now.steps)}</Keyed>
               </p>
             </li>
+            // #endregion
           )}
         </For>
       </ul>

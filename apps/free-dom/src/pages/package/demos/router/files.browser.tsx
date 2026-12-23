@@ -23,6 +23,7 @@ const drive: Folder = {
   'read me.txt': 1,
 };
 
+// #region focus
 const paths = { drive: '/drive/*path' } as const;
 
 // `*path` keeps its slashes, and href encodes each segment: `/drive/Q3%20plans/budget.xlsx`
@@ -37,6 +38,7 @@ const itemAt = (names: readonly string[]): Folder | number | undefined =>
         : undefined,
     drive
   );
+// #endregion
 
 const Crumbs = ({ names }: { names: readonly string[] }): Node => (
   <ol className={css.crumbs} aria={{ ariaLabel: 'Where you are' }}>
