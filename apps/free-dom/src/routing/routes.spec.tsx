@@ -4,13 +4,16 @@ import { isNil } from '@reely/utils';
 import { stubDialogs } from '../testing/dom.testing';
 import { siteRoutes } from './routes';
 
+// a page keeps timers running, the home race among them, until it is disposed
+const disposers: VoidFunction[] = [];
+
 const renderAt = async (pathname: string): Promise<Element> => {
   const page = await siteRoutes(pathname);
   if (isNil(page)) {
     throw new Error(`No page at ${pathname}`);
   }
   const host = document.createElement('div');
-  mount(host, page);
+  disposers.push(mount(host, page));
   return host;
 };
 
@@ -19,6 +22,9 @@ const headingAt = async (pathname: string): Promise<string | null | undefined> =
 
 describe('routes', () => {
   beforeAll(stubDialogs);
+  afterEach(() => {
+    disposers.splice(0).forEach((dispose) => dispose());
+  });
   it('opens the home page, the way into every package, at the root', async () => {
     expect(await headingAt('/')).toBe('reely — small TypeScript packages, no dependencies');
   });
