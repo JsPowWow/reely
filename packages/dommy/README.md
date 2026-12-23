@@ -194,6 +194,36 @@ playlist.value = [...playlist.value].sort((one, other) => other.plays - one.play
 
 `track()` and `index()` follow later updates of that key. `each` is a list that changes: a signal or `computed` kept in a variable, or a getter (`each={() => race.value.laps}`). A list that never changes is a `.map()`. Written in place inside JSX, `signal(...)` or `computed(...)` leaves the item `unknown`, a limit of TypeScript. If `by` or a row throws during an update, the error is rethrown and the list stays as it was.
 
+A row is built once, so what it makes from the item while it is built, such as `track().tags.map(…)`, stays when the item of that key is replaced by a new object. Wrap that part in `Keyed`, or read the getter inside each binding:
+
+```tsx
+import { For, Keyed, signal } from '@reely/dommy';
+
+interface Run {
+  id: string;
+  steps: readonly string[];
+}
+
+const runs = signal<readonly Run[]>([{ id: 'web', steps: ['lint', 'test'] }]);
+
+const pipeline = (
+  <ul>
+    <For each={runs} by={(run) => run.id}>
+      {(run) => (
+        <li>
+          <b>{() => run().id}</b>
+          <Keyed value={run}>{(now) => now.steps.map((step) => <span>{step}</span>)}</Keyed>
+        </li>
+      )}
+    </For>
+  </ul>
+);
+
+runs.value = [{ id: 'web', steps: ['lint', 'test', 'deploy'] }]; // the same row, its steps built anew
+```
+
+`Keyed` returns a fragment, so it needs no wrapper element and the row's layout stays. It builds its part anew when the row gets another object (`Object.is`), and only that part; give it a field, `value={() => run().steps}`, to rebuild only when that field changes.
+
 ## Conditions
 
 `Show` renders `children` while `when` is truthy and `fallback` otherwise. Each takes a plain child or a function:

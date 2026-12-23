@@ -170,6 +170,23 @@ describe('docs', () => {
     });
   });
 
+  describe('demo "lists"', () => {
+    it('keeps the demo of the lists topic as the reader left it when the language changes', async () => {
+      const host = document.createElement('div');
+      const dispose = mount(host, () => <DocsPage slug='lists' />);
+      clickButton(host, 'Re-run web');
+      const keyed = host.querySelector('[data-part="keyed"]');
+
+      chooseLocale('ru');
+      await textsLoaded();
+
+      expect(host.querySelector('article h2:last-of-type')?.textContent).toBe('Новый объект под тем же ключом');
+      expect(host.querySelector('[data-part="keyed"]')).toBe(keyed);
+      expect(keyed?.textContent).toContain('deploy passed');
+      dispose();
+    });
+  });
+
   describe('demo "async"', () => {
     const shown = (root: Element): string | null | undefined => root.querySelector('p')?.textContent;
 
