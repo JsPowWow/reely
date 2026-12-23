@@ -15,6 +15,8 @@ const found = (root: Element): string[] =>
 describe('ShopSearch (router)', () => {
   it('searches from the form, with the words and the order in the address', async () => {
     const view = mounted(ShopSearch);
+    // a form outside the document cannot be submitted
+    document.body.append(view.host);
     await flushMutations();
     const form = view.host.querySelector('form');
     const input = form?.querySelector('input');
@@ -33,6 +35,7 @@ describe('ShopSearch (router)', () => {
     expect(found(view.host)).toEqual(['Paper pendant lamp', 'Oak desk lamp', 'Brass floor lamp']);
     expect(view.host.querySelector('input')?.value).toBe('lamp');
     view.dispose();
+    view.host.remove();
   });
 
   it('reorders the results from a link that keeps the words, and opens a product', async () => {
