@@ -823,6 +823,11 @@ navigate(href('/messages/:id', { id: '42' }));
 - `history={memoryHistory('/help')}` gives a widget pages of its own without touching the address bar; `followLinks(widget, history.navigate)` hands it the widget's links, `history.path()` is the path it shows and `history.loading()` says its next page is loading.
 - `pageLoading()` says the next page is loading, from anywhere in the app: `<progress hidden={() => !pageLoading()} />` in the header; the page shown stays until it has loaded.
 
+## Changelog
+
+Every version is tagged [`release/@reely/dommy/<version>`](https://github.com/JsPowWow/reely/tags); what went into it is in the
+[commits of this package](https://github.com/JsPowWow/reely/commits/main/packages/dommy).
+
 ## License
 
 MIT

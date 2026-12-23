@@ -16,7 +16,8 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/JsPowWow/reely.git"
+    "url": "git+https://github.com/JsPowWow/reely.git",
+    "directory": "packages/router"
   },
   "exports": {
     "./package.json": "./package.json",

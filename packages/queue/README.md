@@ -52,3 +52,8 @@ const responses = await Promise.all(
 | `drain`   | nothing runs and nothing waits | —                                                                 |
 
 A listener that throws does not affect the tasks; its error is reported as uncaught. A `concurrency` that is not a whole number of at least 1 throws a `RangeError`.
+
+## Changelog
+
+Every version is tagged [`release/@reely/queue/<version>`](https://github.com/JsPowWow/reely/tags); what went into it is in the
+[commits of this package](https://github.com/JsPowWow/reely/commits/main/packages/queue).
