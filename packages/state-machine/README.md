@@ -55,7 +55,7 @@ pomodoro.can('pause'); // is there a transition for `pause` from here? never run
 pomodoro.state; // 'idle'
 ```
 
-One type describes a machine: its `state`, its `events`, and its `context` if it has one. The machine's types take it: `StateMachineConfig<Pomodoro>`, `StateMachineAction<Pomodoro>`, `StateMachineChange<Pomodoro>`; for the async machine, add `'async'`: `StateMachineConfig<Pomodoro, 'async'>`. A machine needs it: given to the factory, or through a config typed as `StateMachineConfig<Pomodoro>`, as in `createStateMachine(config)`.
+One type describes a machine: its `state`, its `events`, and its `context` if it has one. The machine's types take it: `StateMachineConfig<Pomodoro>`, `StateMachineAction<Pomodoro>`, `StateMachineChange<Pomodoro>`; for the async machine, add `'async'`: `StateMachineConfig<Pomodoro, 'async'>`. The factory needs this type: pass it as the type argument, or pass a config already typed as `StateMachineConfig<Pomodoro>`, as in `createStateMachine(config)`.
 
 The machine starts in `initial` without running its `entry`: creating it has no effects. `send` never throws. It answers with what happened:
 
@@ -184,7 +184,7 @@ const exit: StateMachineAction<Draft, 'async'> = async ({ machine }) => {
 
 ## Helpers
 
-`matchAction(change)` matches a change in hand; `runActionEffect()` describes the matching first and becomes an action for the config — the `pipe` and `flow` forms of one thing. Both run their functions in order and wait for a promise before the next; in an async machine, return `matchAction(change)…done` from the action so the machine awaits it, errors included. A pattern takes the event `type`, the target `to`, or both, and narrows the change for its function.
+`matchAction(change)` matches a change you already have. `runActionEffect()` takes the rules first and gives an action for the config, which receives the change later. Both run their functions in order and wait for a returned promise before the next one; in an async machine, return `matchAction(change)…done` from the action so the machine awaits it, errors included. A pattern takes the event `type`, the target `to`, or both, and narrows the change for its function.
 
 ```ts
 import { logAction, matchAction, runActionEffect, sequence } from '@reely/state-machine';
