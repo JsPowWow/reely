@@ -969,7 +969,7 @@ describe('computed', () => {
 
   it('should detect simple dependency cycles', () => {
     const a: Computed<number> = computed(() => a.value);
-    expect(() => a.value).toThrow(/cycle/);
+    expect(() => a.value).toThrow(/^@reely\/signals: a cycle of computeds.*/);
   });
 
   it('should detect deep dependency cycles', () => {

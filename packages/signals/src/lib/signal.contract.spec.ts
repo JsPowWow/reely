@@ -99,7 +99,7 @@ describe('the signal contract', () => {
       effect(() => {
         pong.value = ping.value + 1;
       })
-    ).toThrow(/cycle/);
+    ).toThrow(/^@reely\/signals: a cycle of effects.*peek\(\)/);
     stopPing();
 
     const lap = signal(0);
@@ -122,7 +122,7 @@ describe('the signal contract', () => {
         effect(() => {
           pong.value = ping.value + 1;
         })
-      ).toThrow(/cycle/);
+      ).toThrow(/^@reely\/signals: a cycle of effects.*peek\(\)/);
       return dispose;
     });
     stopPong();
