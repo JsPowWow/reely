@@ -3,7 +3,7 @@ import { isInstanceOf } from '@reely/utils';
 import { MutationMeter, unflashed } from './mutation.meter';
 import { SourceView } from './source.view';
 import { evolutionSteps } from '../pages/evolution/evolution.steps';
-import { clickButton, flushMutations } from '../testing/dom.testing';
+import { clickButton, flushMutations, readWrites } from '../testing/dom.testing';
 
 import type { SourceLines } from '../highlight/source.types';
 
@@ -30,9 +30,7 @@ describe('demo', () => {
       list.prepend(list.lastChild ?? list);
       list.append(document.createElement('li'));
       await flushMutations();
-      const [, text, attributes, moved, nodes] = Array.from(meter.querySelectorAll('figcaption dd'), (count) =>
-        Number(count.firstChild?.textContent)
-      );
+      const [, text, attributes, moved, nodes] = readWrites(meter).map((count) => Number.parseInt(count, 10));
 
       expect([text, attributes, moved, nodes]).toEqual([0, 0, 1, 1]);
     });
@@ -62,12 +60,28 @@ describe('demo', () => {
       tile.firstChild?.replaceWith('B');
       tile.className = 'turn';
       await flushMutations();
-      const [, text, attributes, , nodes] = Array.from(meter.querySelectorAll('figcaption dd'), (count) =>
-        Number(count.firstChild?.textContent)
-      );
+      const [, text, attributes, , nodes] = readWrites(meter).map((count) => Number.parseInt(count, 10));
 
       expect(animate).not.toHaveBeenCalled();
       expect([text, attributes, nodes]).toEqual([0, 1, 2]);
+    });
+
+    it('posts each count of writes on split-flap tiles, one tile per digit', async () => {
+      const text = document.createTextNode('0');
+      const meter = MutationMeter({ children: text });
+      const tiles = (): string =>
+        Array.from(meter.querySelectorAll('figcaption dd'))[1]?.querySelector('[aria-hidden="true"]')?.textContent ??
+        '';
+      await flushMutations();
+
+      for (let edit = 1; edit <= 10; edit++) {
+        text.data = String(edit);
+        await flushMutations();
+      }
+      await new Promise((resolve) => setTimeout(resolve, 300));
+
+      expect(tiles()).toBe('10');
+      expect(readWrites(meter)[1]).toBe('10+1');
     });
 
     it('flashes the nodes a small change touched, and leaves a large change to the counts', async () => {

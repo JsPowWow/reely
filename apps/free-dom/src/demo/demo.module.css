@@ -70,6 +70,17 @@
   gap: 0.35rem;
 }
 
+/* a write is posted on split-flap tiles, as a timing tower posts a time; the tiles size with the figure */
+.board dd {
+  --tile-width: 0.68em;
+  --tile-height: 1.08em;
+
+  display: flex;
+  align-items: center;
+  color: var(--asphalt);
+}
+
+/* what the first render built is a fixed fact, not a live count: plain slate figures */
 .readoutBuilt dd {
   color: var(--slate);
 }
@@ -102,9 +113,9 @@
 }
 
 .delta {
+  align-self: flex-start;
   margin-left: 0.3em;
   font-size: 0.5em;
-  vertical-align: 0.6em;
 }
 
 .readoutEdit .delta {

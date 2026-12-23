@@ -1,8 +1,9 @@
 import type { ReelyNode, Signal } from '@reely/dommy';
-import { batch, dd, div, dl, dt, figcaption, figure, onCleanup, p, signal, span } from '@reely/dommy';
+import { batch, computed, dd, div, dl, dt, figcaption, figure, Keyed, onCleanup, p, signal, span } from '@reely/dommy';
 import { exhaustiveGuard, isInstanceOf, isNil, isSomeFunction } from '@reely/utils';
 
 import { demoText } from './demo.text';
+import { FlapText } from '../flap/flap.text';
 
 import css from './demo.module.css';
 
@@ -115,6 +116,15 @@ const readoutClass = {
   node: css.readoutNode,
 } satisfies Record<WriteKind, string | undefined>;
 
+/** A count posted on split-flap tiles, one tile per digit: a longer count gets a new row of tiles. */
+const FlapCount = ({ count }: { count: Signal<number> }): Node => {
+  const digits = computed(() => String(count.value).length);
+  return Keyed({
+    value: digits,
+    children: (width) => FlapText({ text: () => String(count.value), width, align: 'end' }),
+  });
+};
+
 interface MutationMeterProps {
   children?: ReelyNode;
 }
@@ -155,7 +165,7 @@ export const MutationMeter = ({ children }: MutationMeterProps): HTMLElement => 
       dt(null, () => demoText().meter.labels[kind]),
       dd(
         null,
-        totals[kind],
+        FlapCount({ count: totals[kind] }),
         span({ className: css.delta, aria: { ariaHidden: 'true' } }, () =>
           deltas[kind].value > 0 ? `+${deltas[kind].value}` : ''
         )

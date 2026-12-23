@@ -5,11 +5,7 @@ import { evolutionSteps } from './evolution.steps';
 import { MutationMeter } from '../../demo/mutation.meter';
 import { chooseLocale } from '../../i18n/locale';
 import { textsLoaded } from '../../i18n/localized';
-import { clickButton, flushMutations } from '../../testing/dom.testing';
-
-// the first-render node count, then text edits, attribute edits, nodes moved, nodes added or removed
-const readWrites = (meter: Element): string[] =>
-  Array.from(meter.querySelectorAll('figcaption dd')).map((count) => count.textContent ?? '');
+import { clickButton, flushMutations, readWrites } from '../../testing/dom.testing';
 
 const readAnnouncement = (meter: Element): string => meter.querySelector('[aria-live]')?.textContent ?? '';
 

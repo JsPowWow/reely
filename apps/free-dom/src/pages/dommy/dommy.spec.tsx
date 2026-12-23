@@ -5,7 +5,7 @@ import { DommyPage } from './dommy.page';
 import { answerDelay } from './examples/api.search';
 import { chooseLocale } from '../../i18n/locale';
 import { textsLoaded } from '../../i18n/localized';
-import { clickButton, flushMutations, typeInto } from '../../testing/dom.testing';
+import { clickButton, flushMutations, readWrites, typeInto } from '../../testing/dom.testing';
 
 const section = (host: Element, id: string): Element => {
   const found = host.querySelector(`section#${id}`);
@@ -17,7 +17,9 @@ const section = (host: Element, id: string): Element => {
 
 /** The write board under a demo: text edits, attribute edits, nodes moved, nodes added or removed. */
 const writes = (example: Element): number[] =>
-  Array.from(example.querySelectorAll('figcaption dd'), (count) => Number(count.firstChild?.textContent)).slice(1);
+  readWrites(example)
+    .map((count) => Number.parseInt(count, 10))
+    .slice(1);
 
 describe('DommyPage', () => {
   let host: HTMLElement;
