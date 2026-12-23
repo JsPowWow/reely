@@ -1,6 +1,6 @@
+import { localized } from '../../i18n/localized';
 import { CoresTable } from './labs.cores';
 import { labSource } from './labs.source';
-import { localized } from '../../i18n/localized';
 
 import type { LabExamples } from './labs.examples';
 

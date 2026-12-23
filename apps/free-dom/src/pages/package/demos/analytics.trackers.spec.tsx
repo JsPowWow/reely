@@ -1,5 +1,5 @@
-import { AnalyticsTrackers } from './analytics.trackers';
 import { clickButton, mounted } from '../../../testing/dom.testing';
+import { AnalyticsTrackers } from './analytics.trackers';
 
 describe('AnalyticsTrackers (basics)', () => {
   it('reports the order to every tracker, then names the one that broke', () => {

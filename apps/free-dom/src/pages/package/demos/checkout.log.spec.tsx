@@ -1,7 +1,7 @@
 import { noop } from '@reely/utils';
 
-import { CheckoutLog } from './checkout.log';
 import { clickButton, mounted, tick } from '../../../testing/dom.testing';
+import { CheckoutLog } from './checkout.log';
 
 import type { Mounted } from '../../../testing/dom.testing';
 

@@ -2,8 +2,8 @@ import { isSomeFunction, reportUncaught, toErrorWithMessage } from '@reely/basic
 import { onCleanup } from '@reely/signals';
 import { toErrorString } from '@reely/utils';
 
-import { createFlowSlot } from './flow.slot';
 import { bindValue } from '../utils/element.bindings';
+import { createFlowSlot } from './flow.slot';
 
 import type { ReactiveValue, ReelyNode } from '../types/dommy.types';
 

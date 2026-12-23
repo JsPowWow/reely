@@ -1,8 +1,6 @@
 import { effect } from '@reely/dommy';
 import type { ReelyNode } from '@reely/dommy';
 
-import { packageExamples } from './package.examples';
-import { packageText } from './package.text';
 import { DemoWithSource } from '../../demo/demo.with.source';
 import { kB, packages } from '../../measure/measures';
 import band from '../../site/band.module.css';
@@ -11,11 +9,13 @@ import { packagesText } from '../../site/packages.text';
 import { SiteHeader } from '../../site/site.header';
 import { sitePackages } from '../../site/site.packages';
 import { docHref, packageHref } from '../../site/site.paths';
+import { packageExamples } from './package.examples';
+import { packageText } from './package.text';
 
 import css from './package.module.css';
 
-import type { PackageExample } from './package.examples';
 import type { PagedPackage } from '../../site/site.packages';
+import type { PackageExample } from './package.examples';
 
 const readmeHref = (name: PagedPackage): string =>
   `https://github.com/JsPowWow/reely/tree/main/packages/${name}#readme`;

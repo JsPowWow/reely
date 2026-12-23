@@ -1,10 +1,10 @@
+import { Live } from '../../docs/docs.live';
 import { OrdersDml } from './orders.dml';
 import ordersDmlSource from './orders.dml.tsx?highlight';
 import { PanelsDml } from './panels.dml';
 import panelsDmlSource from './panels.dml.tsx?highlight';
 import { PanelsInto } from './panels.into';
 import panelsIntoSource from './panels.into.tsx?highlight';
-import { Live } from '../../docs/docs.live';
 
 /** The DML lab's demos: begin/end, its `await` bug, and `into`. */
 export interface DmlExamples {

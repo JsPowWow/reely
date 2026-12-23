@@ -1,8 +1,8 @@
 import { bundles as measuredBundles, packages as measuredPackages } from 'virtual:measures';
 
+import type { SitePackage } from '../site/site.packages';
 import type { DommyBundle } from './measure.cases';
 import type { PackageFacts } from './measure.plugin';
-import type { SitePackage } from '../site/site.packages';
 
 /** What the build measured of each package the site shows. */
 export const packages: Readonly<Record<SitePackage, PackageFacts>> = measuredPackages;

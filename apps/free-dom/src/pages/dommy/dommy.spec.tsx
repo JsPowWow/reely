@@ -1,11 +1,11 @@
 import { mount } from '@reely/dommy';
 
-import { dommyExamples } from './dommy.examples';
-import { DommyPage } from './dommy.page';
-import { answerDelay } from './examples/api.search';
 import { chooseLocale } from '../../i18n/locale';
 import { textsLoaded } from '../../i18n/localized';
 import { clickButton, flushMutations, readWrites, typeInto } from '../../testing/dom.testing';
+import { dommyExamples } from './dommy.examples';
+import { DommyPage } from './dommy.page';
+import { answerDelay } from './examples/api.search';
 
 const section = (host: Element, id: string): Element => {
   const found = host.querySelector(`section#${id}`);

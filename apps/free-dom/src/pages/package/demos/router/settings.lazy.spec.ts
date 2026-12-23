@@ -1,5 +1,5 @@
-import { LazySettings } from './settings.lazy';
 import { mounted } from '../../../../testing/dom.testing';
+import { LazySettings } from './settings.lazy';
 
 const clickLink = (root: Element, text: string): void => {
   const link = Array.from(root.querySelectorAll('a')).find((each) => each.textContent === text);

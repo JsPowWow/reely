@@ -1,8 +1,8 @@
-import { LayersDiagram } from './memory.layers';
 import { mounted } from '../../../testing/dom.testing';
+import { LayersDiagram } from './memory.layers';
 
-import type { LayersLabels } from './memory.layers';
 import type { Mounted } from '../../../testing/dom.testing';
+import type { LayersLabels } from './memory.layers';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 

@@ -1,14 +1,22 @@
 import nx from '@nx/eslint-plugin';
-import importPlugin from 'eslint-plugin-import';
+import importX from 'eslint-plugin-import-x';
 import sonarjs from 'eslint-plugin-sonarjs';
 
 export default [
   ...nx.configs['flat/base'],
   ...nx.configs['flat/typescript'],
   ...nx.configs['flat/javascript'],
-  // https://github.com/import-js/eslint-plugin-import/
-  importPlugin.flatConfigs.recommended,
-  importPlugin.flatConfigs.typescript,
+  // https://github.com/un-ts/eslint-plugin-import-x
+  importX.flatConfigs.recommended,
+  importX.flatConfigs.typescript,
+  {
+    // resolved as Node does, not through `eslint-import-resolver-typescript`, which typecheck makes redundant
+    settings: {
+      'import-x/resolver-next': [
+        importX.createNodeResolver({ extensions: ['.ts', '.tsx', '.d.ts', '.js', '.jsx', '.mjs', '.cjs'] }),
+      ],
+    },
+  },
   // the rules SonarQube for IDE shows, checked in lint and CI as well
   sonarjs.configs.recommended,
   {
@@ -99,11 +107,11 @@ export default [
           varsIgnorePattern: '[iI]gnored',
         },
       ],
-      'import/no-cycle': 'error',
-      'import/max-dependencies': ['error', { max: 10, ignoreTypeImports: true }],
-      // 'import/no-default-export': 'warn', TODO AR
-      // https://github.com/benmosher/eslint-plugin-import/blob/master/docs/rules/order.md
-      'import/order': [
+      'import-x/no-cycle': 'error',
+      'import-x/max-dependencies': ['error', { max: 10, ignoreTypeImports: true }],
+      // 'import-x/no-default-export': 'warn', TODO AR
+      // https://github.com/un-ts/eslint-plugin-import-x/blob/master/docs/rules/order.md
+      'import-x/order': [
         'error',
         {
           groups: ['builtin', 'external', 'internal', ['parent', 'sibling'], 'index', 'object', 'type'],
@@ -141,7 +149,7 @@ export default [
   },
   {
     files: ['**/index.ts', '**/index.cts', '**/index.mts', '**/index.js', '**/index.cjs', '**/index.mjs'],
-    rules: { 'import/max-dependencies': ['error', { max: 60, ignoreTypeImports: true }] },
+    rules: { 'import-x/max-dependencies': ['error', { max: 60, ignoreTypeImports: true }] },
   },
   {
     files: ['**/*spec.js', '**/*spec.ts', '**/*spec.tsx', '**/*test.js', '**/*test.ts', '**/*test.tsx'],
@@ -158,20 +166,20 @@ export default [
   },
   {
     // package subpaths (`@reely/signals/testing`) resolve through `exports`, which the node import
-    // resolver cannot read; typecheck resolves them, and `import/order` still groups them
+    // resolver cannot read; typecheck resolves them, and `import-x/order` still groups them
     files: ['**/*.{ts,tsx,js,mjs}'],
     settings: {
-      'import/internal-regex': '^@reely/',
+      'import-x/internal-regex': '^@reely/',
     },
     rules: {
-      'import/no-unresolved': ['error', { ignore: ['^@reely/[\\w-]+/'] }],
+      'import-x/no-unresolved': ['error', { ignore: ['^@reely/[\\w-]+/'] }],
     },
   },
   {
     // Vite 8 exposes its types only through `exports`, which the node import resolver can't read
     files: ['**/{vite,vitest}.config.{ts,mts}'],
     rules: {
-      'import/no-unresolved': 'off',
+      'import-x/no-unresolved': 'off',
     },
   },
 ];

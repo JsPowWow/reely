@@ -1,5 +1,5 @@
-import { FilesBrowser } from './files.browser';
 import { flushMutations, mounted } from '../../../../testing/dom.testing';
+import { FilesBrowser } from './files.browser';
 
 const clickLink = (root: Element, text: string): void => {
   const link = Array.from(root.querySelectorAll('a')).find((each) => each.firstChild?.textContent === text);

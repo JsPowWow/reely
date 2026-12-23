@@ -2,8 +2,8 @@ import { plural } from '@reely/strings';
 
 import { localized } from '../i18n/localized';
 
-import type { WriteKind } from './demo.types';
 import type { Locale } from '../i18n/locale';
+import type { WriteKind } from './demo.types';
 
 const language: Locale = 'en';
 

@@ -1,8 +1,8 @@
 import { computed } from '@reely/dommy';
 import { mapNullable } from '@reely/utils';
 
-import { packageGlyph } from './package.glyphs';
 import { sitePackages } from '../../../site/site.packages';
+import { packageGlyph } from './package.glyphs';
 
 import css from './memory.module.css';
 

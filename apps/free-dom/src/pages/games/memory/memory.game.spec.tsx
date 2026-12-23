@@ -1,6 +1,6 @@
-import { MemoryGame, turnBackAfter } from './memory.game';
 import { sitePackages } from '../../../site/site.packages';
 import { clickButton, mounted, stubDialogs } from '../../../testing/dom.testing';
+import { MemoryGame, turnBackAfter } from './memory.game';
 
 import type { Mounted } from '../../../testing/dom.testing';
 

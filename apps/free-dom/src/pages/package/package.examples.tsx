@@ -40,9 +40,9 @@ import shopSearchSource from './demos/router/shop.search.ts?highlight';
 import { StartLights } from './demos/start.lights';
 import startLightsSource from './demos/start.lights.tsx?highlight';
 
-import type { PackageText } from './package.text';
 import type { SourceLines } from '../../highlight/source.types';
 import type { PagedPackage } from '../../site/site.packages';
+import type { PackageText } from './package.text';
 
 /** A live example on a package's page: what it says, the module that renders it, and its source. */
 export interface PackageExample {

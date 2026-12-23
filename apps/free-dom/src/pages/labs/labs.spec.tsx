@@ -1,12 +1,12 @@
 import { mount } from '@reely/dommy';
 
+import { chooseLocale } from '../../i18n/locale';
+import { textsLoaded } from '../../i18n/localized';
 import { DiamondLog } from './demos/diamond.log';
 import { OrdersDml } from './demos/orders.dml';
 import { PanelsDml } from './demos/panels.dml';
 import { PanelsInto } from './demos/panels.into';
 import { LabsPage } from './labs.page';
-import { chooseLocale } from '../../i18n/locale';
-import { textsLoaded } from '../../i18n/localized';
 
 const render = (view: () => Node): HTMLElement => {
   const host = document.createElement('div');

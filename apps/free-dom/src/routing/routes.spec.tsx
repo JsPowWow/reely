@@ -1,8 +1,8 @@
 import { mount } from '@reely/dommy';
 import { isNil } from '@reely/utils';
 
-import { siteRoutes } from './routes';
 import { stubDialogs } from '../testing/dom.testing';
+import { siteRoutes } from './routes';
 
 const renderAt = async (pathname: string): Promise<Element> => {
   const page = await siteRoutes(pathname);

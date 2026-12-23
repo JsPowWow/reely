@@ -1,8 +1,8 @@
 import { mount } from '@reely/dommy';
 
-import { HomePage } from './home.page';
 import { chooseLocale } from '../../i18n/locale';
 import { textsLoaded } from '../../i18n/localized';
+import { HomePage } from './home.page';
 
 import css from './home.module.css';
 

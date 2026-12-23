@@ -1,5 +1,5 @@
-import { AppNotices } from './app.notices';
 import { clickButton, mounted } from '../../../testing/dom.testing';
+import { AppNotices } from './app.notices';
 
 describe('AppNotices (emitter)', () => {
   it('reaches the toasts and the badge, though the chat widget throws', () => {

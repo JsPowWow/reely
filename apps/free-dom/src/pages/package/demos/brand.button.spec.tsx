@@ -1,5 +1,5 @@
-import { BrandButton } from './brand.button';
 import { mounted, typeInto } from '../../../testing/dom.testing';
+import { BrandButton } from './brand.button';
 
 describe('BrandButton (colors)', () => {
   it('picks the text colour that reads best on the brand colour', () => {

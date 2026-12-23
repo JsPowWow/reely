@@ -1,5 +1,5 @@
-import { Maybe } from './Maybe';
 import isInstanceOf from '../../objects/isInstanceOf';
+import { Maybe } from './Maybe';
 
 import type { ConstructorOf } from '../../types/utility.types';
 

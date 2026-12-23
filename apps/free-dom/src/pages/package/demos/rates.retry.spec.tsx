@@ -1,5 +1,5 @@
-import { RatesRetry } from './rates.retry';
 import { clickButton, mounted } from '../../../testing/dom.testing';
+import { RatesRetry } from './rates.retry';
 
 import type { Mounted } from '../../../testing/dom.testing';
 

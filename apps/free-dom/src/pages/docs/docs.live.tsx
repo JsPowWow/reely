@@ -7,8 +7,8 @@ import { docHref } from '../../site/site.paths';
 
 import css from './docs.module.css';
 
-import type { DocSlug } from './docs.topics';
 import type { SourceLines } from '../../highlight/source.types';
+import type { DocSlug } from './docs.topics';
 
 /** A live demo inside prose, with its DOM writes counted beside its source. */
 export const Live = ({ Demo, caption, source }: { Demo: () => Node; caption: string; source: SourceLines }): Node => (

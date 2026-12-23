@@ -4,8 +4,8 @@ import { later, listen } from '@reely/dommy-kit';
 import { hasSome, isInstanceOf, noop } from '@reely/utils';
 import type { Nullable } from '@reely/utils';
 
-import { flashMs } from './demo.flash';
 import { originOf } from '../highlight/element.origins';
+import { flashMs } from './demo.flash';
 
 import type { SourceOrigin } from '../highlight/element.origins';
 

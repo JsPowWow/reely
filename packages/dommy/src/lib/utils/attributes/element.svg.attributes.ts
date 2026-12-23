@@ -1,7 +1,7 @@
 import { isNil } from '@reely/utils';
 
-import { isSafeAttributeEntry, removeAttribute, setAttribute } from './element.attributes';
 import { getDommyLogger } from '../../config';
+import { isSafeAttributeEntry, removeAttribute, setAttribute } from './element.attributes';
 
 // SVG has no writable properties for its attributes, so every value is an attribute under the
 // name it is written with (`viewBox`, `stroke-width`).

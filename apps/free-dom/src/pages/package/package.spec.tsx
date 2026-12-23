@@ -1,11 +1,11 @@
 import { mount } from '@reely/dommy';
 import { noop } from '@reely/utils';
 
-import { PackagePage } from './package.page';
 import { chooseLocale } from '../../i18n/locale';
 import { textsLoaded } from '../../i18n/localized';
 import { pagedPackages } from '../../site/site.packages';
 import { clickButton, tick } from '../../testing/dom.testing';
+import { PackagePage } from './package.page';
 
 import type { PagedPackage } from '../../site/site.packages';
 

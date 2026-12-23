@@ -3,8 +3,8 @@ import type { RouterHistory } from '@reely/router';
 
 import { createFlowSlot } from '../flow/flow.slot';
 
-import type { Page, Routes } from './router.types';
 import type { ReelyNode } from '../types/dommy.types';
+import type { Page, Routes } from './router.types';
 
 export interface RouterProps {
   /** The app's routes: from `defineRoutes`, or any function of an address to a page. */

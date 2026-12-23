@@ -1,8 +1,8 @@
 import { mount } from '@reely/dommy';
 import { noop } from '@reely/utils';
 
-import { Scoreboard } from './scoreboard';
 import { clickButton } from '../../../testing/dom.testing';
+import { Scoreboard } from './scoreboard';
 
 const cars = ['Comet', 'Falcon', 'Lynx', 'Orca'].map((name) => ({ name, color: '#1f2933' }));
 

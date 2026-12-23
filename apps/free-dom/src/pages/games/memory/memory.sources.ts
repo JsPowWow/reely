@@ -1,5 +1,5 @@
-import styles from './memory.module.css?highlight';
 import { sourceRegion } from '../../../highlight/source.regions';
+import styles from './memory.module.css?highlight';
 
 import type { SourceLines } from '../../../highlight/source.types';
 

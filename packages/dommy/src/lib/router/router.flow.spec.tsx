@@ -1,8 +1,8 @@
 import { defineRoutes, followLinks, memoryHistory, navigate, pageLoading } from '@reely/router';
 import { onCleanup } from '@reely/signals';
 
-import { Router } from './router.flow';
 import { mount } from '../mount';
+import { Router } from './router.flow';
 
 import type { Page, Routes } from './router.types';
 

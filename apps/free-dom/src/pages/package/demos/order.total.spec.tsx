@@ -1,5 +1,5 @@
-import { OrderTotal } from './order.total';
 import { clickButton, mounted } from '../../../testing/dom.testing';
+import { OrderTotal } from './order.total';
 
 describe('OrderTotal (signals)', () => {
   it('saves the draft once for a change of two signals inside a batch', () => {

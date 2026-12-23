@@ -1,7 +1,7 @@
 import { plural } from '@reely/strings';
 
-import type { DemoText } from './demo.text';
 import type { Locale } from '../i18n/locale';
+import type { DemoText } from './demo.text';
 
 const language: Locale = 'ru';
 
