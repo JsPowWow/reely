@@ -494,13 +494,15 @@ export const ru: DocsText = {
           <h2>Атрибуты DOM и свойства</h2>
           <p>
             Живое состояние (<code>value</code>, <code>checked</code>, <code>selected</code>, <code>indeterminate</code>
-            , <code>muted</code>) задаётся свойством, поэтому форма его показывает. Свойствами задаются и значения по
-            умолчанию, к которым возвращает сброс формы (<code>defaultValue</code>, <code>defaultChecked</code>), и
-            булевы значения (<code>autoplay</code>, <code>noValidate</code>). Всё остальное — атрибуты, в том числе
-            доступный только для чтения <code>list</code>; свойство, которое не атрибут, например <code>innerHTML</code>{' '}
-            или <code>tagName</code>, пропсом не бывает. Свойство, которое принимает объект, например{' '}
-            <code>srcObject</code>, задаётся через <code>elementRef</code>. Начните печатать в «Выберите вкус»: браузер
-            подскажет варианты из datalist, на который атрибут <code>list</code> ссылается по id.
+            , <code>selectedIndex</code>, <code>muted</code>, <code>volume</code>, <code>currentTime</code>,{' '}
+            <code>playbackRate</code>) задаётся свойством, поэтому форма или плеер его показывают. Свойствами задаются и
+            значения по умолчанию, к которым возвращает сброс формы (<code>defaultValue</code>,{' '}
+            <code>defaultChecked</code>), и булевы значения (<code>autoplay</code>, <code>noValidate</code>). Всё
+            остальное — атрибуты, в том числе доступный только для чтения <code>list</code>; свойство, которое не
+            атрибут, например <code>innerHTML</code> или <code>tagName</code>, пропсом не бывает. Свойство, которое
+            принимает объект, например <code>srcObject</code>, задаётся через <code>elementRef</code>. Начните печатать
+            в «Выберите вкус»: браузер подскажет варианты из datalist, на который атрибут <code>list</code> ссылается по
+            id.
           </p>
           {flavours}
           <h2>Пользовательские элементы и события</h2>

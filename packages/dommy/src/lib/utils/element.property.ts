@@ -21,7 +21,7 @@ export const assignProperty = <Element extends DommyElement>(
   }
   const attributeName = toAttributeName(property);
   switch (true) {
-    case isLiveProperty(property): {
+    case isLiveProperty(element, property): {
       return setLiveProperty(element, property, value);
     }
     case isNil(value): {

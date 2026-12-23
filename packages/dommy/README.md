@@ -96,7 +96,7 @@ const form = (
 );
 ```
 
-- Props are named as DOM properties: `className`, `htmlFor`, `tabIndex`, and in lowercase where the DOM writes them so: `autocomplete`, `autofocus`. Attributes are set before the children. State that the user changes (`value`, `checked`) and its defaults (`defaultValue`, `defaultChecked`) are set as properties after the children, so `<select value="b">` selects its option `b`.
+- Props are named as DOM properties: `className`, `htmlFor`, `tabIndex`, and in lowercase where the DOM writes them so: `autocomplete`, `autofocus`. Attributes are set before the children. State that the user or the media changes (`value`, `valueAsNumber`, `checked`, `selected`, `selectedIndex`, `indeterminate`, `muted`, `volume`, `currentTime`, `playbackRate`) and its defaults (`defaultValue`, `defaultChecked`, `defaultSelected`, `defaultMuted`, `defaultPlaybackRate`) are set as properties after the children, so `<select value="b">` selects its option `b`.
 - `list` and `form`, which the DOM types as elements, take an id: `<input list="cities" />`.
 - `styles={{ marginTop: '1rem', '--accent': 'red' }}` sets inline styles, custom properties included.
 - `aria={{ role: 'status', ariaLabel: 'Cart total' }}` sets `role` and `aria-*` attributes. A true/false state, such as `ariaPressed` or `ariaExpanded`, also takes a boolean: `ariaPressed: on` renders `aria-pressed="true"` or `"false"`.
@@ -146,7 +146,7 @@ const stars = signal(3);
 mount(document.body, () => <star-rating stars={stars} on:rating-change={(event) => stars.set(event.detail)} />);
 ```
 
-- The props are the class's writable string, number and boolean properties. As on any element, a string or a number is set as the attribute of that name (which HTML lowercases), so the element observes it; a boolean the element has a property for is set as that property; an object goes through `elementRef`.
+- The props are the class's writable string, number and boolean properties. As on any element, a string or a number is set as the attribute of that name (which HTML lowercases), so the element observes it; a boolean the element has a property for is set as that property, as is the state above (`value`, `checked`…); an object goes through `elementRef`.
 - JSX also takes an attribute with a dash, such as `max-stars`, which TypeScript does not check.
 - An element from a library usually declares both maps itself.
 - An event that is not declared still binds with `on:`, and gives an `Event`.
@@ -246,7 +246,7 @@ const progress = (
 );
 ```
 
-A function child renders text; to switch between nodes, use `Show` or `Keyed`. To toggle one class among static ones, bind the whole `className`: `className={() => (flash.value ? 'cell flash' : 'cell')}`, still one attribute write per change. A bound `null` or `undefined` removes the attribute; for `value`, `checked` and the other state above it sets an empty string or `false`. A boolean prop (`hidden`, `disabled`, `autoplay`, `noValidate`) takes `true` and `false`: they are written to the element's property, or, where it has none, add or remove the attribute.
+A function child renders text; to switch between nodes, use `Show` or `Keyed`. To toggle one class among static ones, bind the whole `className`: `className={() => (flash.value ? 'cell flash' : 'cell')}`, still one attribute write per change. A bound `null` or `undefined` removes the attribute; the state above goes back to what a new element has: an empty value, `false`, `volume={1}`, `playbackRate={1}`, `currentTime={0}`, `selectedIndex={-1}`. A boolean prop (`hidden`, `disabled`, `autoplay`, `noValidate`) takes `true` and `false`: they are written to the element's property, or, where it has none, add or remove the attribute.
 
 ## Coming from React or Solid
 

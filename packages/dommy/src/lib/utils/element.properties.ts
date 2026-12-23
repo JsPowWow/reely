@@ -63,7 +63,7 @@ export const assignProperties =
     for (const [property, value] of Object.entries(restProps)) {
       switch (true) {
         case isElementFactoryOptionProp(property):
-        case isLiveProperty(property): {
+        case isLiveProperty(element, property): {
           break;
         }
         case isEventListenerHandler(property, value): {
@@ -84,7 +84,7 @@ export const assignLiveProperties =
   (element: Element) => {
     if (isKeyValueObject(maybeProps)) {
       for (const [property, value] of Object.entries(maybeProps)) {
-        if (isLiveProperty(property)) {
+        if (isLiveProperty(element, property)) {
           applyValue(value, (current) => assignProperty(element, property, current));
         }
       }

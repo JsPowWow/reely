@@ -1,36 +1,40 @@
 import { isNil } from '@reely/utils';
 
 import type { DommyElement } from '../../types/dommy.types';
+
 /**
- * Props that hold element state, set as properties: the live ones the user changes (`indeterminate` has
- * no attribute) and their defaults, which no attribute of the prop's own name reaches.
+ * Props that hold element state no attribute of their own name reaches: the live ones the user or the
+ * media changes and their defaults, each with what `null` and `undefined` clear it to.
  */
-const liveProperties = [
-  'value',
-  'checked',
-  'selected',
-  'indeterminate',
-  'muted',
-  'defaultValue',
-  'defaultChecked',
-  'defaultSelected',
-  'defaultMuted',
-] as const;
+const clearedStates = {
+  value: '',
+  valueAsNumber: NaN,
+  checked: false,
+  selected: false,
+  selectedIndex: -1,
+  indeterminate: false,
+  muted: false,
+  volume: 1,
+  currentTime: 0,
+  playbackRate: 1,
+  defaultValue: '',
+  defaultChecked: false,
+  defaultSelected: false,
+  defaultMuted: false,
+  defaultPlaybackRate: 1,
+} as const;
 
-const livePropertiesSet: Set<string> = new Set(liveProperties);
+type LiveProperty = keyof typeof clearedStates;
 
-export const isLiveProperty = (property: string): property is (typeof liveProperties)[number] =>
-  livePropertiesSet.has(property);
-
-// what `null` and `undefined` clear the state to: an empty value, the rest unset
-const clearedState = (property: (typeof liveProperties)[number]): string | boolean =>
-  property === 'value' || property === 'defaultValue' ? '' : false;
+// only where the element has the property: elsewhere (SVG, a custom element without it) it is an attribute
+export const isLiveProperty = (element: DommyElement, property: string): property is LiveProperty =>
+  Object.hasOwn(clearedStates, property) && property in element;
 
 export const setLiveProperty = <Element extends DommyElement>(
   element: Element,
-  property: (typeof liveProperties)[number],
+  property: LiveProperty,
   value: unknown
 ): Element => {
-  Reflect.set(element, property, isNil(value) ? clearedState(property) : value);
+  Reflect.set(element, property, isNil(value) ? clearedStates[property] : value);
   return element;
 };
