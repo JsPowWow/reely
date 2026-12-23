@@ -4,7 +4,7 @@
 // "Are the types wrong?".
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { gzipSync } from 'node:zlib';
 import { join, resolve } from 'node:path';
@@ -19,6 +19,8 @@ import { checkShakeCases } from '../../../scripts/shake-cases.mjs';
 const here = import.meta.dirname;
 const packageDir = resolve(here, '..');
 const tsc = resolve(packageDir, '../../node_modules/typescript/bin/tsc');
+// the README names it: older releases lack `NoInfer`, which the router's types use
+const oldestTypeScript = '5.4';
 const work = mkdtempSync(join(tmpdir(), 'dommy-consumer-'));
 
 const run = (command, args) => execFileSync(command, args, { cwd: work, encoding: 'utf8', stdio: 'pipe' });
@@ -60,7 +62,7 @@ try {
   for (const [index, [, code]] of [...readme.matchAll(/```tsx?\n([\s\S]*?)```/g)].entries()) {
     writeFileSync(join(work, 'src', `readme-${index}.tsx`), `${code}\nexport {};\n`);
   }
-  // its @reely dependencies are packed too, so the install never reaches a registry
+  // its @reely dependencies are packed too, so only the old TypeScript comes from the registry
   run('npm', [
     'install',
     '--no-audit',
@@ -69,13 +71,16 @@ try {
     'https://registry.npmjs.org',
     `./${tarball}`,
     ...dependencyTarballs,
+    `typescript@~${oldestTypeScript}`,
   ]);
-  // the README's testing recipe imports Vitest: the repo's own is linked in, so nothing is downloaded
-  symlinkSync(resolve(packageDir, '../../node_modules/vitest'), join(work, 'node_modules/vitest'), 'dir');
 
   for (const jsx of ['react-jsx', 'react-jsxdev']) {
     run(process.execPath, [tsc, '-p', work, '--jsx', jsx]);
   }
+  // the README's own tsconfig, as written, on the oldest TypeScript it promises
+  const [, documented] = readme.match(/```json\n([\s\S]*?"jsxImportSource"[\s\S]*?)```/);
+  writeFileSync(join(work, 'tsconfig.oldest.json'), JSON.stringify({ ...JSON.parse(documented), include: ['src'] }));
+  run(process.execPath, [join(work, 'node_modules/typescript/bin/tsc'), '-p', 'tsconfig.oldest.json', '--noEmit']);
 
   const { window } = new JSDOM('<!doctype html><body></body>', { url: 'https://shop.example/' });
   for (const name of ['window', 'document', 'Node', 'Element', 'HTMLElement', 'SVGElement', 'Text', 'Comment']) {

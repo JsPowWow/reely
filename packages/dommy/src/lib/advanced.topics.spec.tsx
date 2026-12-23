@@ -3,7 +3,7 @@ import { subscriberCount } from '@reely/signals/testing';
 
 import { For, Show, computed, defineDommyConfig, effect, mount, onCleanup, signal, withOwner } from '../index';
 
-// The questions that come up once the basics work; README "Advanced topics" explains each one.
+// The questions that come up once the basics work; the docs site's "Advanced topics" page explains each one.
 
 const render = (view: () => Node): HTMLElement => {
   const host = document.createElement('div');
