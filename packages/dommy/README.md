@@ -70,6 +70,22 @@ const same = (
 );
 ```
 
+TypeScript types every JSX expression as one type, whatever its tag, and in dommy that is `Node`: `const field: HTMLInputElement = <input />` does not compile, and `<input />` has no `.value` or `.focus()` to call. No JSX typing can change this. Where the element itself is needed, take it from the tag's factory, or from `elementRef`:
+
+```tsx
+import { input } from '@reely/dommy';
+
+const search = input({ type: 'search' }); // an `HTMLInputElement`
+search.value = 'tyres';
+
+// in JSX, `elementRef` gets the element, typed by the tag
+const form = (
+  <form>
+    <input elementRef={(field) => (field.value = 'slicks')} />
+  </form>
+);
+```
+
 - Props are DOM property names: `className`, `htmlFor`, `tabIndex`, and lowercase where the DOM has them so: `autocomplete`, `autofocus`. `value`, `checked` and other live state are set as properties, after the children, so `<select value="b">` selects its option `b`; attributes go before them.
 - `list` and `form`, which the DOM types as elements, take an id: `<input list="cities" />`.
 - `styles={{ marginTop: '1rem', '--accent': 'red' }}` sets inline styles, custom properties included.
@@ -87,7 +103,14 @@ import { mount, signal } from '@reely/dommy';
 
 class StarRating extends HTMLElement {
   static observedAttributes = ['stars'];
-  stars = 0;
+
+  get stars(): number {
+    return Number(this.getAttribute('stars'));
+  }
+
+  set stars(value: number) {
+    this.setAttribute('stars', String(value));
+  }
 
   attributeChangedCallback(_name: string, _previous: string | null, next: string | null): void {
     this.textContent = '★'.repeat(Number(next));
@@ -223,6 +246,7 @@ A function child renders text; to switch between nodes, use `Show` or `Keyed`. T
 | `useState`, `createSignal` | `signal` |
 | `useMemo`, `createMemo` | `computed` |
 | An effect returns its cleanup (React) | `onCleanup` inside `effect`; what an effect returns is [ignored](#errors) |
+| A ref or a JSX variable typed as its element | A JSX tag is a `Node`: take the element from [its factory or `elementRef`](#elements) |
 | `class`, `for`, `classList` | `className`, `htmlFor`, a bound `className` |
 | `style={{ color: 'red' }}` | `styles={{ color: 'red' }}`, an object only |
 | `ref` | `elementRef` |
