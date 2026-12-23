@@ -1,6 +1,6 @@
 import { subscriberCount } from '@reely/signals/testing';
 
-import { Await, effect, For, mount, signal } from '../../index';
+import { Await, effect, For, mount, onCleanup, signal } from '../../index';
 
 import type { AwaitProps } from '../../index';
 
@@ -394,5 +394,47 @@ describe('Await', () => {
     expectTypeOf<{ promise: Promise<number>; children: (laps: number) => number }>().not.toMatchTypeOf<
       AwaitProps<number>
     >();
+  });
+
+  it('keeps its view when a rerun of the getter gives the same promise', async () => {
+    const lap = signal(1);
+    const winner = Promise.resolve('Car 7');
+    const panel = document.createElement('section');
+    const fallback = vi.fn(() => 'Loading');
+    mount(panel, () => (
+      <Await promise={() => (lap.value > 0 ? winner : new Promise<string>(() => undefined))} fallback={fallback} catch={() => null}>
+        {(name) => name}
+      </Await>
+    ));
+    await settle();
+
+    lap.value = 2;
+
+    expect(panel.textContent).toBe('Car 7');
+    expect(fallback).toHaveBeenCalledOnce();
+  });
+
+  it('aborts the request a reload or disposal replaces, from `onCleanup` in the getter', () => {
+    const query = signal('v');
+    const signals: AbortSignal[] = [];
+    const load = (): Promise<string> => {
+      const controller = new AbortController();
+      onCleanup(() => controller.abort());
+      query.value;
+      signals.push(controller.signal);
+      return new Promise(() => undefined);
+    };
+    const dispose = mount(document.createElement('div'), () => (
+      <Await promise={load} catch={(error) => error.message}>
+        {(found) => found}
+      </Await>
+    ));
+    const aborted = (): boolean[] => signals.map((request) => request.aborted);
+
+    query.value = 've';
+    query.value = 'vet';
+    expect(aborted()).toEqual([true, true, false]);
+    dispose();
+    expect(aborted()).toEqual([true, true, true]);
   });
 });
