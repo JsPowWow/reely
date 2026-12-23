@@ -86,4 +86,20 @@ describe('debounced', () => {
 
     expect(write).toHaveBeenCalledExactlyOnceWith('garage');
   });
+
+  it('ignores calls made after the render that made it is disposed', () => {
+    const write = vi.fn();
+    let save: ((note: string) => void) | undefined;
+    const dispose = mount(document.createElement('div'), () => {
+      save = debounced(write, 300);
+      return null;
+    });
+
+    dispose();
+    save?.('garage');
+    vi.advanceTimersByTime(300);
+
+    expect(write).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
+  });
 });
