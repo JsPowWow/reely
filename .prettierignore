@@ -4,3 +4,6 @@
 /.nx/cache
 /.nx/workspace-data
 .nx/self-healing
+# vendored skills, kept as published
+/.claude/agents
+/.claude/skills
