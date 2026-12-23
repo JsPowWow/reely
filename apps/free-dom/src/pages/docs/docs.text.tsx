@@ -280,8 +280,8 @@ const en = {
           <p>
             Put the part that depends on the object inside the row in{' '}
             <code className='wraps'>{'<Keyed value={run}>{(now) => …}</Keyed>'}</code>. It is built anew when the row
-            gets another object, and only it: the write counter shows five nodes added or removed, the two old steps and the
-            three new ones, while the rows and the other run stay. <code>Keyed</code> returns a fragment, so the row
+            gets another object, and only it: the write counter shows five nodes added or removed, the two old steps and
+            the three new ones, while the rows and the other run stay. <code>Keyed</code> returns a fragment, so the row
             needs no wrapper element. It compares by <code>Object.is</code>: keep the objects of unchanged items, or
             give it the field, <code>{'value={() => run().steps}'}</code>. Where only a text or an attribute changes,
             reading <code>run()</code> inside the binding is enough.
@@ -480,8 +480,8 @@ const en = {
             <a href={packageHref('router')}>@reely/router</a>.
           </p>
           <p>
-            This site runs on it: its pages load as separate chunks, the home page aside, so the first visit loads about a fifth
-            of the code it used to.
+            This site runs on it: its pages load as separate chunks, the home page aside, so the first visit loads about
+            a fifth of the code it used to.
           </p>
         </>
       ),
@@ -534,8 +534,8 @@ const en = {
             A bound child is text. A node can stand in one place only, so one node bound in two places would leave the
             first one empty. A signal of nodes does not type-check as a child, and from JavaScript it renders as text
             and the dommy logger reports it. To switch nodes, use <code>Show</code> or <code>Keyed</code>: each place
-            builds its own node. Press Start the sale: both prices turn to €32, and the write counter shows four nodes added or
-            removed, two for each place.
+            builds its own node. Press Start the sale: both prices turn to €32, and the write counter shows four nodes
+            added or removed, two for each place.
           </p>
           {salePrice}
           <h2>Signal granularity</h2>
@@ -616,9 +616,10 @@ const en = {
             There is no error boundary. A binding that threw leaves its text as it was; a branch of <code>Show</code>{' '}
             leaves its place empty until the truthiness of <code>when</code> changes, a branch of <code>Keyed</code>{' '}
             until the next value; a <code>For</code> whose new row threw keeps the list as it was. Only{' '}
-            <code>Await</code> and <code>Router</code> take a <code>catch</code> view: for a rejected promise or a result view
-            that throws, and for a page that fails to load or to render; what a page’s bindings throw later goes to the write. For React and
-            Preact users: what an effect returns is ignored, so register a cleanup with <code>onCleanup</code>.
+            <code>Await</code> and <code>Router</code> take a <code>catch</code> view: for a rejected promise or a
+            result view that throws, and for a page that fails to load or to render; what a page’s bindings throw later
+            goes to the write. For React and Preact users: what an effect returns is ignored, so register a cleanup with{' '}
+            <code>onCleanup</code>.
           </p>
         </>
       ),

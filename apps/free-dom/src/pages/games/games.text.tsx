@@ -197,8 +197,8 @@ const en = {
             <p>
               In any app this is the difference between “the page shows the state” and “the page shows what someone
               remembered to update”. There is nothing to keep in sync and no list of dependencies to get wrong: the page
-              reads <code>table()</code> wherever it needs it. The write counter counts every write to the page;
-              play a few moves and see how little each one costs.
+              reads <code>table()</code> wherever it needs it. The write counter counts every write to the page; play a
+              few moves and see how little each one costs.
             </p>
           </>
         ),
