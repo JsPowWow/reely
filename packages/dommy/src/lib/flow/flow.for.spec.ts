@@ -181,4 +181,50 @@ describe('For', () => {
     expect(empty).toBe(0);
     expect(textsOf(board)).toEqual(['1. A L1']);
   });
+
+  it.each([
+    ['a row', 'x', ''],
+    ['`by`', '', 'x'],
+  ])('keeps the rows as they were when %s throws during an update', (_case, badRow, badKey) => {
+    const lap = signal(1);
+    const racers = signal<readonly Racer[]>([racer('a'), racer('b')]);
+    const board = ul();
+    const dispose = mount(board, () =>
+      For({
+        each: racers,
+        by: (item) => {
+          if (item.id === badKey) {
+            throw new Error('broken racer');
+          }
+          return item.id;
+        },
+        children: (item, index) => {
+          const row = li(() => `${index() + 1}. ${item().name} L${lap.value}`);
+          if (item().id === badRow) {
+            throw new Error('broken racer');
+          }
+          return row;
+        },
+      })
+    );
+    const rows = rowsOf(board);
+
+    expect(() => {
+      racers.value = [racer('c'), racer('b', 'Bolt'), racer('a'), racer('x')];
+    }).toThrow('broken racer');
+    const subscribers = subscriberCount(lap);
+    lap.value = 2;
+
+    expect(subscribers).toBe(2);
+    expect(rowsOf(board)).toEqual(rows);
+    expect(textsOf(board)).toEqual(['1. A L2', '2. B L2']);
+
+    racers.value = [racer('b', 'Bolt'), racer('c')];
+
+    expect(textsOf(board)).toEqual(['1. Bolt L2', '2. C L2']);
+    expect(rowsOf(board)[0]).toBe(rows[1]);
+    expect(subscriberCount(lap)).toBe(2);
+    dispose();
+    expect(subscriberCount(lap)).toBe(0);
+  });
 });
