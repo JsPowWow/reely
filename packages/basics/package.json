@@ -1,6 +1,6 @@
 {
   "name": "@reely/basics",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Small general helpers for TypeScript: typed, total over their inputs, tree-shakeable, no dependencies.",
   "license": "MIT",
   "type": "module",
