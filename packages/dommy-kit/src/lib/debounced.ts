@@ -12,12 +12,13 @@ export interface Debounced<A extends unknown[]> {
 }
 
 /**
- * Calls `fn` with the latest arguments once the calls stop for `ms`. A waiting call is dropped when
- * the render that made it is disposed.
+ * Calls `fn` with the latest arguments once the calls stop for `ms`. Disposing the render that made
+ * it drops the waiting call, and later calls are ignored.
  */
 export const debounced = <A extends unknown[]>(fn: (...args: A) => void, ms: number): Debounced<A> => {
   let waiting: Nullable<{ readonly args: A }> = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let disposed = false;
 
   const cancel = (): void => {
     clearTimeout(timer);
@@ -31,11 +32,17 @@ export const debounced = <A extends unknown[]>(fn: (...args: A) => void, ms: num
     }
   };
   const call = (...args: A): void => {
+    if (disposed) {
+      return;
+    }
     clearTimeout(timer);
     waiting = { args };
     timer = setTimeout(flush, ms);
   };
 
-  onCleanup(cancel);
+  onCleanup(() => {
+    disposed = true;
+    cancel();
+  });
   return Object.assign(call, { cancel, flush });
 };
