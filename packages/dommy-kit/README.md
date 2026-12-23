@@ -45,9 +45,25 @@ effect(() => console.log(phone.value, theme.value, width.value));
 - `listen(target, type, handler, options)` types the event by target and returns the function that removes it; `type` can be a list (`['pointerup', 'pointercancel']`).
 - `hold(element, press, { prevent })` holds a press: `press` gets the `pointerdown` and returns `{ move, up }` for this press, or nothing to leave it alone. The pointer is captured, so its moves and release reach `element` off it too, and `up` runs once, on `pointerup`, `pointercancel` or a lost capture. One pointer at a time. `prevent: true` calls `preventDefault()` on the `pointerdown` of each press it holds, so the browser fires no `mousedown` for it. Give `element` `touch-action: none`, or a touch pans the page and cancels the press.
 - `later(ms, fn)` runs `fn` once after `ms`, unless the view is disposed or the effect runs again first; it returns its own cancel. `later(0, fn)` runs after the render is in the document.
-- `flip(container, change)` animates the children `change` moved, not those it added; nothing moves under reduced motion.
+- `flip(container, change, options)` animates the direct children `change` moved, not those it added, each from where it is seen, so a reorder that lands mid-move does not jump. Nothing moves under reduced motion, or for a child with no box before or after (a hidden list, a row `change` shows). Without a `container` (a ref not yet set) `change` just runs.
 
 ## Recipes
+
+### A keyed list whose rows glide
+
+Give the list an object ref and make each write that reorders it through `flip`. `flip` measures around the call, so the write must reach the DOM inside it: not in a `batch` that is still open.
+
+```ts
+import { For, li, ol, signal } from '@reely/dommy';
+import { flip } from '@reely/dommy-kit';
+
+const standings = signal(['Comet', 'Falcon', 'Lynx']);
+const list: { current: HTMLOListElement | null } = { current: null };
+const view = ol({ elementRef: list }, For({ each: standings, by: (car) => car, children: (car) => li(null, car) }));
+
+// once `view` is in the document
+flip(list.current, () => (standings.value = ['Lynx', 'Comet', 'Falcon']));
+```
 
 ### Debouncing a signal
 

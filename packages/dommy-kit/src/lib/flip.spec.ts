@@ -1,7 +1,9 @@
+import { createObjectReference } from '@reely/basics';
+
 import { flip } from '../index';
 
 const place = (element: Element, top: number): void => {
-  element.getBoundingClientRect = () => ({ left: 0, top } as DOMRect);
+  element.getBoundingClientRect = () => ({ left: 0, top, width: 200, height: 40 } as DOMRect);
 };
 
 describe('flip', () => {
@@ -39,7 +41,7 @@ describe('flip', () => {
     list.append(row);
     let layout = 40;
     let offset = -30; // what a running animation still adds
-    row.getBoundingClientRect = () => ({ left: 0, top: layout + offset } as DOMRect);
+    row.getBoundingClientRect = () => ({ left: 0, top: layout + offset, width: 200, height: 40 } as DOMRect);
     const running = { cancel: vi.fn(() => (offset = 0)) } as unknown as Animation;
     row.animate = vi.fn(() => running);
     flip(list, () => (layout = 80));
@@ -69,6 +71,36 @@ describe('flip', () => {
 
     expect(kept.animate).not.toHaveBeenCalled();
     expect(added.animate).not.toHaveBeenCalled();
+  });
+
+  it('runs the change while the list of a ref is not there', () => {
+    const list = createObjectReference<HTMLOListElement>();
+    const change = vi.fn();
+
+    flip(list.current, change);
+
+    expect(change).toHaveBeenCalledOnce();
+  });
+
+  it('moves no row that had or has no box: one of a hidden list, or one the change shows or hides', () => {
+    const list = document.createElement('ol');
+    const [shown, hidden] = [document.createElement('li'), document.createElement('li')];
+    list.append(shown, hidden);
+    const none = (element: Element): void => {
+      element.getBoundingClientRect = () => ({ left: 0, top: 0, width: 0, height: 0 } as DOMRect);
+    };
+    none(shown);
+    place(hidden, 40);
+    shown.animate = vi.fn();
+    hidden.animate = vi.fn();
+
+    flip(list, () => {
+      place(shown, 80);
+      none(hidden);
+    });
+
+    expect(shown.animate).not.toHaveBeenCalled();
+    expect(hidden.animate).not.toHaveBeenCalled();
   });
 
   it('measures nothing under reduced motion', () => {

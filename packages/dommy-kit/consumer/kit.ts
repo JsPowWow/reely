@@ -13,6 +13,8 @@ export const start = (board: HTMLElement): void => {
   const cancel = later(0, () => board.focus());
   listen(board, 'pointerdown', cancel);
   flip(board, () => board.append(...Array.from(board.children).reverse()));
+  const list: { current: HTMLOListElement | null } = { current: null };
+  flip(list.current, () => board.focus());
   const save = debounced((width: number) => localStorage.setItem('width', String(width)), 300);
   listen(board, ['pointerup', 'pointercancel'], (event) => save(event.clientX));
   hold(board, (down) => (down.isPrimary ? { move: (event) => save(event.clientX), up: save.flush } : undefined), {

@@ -49,5 +49,18 @@
       "hold",
       "listen"
     ]
+  },
+  {
+    "name": "flip alone",
+    "code": "import { flip } from '@reely/dommy-kit'; flip(document.body.firstElementChild, () => document.body.append('lap'));",
+    "absent": [
+      "signalProto",
+      "computedProto",
+      "persisted",
+      "listen"
+    ],
+    "once": [
+      "flip"
+    ]
   }
 ]
