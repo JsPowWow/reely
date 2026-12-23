@@ -10,11 +10,14 @@ import { SalePrice } from './demos/advanced/sale.price';
 import salePriceSource from './demos/advanced/sale.price.tsx?highlight';
 import { SlideCaption } from './demos/advanced/slide.caption';
 import slideCaptionSource from './demos/advanced/slide.caption.tsx?highlight';
+import { RideRating } from './demos/advanced/star.rating';
+import starRatingSource from './demos/advanced/star.rating.tsx?highlight';
 import { Live } from './docs.live';
 
 /** The live demos the advanced topic places between its paragraphs. */
 export interface AdvancedExamples {
   flavours: Node;
+  starRating: Node;
   salePrice: Node;
   couponHint: Node;
   playCounter: Node;
@@ -24,6 +27,7 @@ export interface AdvancedExamples {
 
 export const advancedExamples = (): AdvancedExamples => ({
   flavours: <Live Demo={Flavours} caption='flavours.tsx' source={flavoursSource} />,
+  starRating: <Live Demo={RideRating} caption='star.rating.tsx' source={starRatingSource} />,
   salePrice: <Live Demo={SalePrice} caption='sale.price.tsx' source={salePriceSource} />,
   couponHint: <Live Demo={CouponHint} caption='coupon.hint.tsx' source={couponHintSource} />,
   playCounter: <Live Demo={PlayCounter} caption='play.counter.tsx' source={playCounterSource} />,

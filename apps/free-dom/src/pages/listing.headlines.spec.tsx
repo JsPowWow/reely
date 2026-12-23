@@ -29,6 +29,7 @@ const docs: Record<string, Record<string, string>> = {
   advanced: {
     'delivery.cost.tsx': 'const cost',
     'flavours.tsx': 'value = event',
+    'star.rating.tsx': 'on:rating-change',
     'sale.price.tsx': '<Show',
     'coupon.hint.tsx': '<Show',
     'play.counter.tsx': 'effect(',

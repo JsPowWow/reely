@@ -4,6 +4,7 @@ import { packageHref } from '../../site/site.paths';
 import { Code, DocLink, plain } from './docs.live';
 import {
   derivationSource,
+  errorsSource,
   forecastSource,
   granularitySource,
   listsSource,
@@ -490,6 +491,7 @@ const en = {
       lead: 'The questions that come up once the basics work, each answered with a live demo to try. First, conditional bindings: a binding depends on what its last run read, so the delivery cost below runs again for the courier fees or for the pickup fees, never for all four.',
       Details: ({
         flavours,
+        starRating,
         salePrice,
         couponHint,
         playCounter,
@@ -516,6 +518,16 @@ const en = {
             attribute names by its id.
           </p>
           {flavours}
+          <h2>Custom elements and events</h2>
+          <p>
+            Declare a custom element’s tag in the DOM’s <code>HTMLElementTagNameMap</code>, and JSX and{' '}
+            <code>createElement</code> take it, typed as its class; declare its event in{' '}
+            <code>HTMLElementEventMap</code> and bind it with <code>on:</code> before the exact name, since{' '}
+            <code>onRatingChange</code> would listen to <code>ratingchange</code>. A string or a number prop is set as
+            an attribute, so the element observes it. Press a star: the element sends <code>rating-change</code>, the
+            signal takes its value, and the attribute and the number follow.
+          </p>
+          {starRating}
           <h2>Why can’t a signal hold a DOM node?</h2>
           <p>
             A bound child is text. A node can stand in one place only, so one node bound in two places would leave the
@@ -591,6 +603,22 @@ const en = {
             element’s <code>disconnectedCallback</code>.
           </p>
           {slideCaption}
+          <h2>Errors</h2>
+          <p>
+            A view is built once, so what throws while it is built is thrown by <code>mount</code>, which appends
+            nothing. Later, a binding or an effect runs inside the write that triggers it, so that write throws; the
+            other effects still run, and the first error is rethrown after them. What threw stays subscribed and runs
+            again on the next change.
+          </p>
+          <Code caption='errors.ts' source={errorsSource} />
+          <p>
+            There is no error boundary. A binding that threw leaves its text as it was; a branch of <code>Show</code>{' '}
+            leaves its place empty until the truthiness of <code>when</code> changes, a branch of <code>Keyed</code>{' '}
+            until the next value; a <code>For</code> whose new row threw keeps the list as it was. Only{' '}
+            <code>Await</code> and <code>Router</code> take a <code>catch</code> view, for a rejected promise and for a
+            page that fails to load or to render; what a page’s bindings throw later goes to the write. For React and
+            Preact users: what an effect returns is ignored, so register a cleanup with <code>onCleanup</code>.
+          </p>
         </>
       ),
     },
