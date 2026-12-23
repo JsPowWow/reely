@@ -100,10 +100,11 @@ describe('docs', () => {
       const page = renderPage('advanced');
       const headings = Array.from(page.querySelectorAll('article h2'), (heading) => heading.textContent);
 
-      expect(page.querySelectorAll('figure')).toHaveLength(7);
+      expect(page.querySelectorAll('figure')).toHaveLength(8);
       expect(headings).toEqual([
         'Conditional bindings',
         'DOM attributes vs. properties',
+        'Custom elements and events',
         'Why can’t a signal hold a DOM node?',
         'Signal granularity',
         'The scope of DOM updates',
@@ -111,6 +112,7 @@ describe('docs', () => {
         'Self-referencing in effects',
         'Releasing bindings',
         'Lifecycle hooks',
+        'Errors',
       ]);
     });
 

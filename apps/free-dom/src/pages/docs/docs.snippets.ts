@@ -1,5 +1,6 @@
 // The code the docs pages show beside their prose, highlighted at build time.
 export { default as derivationSource } from './snippets/advanced.derivation.ts?highlight';
+export { default as errorsSource } from './snippets/advanced.errors.ts?highlight';
 export { default as granularitySource } from './snippets/advanced.granularity.ts?highlight';
 export { default as forecastSource } from './snippets/async.forecast.tsx?highlight';
 export { default as listsSource } from './snippets/lists.inbox.tsx?highlight';

@@ -7,6 +7,7 @@ import { Flavours } from './flavours';
 import { PlayCounter } from './play.counter';
 import { SalePrice } from './sale.price';
 import { SlideCaption } from './slide.caption';
+import { RideRating } from './star.rating';
 
 const render = (view: () => Node): HTMLElement => {
   const host = document.createElement('div');
@@ -41,6 +42,18 @@ describe('Flavours', () => {
 
     expect(field?.getAttribute('list')).toBe(host.querySelector('datalist')?.id);
     expect(host.querySelector('output')?.textContent).toBe('Mint');
+  });
+});
+
+describe('RideRating', () => {
+  it('takes the rating its custom element sends, and hands it back as the attribute', () => {
+    const host = render(RideRating);
+
+    host.querySelector<HTMLButtonElement>('button[aria-label="5 of 5"]')?.click();
+
+    expect(host.querySelector('output')?.textContent).toBe('5');
+    expect(host.querySelector('star-rating')?.getAttribute('stars')).toBe('5');
+    expect(host.querySelector('star-rating')?.textContent).toBe('★★★★★');
   });
 });
 
