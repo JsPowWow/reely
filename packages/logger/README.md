@@ -35,3 +35,8 @@ const total = checkout.logWith('info', 'total')(prices.reduce((sum, price) => su
 ## Types
 
 `ScopedLogger` is what `scopedLogger` returns: an `ILogger` with its `scope` and `setEnabled`. `WithUseLogger<Options>` adds an optional logger to an options type: `{ useLogger: true, logger }` or no logger at all.
+
+## Changelog
+
+Every version is tagged [`release/@reely/logger/<version>`](https://github.com/JsPowWow/reely/tags); what went into it is in the
+[commits of this package](https://github.com/JsPowWow/reely/commits/main/packages/logger).

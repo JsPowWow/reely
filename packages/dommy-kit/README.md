@@ -127,3 +127,8 @@ const garage = persisted('garage', [{ car: 'Volvo 240', laps: 0 }], {
   },
 });
 ```
+
+## Changelog
+
+Every version is tagged [`release/@reely/dommy-kit/<version>`](https://github.com/JsPowWow/reely/tags); what went into it is in the
+[commits of this package](https://github.com/JsPowWow/reely/commits/main/packages/dommy-kit).

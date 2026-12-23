@@ -35,3 +35,8 @@ The events are an `interface` of names with the type of their data, `undefined` 
 - `on`, `off` and `emit` keep working taken off the emitter: `const { on, emit } = chat`.
 
 To hand out only the three methods, type the value as `IEventEmitter<ChatEvents>`.
+
+## Changelog
+
+Every version is tagged [`release/@reely/emitter/<version>`](https://github.com/JsPowWow/reely/tags); what went into it is in the
+[commits of this package](https://github.com/JsPowWow/reely/commits/main/packages/emitter).

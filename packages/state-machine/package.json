@@ -16,7 +16,8 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/JsPowWow/reely.git"
+    "url": "git+https://github.com/JsPowWow/reely.git",
+    "directory": "packages/state-machine"
   },
   "exports": {
     "./package.json": "./package.json",

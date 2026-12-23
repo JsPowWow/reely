@@ -37,3 +37,8 @@ const line = `${number} ${plural(count, { one: 'file', other: 'files' }, 'en-US'
 
 const price = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(9.5); // '9,50 €'
 ```
+
+## Changelog
+
+Every version is tagged [`release/@reely/strings/<version>`](https://github.com/JsPowWow/reely/tags); what went into it is in the
+[commits of this package](https://github.com/JsPowWow/reely/commits/main/packages/strings).

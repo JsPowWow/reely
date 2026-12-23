@@ -350,6 +350,11 @@ export const HelpWidget = (): Node => {
 - `followLinks(root, navigate)`: sends the plain clicks on the links inside `root` to `navigate`; returns the stop.
 - Types: `Routes`, `RouteTable`, `ParamsOf`, `HrefParams`, `PageOf`, `Router`, `RouterOptions`, `Shown`, `RouterHistory`, `NavigateOptions`.
 
+## Changelog
+
+Every version is tagged [`release/@reely/router/<version>`](https://github.com/JsPowWow/reely/tags); what went into it is in the
+[commits of this package](https://github.com/JsPowWow/reely/commits/main/packages/router).
+
 ## License
 
 MIT

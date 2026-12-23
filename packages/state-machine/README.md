@@ -247,3 +247,8 @@ const focus: StateMachineStateConfig<Pomodoro> = { entry: () => clock.send('star
 
 - [ADR 0001](docs/adr/0001-sync-by-default-one-transition-at-a-time.md): sync by default, one transition at a time.
 - [ADR 0002](docs/adr/0002-xstate-config-with-own-sugar.md): XState's config vocabulary, with our own sugar.
+
+## Changelog
+
+Every version is tagged [`release/@reely/state-machine/<version>`](https://github.com/JsPowWow/reely/tags); what went into it is in the
+[commits of this package](https://github.com/JsPowWow/reely/commits/main/packages/state-machine).

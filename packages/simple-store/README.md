@@ -77,3 +77,8 @@ A store and a selection are both a `ReadableStore<T>`: `value`, `on`, `off` and 
 Listeners are notified one change at a time. A change made by a listener waits until the current notification is over, and several such changes arrive once, as the latest value. Listeners that keep changing the store stop after 100 notifications for one change, with an error.
 
 A listener that throws does not stop the others. Once all have run, the change that notified (`set`, or `value =`) throws its error, or an `AggregateError` of several; the new value is kept.
+
+## Changelog
+
+Every version is tagged [`release/@reely/simple-store/<version>`](https://github.com/JsPowWow/reely/tags); what went into it is in the
+[commits of this package](https://github.com/JsPowWow/reely/commits/main/packages/simple-store).

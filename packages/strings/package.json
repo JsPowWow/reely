@@ -12,7 +12,8 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/JsPowWow/reely.git"
+    "url": "git+https://github.com/JsPowWow/reely.git",
+    "directory": "packages/strings"
   },
   "exports": {
     "./package.json": "./package.json",

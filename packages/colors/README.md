@@ -55,3 +55,8 @@ randomHex(seeded); // any `() => number` in [0, 1): a seeded one gives the same 
 ```
 
 `rgbToHex` rounds each channel, so the fractions a mix produces are fine. An invalid hex or colour, an RGB channel outside 0–255, or a weight or alpha outside 0–1 throws an `Error`.
+
+## Changelog
+
+Every version is tagged [`release/@reely/colors/<version>`](https://github.com/JsPowWow/reely/tags); what went into it is in the
+[commits of this package](https://github.com/JsPowWow/reely/commits/main/packages/colors).
