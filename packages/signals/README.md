@@ -2,7 +2,7 @@
 
 [Live docs](https://reely-free-dom.netlify.app/signals)
 
-Signals, computed values and effects: a push-pull graph with owners that release what a piece of work subscribed. Typed, tree-shakeable, no DOM. [`@reely/dommy`](https://www.npmjs.com/package/@reely/dommy) binds them to the DOM and re-exports them.
+Signals, computed values and effects, with owners that release what a piece of work subscribed. Typed, tree-shakeable, no DOM. [`@reely/dommy`](https://www.npmjs.com/package/@reely/dommy) binds them to the DOM and re-exports them.
 
 ```sh
 npm i @reely/signals
@@ -30,11 +30,13 @@ tickets.update((n) => n + 1); // writes from the value, read without subscribing
 total(); // a computed reads the same way
 ```
 
-Pick the style you like; the two mix freely. A `ReactiveValue<T>` is anything read that way: a signal, a computed or a getter of them.
+Pick the style you like; the two mix freely. The type `ReactiveValue<T>` covers anything read by calling it: a signal, a computed or a getter that reads them.
 
-Effects run synchronously, and a computed recomputes only when it is read after a change. A write of an equal value (`Object.is`, or the `equals` you pass) changes nothing. A signal holds any value, a function included: `set` and `.value =` store it; `update` calls only the function you pass it.
+An effect runs synchronously, during the write that changes what it reads. A computed recomputes only when it is read after a change. A write of an equal value (`Object.is`, or the `equals` you pass) changes nothing. A signal holds any value, a function included: `set` and `.value =` store a function as it is, and `update` calls only the function you pass to it.
 
-A batch that puts a signal back where it was reruns nothing that read it before the batch. A run of an effect or computed does not hear what it writes itself, untracked included, so a run that writes what it reads settles instead of looping; a write from outside the run is heard again, so an effect that clamps `laps` to 10 clamps a later 30 as well; effects that keep writing each other's signals stop with an error after 100 waves, and a computed that reads itself throws one.
+- A batch that leaves a signal at its old value reruns nothing that read it before the batch.
+- An effect or computed is not rerun by its own writes, `untracked` ones included, so one that writes what it reads does not loop. Writes from outside still rerun it: an effect that clamps `laps` to 10 also clamps a later 30.
+- Effects that keep writing each other's signals stop with an error after 100 rounds, and a computed that reads itself throws.
 
 ```ts
 import { signal } from '@reely/signals';
@@ -52,7 +54,7 @@ standings.value = { leader: 'Ada', lap: 4 }; // the same leader: nothing is noti
 
 ## Owners
 
-An owner holds what a piece of work must release: the effects created under it, `onCleanup` callbacks and nested owners. `withOwner(fn)` runs `fn` under a new owner and passes it `dispose`.
+An owner holds what a piece of work must release: the effects created under it, `onCleanup` callbacks and nested owners. Disposing it releases all of them. `withOwner(fn)` runs `fn` under a new owner and passes it `dispose`.
 
 ```ts
 import { effect, onCleanup, signal, withOwner } from '@reely/signals';
@@ -69,7 +71,7 @@ const stopRace = withOwner((dispose) => {
 stopRace(); // the effect unsubscribes and the timer stops
 ```
 
-Each run of an effect has its own owner: `onCleanup` inside it runs before the next run and when the effect is disposed, and the effects it created go with it. `getOwner()` captures the running owner, for code that runs later to pass to `withOwner(fn, owner)`; an owner is opaque, only `withOwner` takes it. A disposed owner holds nothing: what is registered with it later is released at once (an `onCleanup` runs, an effect never runs). Outside any owner, `onCleanup` is held by nothing and never runs, and an effect lives until its own `dispose`.
+Each run of an effect has its own owner: `onCleanup` inside it runs before the next run and when the effect is disposed, and the effects it created go with it. `getOwner()` returns the current owner, so that code running later can pass it to `withOwner(fn, owner)`; that is the only use of an owner object. A disposed owner holds nothing: what is registered with it later is released at once (an `onCleanup` callback runs immediately, an effect never runs). Outside any owner, `onCleanup` is held by nothing and never runs, and an effect lives until its own `dispose`.
 
 ```ts
 import { effect, onCleanup, signal } from '@reely/signals';
@@ -85,7 +87,7 @@ effect(() => {
 });
 ```
 
-`subscribe(read, cb)` is an effect that hands `cb` the value and the one before it (`undefined` the first time): now and after every change, until its owner goes or the returned function is called. `cb` runs untracked and, unlike a run of an effect, what it writes reaches the subscription, so a view that writes the signal it shows is shown again.
+`subscribe(read, cb)` is an effect that calls `cb` with the value and the previous one (`undefined` the first time), now and after every change, until its owner is disposed or the returned function is called. `cb` runs untracked. Unlike an effect, it is called again for its own writes, so a view that writes the signal it shows stays up to date.
 
 ```ts
 import { signal, subscribe } from '@reely/signals';
@@ -98,7 +100,7 @@ stop();
 
 ## Errors
 
-An effect runs inside the write that triggers it, so what it throws is thrown by that write: `lap.value = 2`, `set`, `update`, or the end of the `batch` around them.
+An effect runs inside the write that triggers it, so its error is thrown by that write: `lap.value = 2`, `set`, `update`, or the end of the `batch` around them.
 
 ```ts
 import { effect, signal } from '@reely/signals';
@@ -120,15 +122,15 @@ speed.value = 120; // the effect runs again
 After a throw:
 
 - The other effects of that write still run. The first error is rethrown once all have run; the later ones are dropped.
-- The effect stays subscribed, to what that run had read before it threw, and runs again when one of those changes. What the run had registered (`onCleanup`, effects) is released at once.
+- The effect stays subscribed to what that run had read before it threw, and runs again when one of those values changes. What the run had registered (`onCleanup`, effects) is released at once.
 - An effect whose first run throws is disposed, and `withOwner(fn)` releases all it holds when `fn` throws.
 - A `computed` rethrows what it threw on every read, until something it read changes.
 
-For React and Preact users: what an effect returns is ignored, and TypeScript does not object. A cleanup is registered with `onCleanup`.
+For React and Preact users: what an effect returns is ignored, and TypeScript does not object. Register a cleanup with `onCleanup`.
 
 ## Testing
 
-`@reely/signals/testing` counts what still listens to a signal, so a test can check that `dispose` released everything:
+`subscriberCount` of `@reely/signals/testing` counts the effects and computeds still reading a signal, so a test can check that `dispose` released everything:
 
 ```ts
 import { effect, signal, withOwner } from '@reely/signals';
