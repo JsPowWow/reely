@@ -63,9 +63,49 @@ const same = (
 - `list` and `form`, which the DOM types as elements, take an id: `<input list="cities" />`.
 - `styles={{ marginTop: '1rem', '--accent': 'red' }}` sets inline styles, custom properties included.
 - `aria={{ role: 'status', ariaLabel: 'Cart total' }}` sets `role` and `aria-*` attributes. A true/false state, such as `ariaPressed` or `ariaExpanded`, also takes a boolean: `ariaPressed: on` renders `aria-pressed="true"` or `"false"`.
-- Handler props take a function, named the DOM way (`onkeydown`) or in camelCase with every word capitalised, as in React (`onKeyDown`, `onPointerMove`; `dblclick` is `onDblClick`). The event and `event.currentTarget` are typed by the element. For listener options, pass `{ handleEvent, once, capture, passive, signal }` instead of the function, and an array for several listeners. A string is never rendered as an inline handler.
+- Handler props take a function, named the DOM way (`onkeydown`) or in camelCase with every word capitalised, as in React (`onKeyDown`, `onPointerMove`; `dblclick` is `onDblClick`). The event and `event.currentTarget` are typed by the element. For listener options, pass `{ handleEvent, once, capture, passive, signal }` instead of the function, and an array for several listeners. A string is never rendered as an inline handler. `on:` before a name listens to exactly that event, its case and dashes kept ([Custom elements and events](#custom-elements-and-events)).
 - `elementRef` gets the element: an object from `createObjectReference()` of `@reely/basics`, or a function `(element) => void`.
 - Text is always inserted as text, so user input cannot become markup.
+
+## Custom elements and events
+
+A custom element needs no typing of dommy's own: declare its tag in the DOM's `HTMLElementTagNameMap`, as `querySelector` expects too, and JSX and `createElement` take it, typed as its class. A custom event is declared in `HTMLElementEventMap` and bound with `on:` before its exact name; `onRatingChange` would listen to `ratingchange`.
+
+```tsx
+import { mount, signal } from '@reely/dommy';
+
+class StarRating extends HTMLElement {
+  static observedAttributes = ['stars'];
+  stars = 0;
+
+  attributeChangedCallback(_name: string, _previous: string | null, next: string | null): void {
+    this.textContent = '★'.repeat(Number(next));
+  }
+
+  connectedCallback(): void {
+    this.onclick = () => this.dispatchEvent(new CustomEvent('rating-change', { detail: 5 }));
+  }
+}
+customElements.define('star-rating', StarRating);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'star-rating': StarRating;
+  }
+  interface HTMLElementEventMap {
+    'rating-change': CustomEvent<number>;
+  }
+}
+
+const stars = signal(3);
+
+mount(document.body, () => <star-rating stars={stars} on:rating-change={(event) => stars.set(event.detail)} />);
+```
+
+- The props are the class's writable string, number and boolean properties. As on any element, a string or a number is set as the attribute of that name (which HTML lowercases), so the element observes it; a boolean the element has a property for is set as that property; an object goes through `elementRef`.
+- JSX also takes an attribute with a dash, such as `max-stars`, which TypeScript does not check.
+- An element from a library usually declares both maps itself.
+- An event that is not declared still binds with `on:`, and gives an `Event`.
 
 ## Components
 

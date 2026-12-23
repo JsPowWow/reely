@@ -107,6 +107,9 @@ try {
     labelled(parent);
     parent.querySelector('button').click();
     assert.equal(parent.innerHTML, '1<button>1</button>');
+    // `on:` listens to the exact name, in both JSX transforms
+    parent.querySelector('button').dispatchEvent(new window.Event('boost'));
+    assert.equal(parent.innerHTML, '11<button>11</button>');
 
     // the router shows the page of the URL and follows `navigate` without loading a document
     for (const name of ['location', 'history', 'HTMLAnchorElement', 'MouseEvent', 'Event', 'AbortController']) {
