@@ -5,9 +5,12 @@ import { isEventHandlerName } from '../element.listeners';
 
 import type { DommyElement } from '../../types/dommy.types';
 
-/** A primitive under a name that is not an `on*` slot, so a string never becomes an inline handler. */
+/**
+ * A primitive under a name that is not an `on*` slot in any casing (HTML lowercases `ONCLICK`), so a
+ * string never becomes an inline handler.
+ */
 export const isSafeAttributeEntry = (attributeName: string, value: unknown): value is string | number | boolean =>
-  !isEventHandlerName(attributeName) && (isString(value) || isNumber(value) || isBoolean(value));
+  !isEventHandlerName(attributeName.toLowerCase()) && (isString(value) || isNumber(value) || isBoolean(value));
 
 export const setAttribute = <Element extends DommyElement>(
   element: Element,
