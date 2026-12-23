@@ -13,6 +13,9 @@ A task added while another runs waits for it, and runs before the outer `add` re
 ```ts
 import { SyncQueue } from '@reely/queue';
 
+declare const doc: { title: string };
+declare const autosave: (saved: typeof doc) => void;
+
 const edits = new SyncQueue();
 
 edits.add(() => {
@@ -30,6 +33,8 @@ Tasks start in the order they were added, at most `concurrency` at a time (1 by 
 
 ```ts
 import { AsyncQueue } from '@reely/queue';
+
+declare const files: File[];
 
 const uploads = new AsyncQueue<Response>({ concurrency: 2 });
 uploads.on('drain', () => console.log('all uploaded'));

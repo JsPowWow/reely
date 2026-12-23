@@ -13,6 +13,8 @@ npm i @reely/async
 ```ts
 import { retry } from '@reely/async';
 
+declare const statusLine: { show: (text: string) => void };
+
 const rates = await retry(
   async () => {
     const response = await fetch('https://api.example.com/rates?base=EUR');
@@ -44,6 +46,8 @@ const rates = await retry(
 Each attempt gets a signal: pass it to `fetch`, and the request is cancelled when the attempt times out or your `signal` aborts. A timed-out attempt fails with a `TimeoutError` and is retried like any failure; an aborted `signal` rejects `retry` at once with its reason, even in the middle of a wait.
 
 ```ts
+import { retry } from '@reely/async';
+
 let checking: AbortController | undefined;
 
 const checkLogin = async (login: string): Promise<boolean> => {
@@ -63,6 +67,14 @@ const checkLogin = async (login: string): Promise<boolean> => {
 
 ```ts
 import { createRetry, retryAll, withRetry } from '@reely/async';
+
+declare const userId: string;
+declare const loadProfile: (id: string) => Promise<{ name: string }>;
+declare const draft: { text: string };
+declare const api: { saveDraft: (saved: typeof draft) => Promise<void> };
+declare const avatarFile: File;
+declare const bannerFile: File;
+declare const upload: (file: File) => Promise<string>;
 
 const patiently = createRetry({ retries: 5, delay: 2000 }); // shared options, overridable per call
 const profile = await patiently(() => loadProfile(userId));

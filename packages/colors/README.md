@@ -11,6 +11,7 @@ npm i @reely/colors
 ```ts
 import { darken, getContrastRatio, lighten } from '@reely/colors';
 
+declare const button: HTMLButtonElement;
 const brand = '#2563eb';
 
 button.style.setProperty('--hover', lighten(brand, 10)); // '#3b73ed'
@@ -25,6 +26,8 @@ getContrastRatio('#ffffff', '#facc15'); // 1.53: on yellow it does not
 ```ts
 import { hexToRgb, isValidHex, rgbToHex, rgbToHsl } from '@reely/colors';
 
+declare const userInput: string;
+
 hexToRgb('#2563eb'); // { r: 37, g: 99, b: 235 }; `#rgb` works too
 rgbToHex(37, 99, 235); // '#2563eb'; or rgbToHex({ r, g, b })
 rgbToHsl({ r: 37, g: 99, b: 235 }); // { h, s, l }
@@ -35,6 +38,10 @@ isValidHex(userInput); // before converting what a colour picker or a URL gave y
 
 ```ts
 import { getContrastRatio, mix, parseColor, randomHex, withAlpha } from '@reely/colors';
+
+declare const board: HTMLElement;
+declare const canvas: HTMLCanvasElement;
+declare const seeded: () => number;
 
 // a palette read from CSS comes back as `rgb(r g b)`, not hex; every function takes either
 const cold = getComputedStyle(board).getPropertyValue('--cold'); // 'rgb(37 99 235)'
