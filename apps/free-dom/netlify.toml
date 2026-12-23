@@ -15,7 +15,9 @@ from = "/assets/*"
 to = "/index.html"
 status = 404
 
+# every page is a file of its own (the build writes them), served before this rule; any other address is missing,
+# and gets the app, which says so
 [[redirects]]
 from = "/*"
-to = "/index.html"
-status = 200
+to = "/404.html"
+status = 404
