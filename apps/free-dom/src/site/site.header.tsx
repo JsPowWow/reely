@@ -1,11 +1,11 @@
+import { chooseLocale, locale } from '../i18n/locale';
 import { sitePaths } from './site.paths';
 import { siteText } from './site.text';
-import { chooseLocale, locale } from '../i18n/locale';
 
 import css from './site.module.css';
 
-import type { SiteText } from './site.text';
 import type { Locale } from '../i18n/locale';
+import type { SiteText } from './site.text';
 
 /** The parts of the site; the header marks the one the page belongs to. */
 export type SiteSection = 'home' | 'packages' | 'games' | 'labs';

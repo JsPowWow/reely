@@ -2,10 +2,10 @@ import type { ReelyNode, Signal } from '@reely/dommy';
 import { batch, computed, dd, div, dl, dt, figcaption, figure, Keyed, onCleanup, p, signal, span } from '@reely/dommy';
 import { exhaustiveGuard, isInstanceOf, isNil, isSomeFunction, noop } from '@reely/utils';
 
+import { FlapText } from '../flap/flap.text';
 import { flashMs } from './demo.flash';
 import { pointFrom } from './demo.pointing';
 import { demoText } from './demo.text';
-import { FlapText } from '../flap/flap.text';
 
 import css from './demo.module.css';
 

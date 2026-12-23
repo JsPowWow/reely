@@ -1,11 +1,11 @@
 import { mount } from '@reely/dommy';
 import { noop } from '@reely/utils';
 
+import { chooseLocale } from '../i18n/locale';
+import { textsLoaded } from '../i18n/localized';
 import { pointing } from './demo.pointing';
 import { lineBeyond } from './source.beyond';
 import { SourceView } from './source.view';
-import { chooseLocale } from '../i18n/locale';
-import { textsLoaded } from '../i18n/localized';
 
 import type { SourceLines } from '../highlight/source.types';
 

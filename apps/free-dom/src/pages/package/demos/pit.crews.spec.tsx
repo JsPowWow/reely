@@ -1,5 +1,5 @@
-import { PitCrews } from './pit.crews';
 import { clickButton, mounted } from '../../../testing/dom.testing';
+import { PitCrews } from './pit.crews';
 
 import type { Mounted } from '../../../testing/dom.testing';
 

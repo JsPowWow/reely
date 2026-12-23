@@ -1,5 +1,5 @@
-import { IssuesBoard } from './issues.board';
 import { clickButton, flushMutations, mounted } from '../../../../testing/dom.testing';
+import { IssuesBoard } from './issues.board';
 
 const clickLink = (root: Element, text: string): void => {
   const link = Array.from(root.querySelectorAll('a')).find((each) => each.firstChild?.textContent === text);

@@ -3,15 +3,15 @@ import type { Signal } from '@reely/dommy';
 import type { Nullable } from '@reely/utils';
 import { isNil } from '@reely/utils';
 
+import { lineText } from '../highlight/source.regions';
 import { demoText } from './demo.text';
 import { watchBeyond } from './source.beyond';
-import { lineText } from '../highlight/source.regions';
 
 import css from './demo.module.css';
 
+import type { SourceLines, SourceToken } from '../highlight/source.types';
 import type { Pointed } from './demo.pointing';
 import type { Beyond } from './source.beyond';
-import type { SourceLines, SourceToken } from '../highlight/source.types';
 
 /** Marks the lines of `current` outside its longest common subsequence with `previous`. */
 const markInsertedLines = (previous: readonly string[], current: readonly string[]): boolean[] => {

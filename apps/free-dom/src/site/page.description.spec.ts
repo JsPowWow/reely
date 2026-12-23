@@ -1,7 +1,7 @@
 import { signal } from '@reely/dommy';
 
-import { describePage } from './page.description';
 import { mounted } from '../testing/dom.testing';
+import { describePage } from './page.description';
 
 const described = (): string | null | undefined =>
   document.head.querySelector('meta[name="description"]')?.getAttribute('content');

@@ -9,7 +9,7 @@ export default [
     // `vite` exports only ESM, which the resolver cannot follow; queries (`./step.ts?highlight`) and `virtual:` modules are resolved by Vite plugins; typecheck resolves them.
     files: ['src/**/*.{ts,tsx}'],
     rules: {
-      'import/no-unresolved': ['error', { ignore: ['^vite$', '\\?highlight$', '^@reely/[\\w-]+/', '^virtual:'] }],
+      'import-x/no-unresolved': ['error', { ignore: ['^vite$', '\\?highlight$', '^@reely/[\\w-]+/', '^virtual:'] }],
     },
   },
   {
@@ -25,14 +25,14 @@ export default [
       'src/demo/demo.pointing.spec.tsx',
     ],
     rules: {
-      'import/max-dependencies': 'off',
+      'import-x/max-dependencies': 'off',
     },
   },
   {
     // A page composes the site's header, pager and meter with its own content.
     files: ['src/**/*.page.tsx'],
     rules: {
-      'import/max-dependencies': ['error', { max: 15, ignoreTypeImports: true }],
+      'import-x/max-dependencies': ['error', { max: 15, ignoreTypeImports: true }],
     },
   },
 ];

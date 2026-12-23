@@ -1,5 +1,5 @@
-import { ShopSearch } from './shop.search';
 import { flushMutations, mounted } from '../../../../testing/dom.testing';
+import { ShopSearch } from './shop.search';
 
 const clickLink = (root: Element, text: string): void => {
   const link = Array.from(root.querySelectorAll('a')).find((each) => each.textContent?.startsWith(text));

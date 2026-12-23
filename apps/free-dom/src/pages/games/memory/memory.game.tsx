@@ -1,13 +1,13 @@
 import { computed, effect, Keyed, onCleanup, signal } from '@reely/dommy';
 import { later, persisted } from '@reely/dommy-kit';
 
+import { sitePackages } from '../../../site/site.packages';
 import { MemoryCard } from './memory.card';
 import { BestTen, Victory } from './memory.dialogs';
 import { isBoard } from './memory.leaderboard';
 import { memoryMachine } from './memory.machine';
 import { MomentCode, momentOf, moments, refused } from './memory.moments';
 import { cardAt, dealTable } from './memory.rules';
-import { sitePackages } from '../../../site/site.packages';
 
 import css from './memory.module.css';
 

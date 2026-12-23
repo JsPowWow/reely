@@ -1,5 +1,5 @@
-import { ReaderSettings } from './reader.settings';
 import { clickButton, mounted } from '../../../testing/dom.testing';
+import { ReaderSettings } from './reader.settings';
 
 import type { Mounted } from '../../../testing/dom.testing';
 

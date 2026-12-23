@@ -1,5 +1,5 @@
-import { Either } from './Either';
 import identity from '../identity';
+import { Either } from './Either';
 
 describe('Either tests', () => {
   const eitherNumber = Either.Right<TypeError, number>(2);

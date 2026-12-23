@@ -1,9 +1,9 @@
 import { isInstanceOf } from '@reely/utils';
 
-import { MutationMeter, unflashed } from './mutation.meter';
-import { SourceView } from './source.view';
 import { evolutionSteps } from '../pages/evolution/evolution.steps';
 import { clickButton, flushMutations, readWrites } from '../testing/dom.testing';
+import { MutationMeter, unflashed } from './mutation.meter';
+import { SourceView } from './source.view';
 
 import type { SourceLines } from '../highlight/source.types';
 

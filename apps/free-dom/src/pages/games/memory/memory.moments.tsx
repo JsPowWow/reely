@@ -7,9 +7,9 @@ import { SourceView } from '../../../demo/source.view';
 
 import css from './memory.module.css';
 
+import type { Locale } from '../../../i18n/locale';
 import type { Memory, MemoryPhase } from './memory.machine';
 import type { MemoryTable } from './memory.rules';
-import type { Locale } from '../../../i18n/locale';
 
 /** What the code panel shows: the region of the machine that ran, and why. */
 export interface CodeMoment {

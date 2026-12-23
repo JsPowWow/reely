@@ -1,5 +1,5 @@
-import { MachineDiagram } from './memory.diagram';
 import { mounted } from '../../../testing/dom.testing';
+import { MachineDiagram } from './memory.diagram';
 
 import type { Mounted } from '../../../testing/dom.testing';
 

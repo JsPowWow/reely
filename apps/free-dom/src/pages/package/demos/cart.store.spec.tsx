@@ -1,5 +1,5 @@
-import { CartStore } from './cart.store';
 import { clickButton, mounted } from '../../../testing/dom.testing';
+import { CartStore } from './cart.store';
 
 describe('CartStore (simple-store)', () => {
   it('tells the coupon banner only of coupon changes', () => {

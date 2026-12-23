@@ -1,5 +1,5 @@
-import { PostSlugs } from './post.slugs';
 import { mounted, typeInto } from '../../../testing/dom.testing';
+import { PostSlugs } from './post.slugs';
 
 describe('PostSlugs (strings)', () => {
   it('capitalises the title and makes its address, a Latin accent dropped', () => {

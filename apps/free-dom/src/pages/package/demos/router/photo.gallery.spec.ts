@@ -1,5 +1,5 @@
-import { PhotoGallery } from './photo.gallery';
 import { flushMutations, mounted } from '../../../../testing/dom.testing';
+import { PhotoGallery } from './photo.gallery';
 
 const clickLink = (root: Element, text: string): void => {
   const link = Array.from(root.querySelectorAll('a')).find((each) => each.textContent === text);

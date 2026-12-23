@@ -1,8 +1,5 @@
 import { effect } from '@reely/dommy';
 
-import { dommyExamples } from './dommy.examples';
-import { DommyHeader } from './dommy.header';
-import { dommyText } from './dommy.text';
 import { DemoWithSource } from '../../demo/demo.with.source';
 import { MutationMeter } from '../../demo/mutation.meter';
 import { Localized } from '../../i18n/localized.view';
@@ -12,6 +9,9 @@ import exampleCss from '../../site/example.module.css';
 import { sitePaths } from '../../site/site.paths';
 import { siteText } from '../../site/site.text';
 import { LikeButton } from '../docs/demos/like.button';
+import { dommyExamples } from './dommy.examples';
+import { DommyHeader } from './dommy.header';
+import { dommyText } from './dommy.text';
 
 import css from './dommy.module.css';
 

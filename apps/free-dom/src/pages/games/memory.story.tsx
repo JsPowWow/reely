@@ -1,10 +1,10 @@
 import { Await } from '@reely/dommy';
 
+import { SourceView } from '../../demo/source.view';
+import { Localized } from '../../i18n/localized.view';
 import { gamesText, memoryChapters } from './games.text';
 import { MachineDiagram } from './memory/memory.diagram';
 import { LayersDiagram } from './memory/memory.layers';
-import { SourceView } from '../../demo/source.view';
-import { Localized } from '../../i18n/localized.view';
 
 import css from './games.module.css';
 

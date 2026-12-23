@@ -1,5 +1,5 @@
-import objectsKeyMap from './objectsKeysMap';
 import noop from '../fp/noop';
+import objectsKeyMap from './objectsKeysMap';
 
 const notDefined = undefined;
 

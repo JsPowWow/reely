@@ -1,11 +1,11 @@
 import { mount } from '@reely/dommy';
 
-import { EvolutionPage } from './evolution.page';
-import { evolutionSteps } from './evolution.steps';
 import { MutationMeter } from '../../demo/mutation.meter';
 import { chooseLocale } from '../../i18n/locale';
 import { textsLoaded } from '../../i18n/localized';
 import { clickButton, flushMutations, readWrites } from '../../testing/dom.testing';
+import { EvolutionPage } from './evolution.page';
+import { evolutionSteps } from './evolution.steps';
 
 const readAnnouncement = (meter: Element): string => meter.querySelector('[aria-live]')?.textContent ?? '';
 

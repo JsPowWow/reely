@@ -2,10 +2,6 @@ import { mount, withOwner } from '@reely/dommy';
 import { isInstanceOf, isNil, noop } from '@reely/utils';
 import type { Nullable } from '@reely/utils';
 
-import { pointing } from './demo.pointing';
-import { DemoWithSource } from './demo.with.source';
-import { MutationMeter } from './mutation.meter';
-import { SourceView } from './source.view';
 import { LikeButton } from '../pages/docs/demos/like.button';
 import likeButtonSource from '../pages/docs/demos/like.button.tsx?highlight';
 import { StopwatchSlot } from '../pages/docs/demos/stopwatch';
@@ -15,6 +11,10 @@ import ticketsSource from '../pages/evolution/steps/step10.two-signals.ts?highli
 import { Board } from '../pages/evolution/steps/step12.keyed-list';
 import boardSource from '../pages/evolution/steps/step12.keyed-list.tsx?highlight';
 import { clickButton, flushMutations } from '../testing/dom.testing';
+import { pointing } from './demo.pointing';
+import { DemoWithSource } from './demo.with.source';
+import { MutationMeter } from './mutation.meter';
+import { SourceView } from './source.view';
 
 import css from './demo.module.css';
 

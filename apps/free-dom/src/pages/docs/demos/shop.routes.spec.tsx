@@ -1,5 +1,5 @@
-import { cartDelay, ShopAddress } from './shop.routes';
 import { clickButton, mounted } from '../../../testing/dom.testing';
+import { cartDelay, ShopAddress } from './shop.routes';
 
 describe('ShopAddress (router)', () => {
   beforeEach(() => {

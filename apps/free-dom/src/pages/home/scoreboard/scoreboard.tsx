@@ -3,10 +3,10 @@ import { computed, effect, For, onCleanup, signal } from '@reely/dommy';
 import type { Signal } from '@reely/dommy';
 import { flip, listen } from '@reely/dommy-kit';
 
-import { advance, formatGap, standingsOf, startRace } from './race';
-import { scoreboardText } from './scoreboard.text';
 import { unflashed } from '../../../demo/mutation.meter';
 import { FlapText } from '../../../flap/flap.text';
+import { advance, formatGap, standingsOf, startRace } from './race';
+import { scoreboardText } from './scoreboard.text';
 
 import css from './scoreboard.module.css';
 

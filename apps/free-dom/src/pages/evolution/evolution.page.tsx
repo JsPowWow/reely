@@ -2,8 +2,6 @@ import { effect } from '@reely/dommy';
 import { hasSome, isNil } from '@reely/utils';
 import type { Nullable } from '@reely/utils';
 
-import { evolutionSteps } from './evolution.steps';
-import { evolutionText } from './evolution.text';
 import { demoText } from '../../demo/demo.text';
 import { DemoWithSource } from '../../demo/demo.with.source';
 import { Localized } from '../../i18n/localized.view';
@@ -12,9 +10,11 @@ import { Pager } from '../../site/pager';
 import { sitePaths, stepHref } from '../../site/site.paths';
 import { siteText } from '../../site/site.text';
 import { DommyHeader } from '../dommy/dommy.header';
+import { evolutionSteps } from './evolution.steps';
+import { evolutionText } from './evolution.text';
 
-import type { EvolutionStep } from './evolution.steps';
 import type { PagerLink } from '../../site/pager';
+import type { EvolutionStep } from './evolution.steps';
 
 const titleOf = (step: EvolutionStep): string => evolutionText().steps[step.slug].title;
 

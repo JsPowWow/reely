@@ -1,5 +1,5 @@
-import { MailClient } from './mail.client';
 import { flushMutations, mounted } from '../../../../testing/dom.testing';
+import { MailClient } from './mail.client';
 
 const clickLink = (root: Element, text: string): void => {
   const link = Array.from(root.querySelectorAll('a')).find((each) => each.textContent?.startsWith(text));

@@ -3,9 +3,9 @@ import { untracked } from '@reely/signals';
 import { isTruthy, noop } from '@reely/utils';
 import type { Truthy } from '@reely/utils';
 
-import { createFlowSlot } from './flow.slot';
 import { bindValue } from '../utils/element.bindings';
 import { toNodes } from '../utils/element.children';
+import { createFlowSlot } from './flow.slot';
 
 import type { ReactiveValue, ReelyNode } from '../types/dommy.types';
 

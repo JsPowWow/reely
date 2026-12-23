@@ -1,3 +1,6 @@
+import { localized } from '../../i18n/localized';
+import { measured } from '../../measure/measures';
+import { packageHref } from '../../site/site.paths';
 import { Code, DocLink, plain } from './docs.live';
 import {
   derivationSource,
@@ -8,9 +11,6 @@ import {
   routingSource,
   signalsSource,
 } from './docs.snippets';
-import { localized } from '../../i18n/localized';
-import { measured } from '../../measure/measures';
-import { packageHref } from '../../site/site.paths';
 
 import type { AdvancedExamples } from './advanced.examples';
 import type { DocGroup, DocSlug } from './docs.topics';

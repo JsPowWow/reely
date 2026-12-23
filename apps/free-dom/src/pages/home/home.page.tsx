@@ -2,8 +2,6 @@ import { hasSome } from '@reely/basics';
 import { effect, signal } from '@reely/dommy';
 import type { Signal } from '@reely/dommy';
 
-import { boardPackages, homeText } from './home.text';
-import { Scoreboard } from './scoreboard/scoreboard';
 import { MutationMeter } from '../../demo/mutation.meter';
 import { kB, packages } from '../../measure/measures';
 import band from '../../site/band.module.css';
@@ -12,11 +10,13 @@ import { packagesText } from '../../site/packages.text';
 import { SiteHeader } from '../../site/site.header';
 import { sitePackages } from '../../site/site.packages';
 import { packageHref } from '../../site/site.paths';
+import { boardPackages, homeText } from './home.text';
+import { Scoreboard } from './scoreboard/scoreboard';
 
 import css from './home.module.css';
 
-import type { Car } from './scoreboard/race';
 import type { SitePackage } from '../../site/site.packages';
+import type { Car } from './scoreboard/race';
 
 // made up for the board: synthetic cars in a simulated race
 const cars: readonly Car[] = [

@@ -2,9 +2,6 @@ import { effect } from '@reely/dommy';
 import { hasSome, isNil } from '@reely/utils';
 import type { Nullable } from '@reely/utils';
 
-import { advancedExamples } from './advanced.examples';
-import { docsText } from './docs.text';
-import { docGroups, docTopics } from './docs.topics';
 import { demoText } from '../../demo/demo.text';
 import { DemoWithSource } from '../../demo/demo.with.source';
 import { Localized } from '../../i18n/localized.view';
@@ -13,11 +10,14 @@ import { Pager } from '../../site/pager';
 import { docHref, sitePaths } from '../../site/site.paths';
 import { siteText } from '../../site/site.text';
 import { DommyHeader } from '../dommy/dommy.header';
+import { advancedExamples } from './advanced.examples';
+import { docsText } from './docs.text';
+import { docGroups, docTopics } from './docs.topics';
 
 import css from './docs.module.css';
 
-import type { DocSlug, DocTopic } from './docs.topics';
 import type { PagerLink } from '../../site/pager';
+import type { DocSlug, DocTopic } from './docs.topics';
 
 const titleOf = (topic: DocTopic): string => docsText().topics[topic.slug].title;
 

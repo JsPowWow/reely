@@ -1,13 +1,13 @@
 import { effect } from '@reely/dommy';
 
-import { gamesText, memoryPackages } from './games.text';
-import { MemoryGame } from './memory/memory.game';
-import { MemoryStory } from './memory.story';
 import { MutationMeter } from '../../demo/mutation.meter';
 import band from '../../site/band.module.css';
 import { describePage } from '../../site/page.description';
 import { SiteHeader } from '../../site/site.header';
 import { packageHref } from '../../site/site.paths';
+import { gamesText, memoryPackages } from './games.text';
+import { MemoryGame } from './memory/memory.game';
+import { MemoryStory } from './memory.story';
 
 import css from './games.module.css';
 

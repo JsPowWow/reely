@@ -1,7 +1,7 @@
 import { localized } from '../../i18n/localized';
 
-import type { LayersLabels } from './memory/memory.layers';
 import type { SitePackage } from '../../site/site.packages';
+import type { LayersLabels } from './memory/memory.layers';
 
 /** The packages the memory game is made with; the credits name the part each one does. */
 export const memoryPackages = [

@@ -1,7 +1,7 @@
-import { MemoryPage } from './memory.page';
 import { chooseLocale } from '../../i18n/locale';
 import { textsLoaded } from '../../i18n/localized';
 import { mounted, stubDialogs } from '../../testing/dom.testing';
+import { MemoryPage } from './memory.page';
 
 import type { Mounted } from '../../testing/dom.testing';
 

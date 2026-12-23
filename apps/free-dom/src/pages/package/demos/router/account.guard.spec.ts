@@ -1,5 +1,5 @@
-import { AccountGuard } from './account.guard';
 import { clickButton, flushMutations, mounted } from '../../../../testing/dom.testing';
+import { AccountGuard } from './account.guard';
 
 const clickLink = (root: Element, text: string): void => {
   const link = Array.from(root.querySelectorAll('a')).find((each) => each.textContent === text);

@@ -1,5 +1,5 @@
-import { StartLights } from './start.lights';
 import { clickButton, mounted } from '../../../testing/dom.testing';
+import { StartLights } from './start.lights';
 
 import type { Mounted } from '../../../testing/dom.testing';
 

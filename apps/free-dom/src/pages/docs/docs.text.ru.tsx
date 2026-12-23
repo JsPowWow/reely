@@ -1,3 +1,5 @@
+import { measured } from '../../measure/measures';
+import { packageHref } from '../../site/site.paths';
 import { Code, DocLink, plain } from './docs.live';
 import {
   derivationSource,
@@ -8,8 +10,6 @@ import {
   routingSource,
   signalsSource,
 } from './docs.snippets';
-import { measured } from '../../measure/measures';
-import { packageHref } from '../../site/site.paths';
 
 import type { DocsText } from './docs.text';
 

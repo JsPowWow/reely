@@ -7,9 +7,9 @@ import {
 } from '@reely/router';
 import { effect } from '@reely/signals';
 
+import examples from '../../../../demo/examples.module.css';
 import { addressOf, frame, markCurrent } from './frame';
 import { el } from './vanilla.dom';
-import examples from '../../../../demo/examples.module.css';
 
 import css from './router.module.css';
 
