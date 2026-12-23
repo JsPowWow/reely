@@ -14,6 +14,7 @@ import {
 
 import type { AdvancedExamples } from './advanced.examples';
 import type { DocGroup, DocSlug } from './docs.topics';
+import type { ListsExamples } from './lists.examples';
 
 /** The words of one docs page: its question, the answer's lead, and the details after the demo. */
 export interface TopicText {
@@ -22,9 +23,9 @@ export interface TopicText {
   Details: () => Node;
 }
 
-/** The advanced topic places live demos the page builds, so its details take them. */
-export interface AdvancedText extends Omit<TopicText, 'Details'> {
-  Details: (examples: AdvancedExamples) => Node;
+/** A topic that places live demos the page builds, so its details take them. */
+export interface ExamplesText<Examples> extends Omit<TopicText, 'Details'> {
+  Details: (examples: Examples) => Node;
 }
 
 const en = {
@@ -223,7 +224,7 @@ const en = {
     lists: {
       title: 'Keyed lists',
       lead: 'For renders one row per key, once. When the items change, a row whose key stays keeps its nodes, and only the rows that changed places are moved. Press Update prices: the changed numbers are edited in place, Nodes moved counts only the rows that had to move, and Nodes added or removed stays at zero.',
-      Details: (): Node => (
+      Details: ({ pipelineRuns }: ListsExamples): Node => (
         <>
           <h2>The props</h2>
           <Code caption='inbox.tsx' source={listsSource} />
@@ -245,6 +246,23 @@ const en = {
             keys get new rows; removed rows go with their bindings. Only the fewest rows needed are moved: the ones
             outside the longest run that is already in order. That is why a stock that jumps from last to first costs
             one move, though every rank below it changes.
+          </p>
+          <h2>A new object under the same key</h2>
+          <p>
+            A row is built once. A binding that reads <code>run()</code> follows the new object, but what the row made
+            from the item while it was built, such as <code>{'run().steps.map(…)'}</code>, stays as it was. Press Re-run
+            web: the attempt number is one text edit, the steps built once still say the test failed, and the ones under{' '}
+            <code>Keyed</code> are new.
+          </p>
+          {pipelineRuns}
+          <p>
+            Put the part that depends on the object inside the row in{' '}
+            <code>{'<Keyed value={run}>{(now) => …}</Keyed>'}</code>. It is built anew when the row gets another object,
+            and only it: the board counts five nodes added or removed, the two old steps and the three new ones, while
+            the rows and the other run stay. <code>Keyed</code> returns a fragment, so the row needs no wrapper element.
+            It compares by <code>Object.is</code>: keep the objects of unchanged items, or give it the field,{' '}
+            <code>{'value={() => run().steps}'}</code>. Where only a text or an attribute changes, reading{' '}
+            <code>run()</code> inside the binding is enough.
           </p>
         </>
       ),
@@ -596,7 +614,10 @@ const en = {
         </>
       ),
     },
-  } satisfies Record<Exclude<DocSlug, 'advanced'>, TopicText> & { advanced: AdvancedText },
+  } satisfies Record<Exclude<DocSlug, 'advanced' | 'lists'>, TopicText> & {
+    advanced: ExamplesText<AdvancedExamples>;
+    lists: ExamplesText<ListsExamples>;
+  },
 };
 
 /** The words of the docs: the rail, the pages around the demos, and every topic. */

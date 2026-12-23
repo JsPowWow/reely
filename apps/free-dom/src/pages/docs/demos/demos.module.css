@@ -103,3 +103,40 @@
   height: 1.25rem;
   accent-color: var(--graphite);
 }
+
+/* Runs of a pipeline: one hairline row each, its steps as small square chips. */
+.runs {
+  flex-basis: 100%;
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.run {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.steps {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  color: var(--slate);
+}
+
+.chip {
+  padding: 0.1em 0.4em;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--graphite);
+}

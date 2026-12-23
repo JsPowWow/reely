@@ -13,6 +13,7 @@ import { DommyHeader } from '../dommy/dommy.header';
 import { advancedExamples } from './advanced.examples';
 import { docsText } from './docs.text';
 import { docGroups, docTopics } from './docs.topics';
+import { listsExamples } from './lists.examples';
 
 import css from './docs.module.css';
 
@@ -24,12 +25,16 @@ const titleOf = (topic: DocTopic): string => docsText().topics[topic.slug].title
 const toPagerLink = (topic: DocTopic | undefined): Nullable<PagerLink> =>
   hasSome(topic) ? { href: docHref(topic.slug), title: () => titleOf(topic) } : null;
 
+// Topics with live demos among their paragraphs build them once, so a language change keeps their state.
 const TopicDetails = ({ slug }: { slug: DocSlug }): Node => {
-  if (slug !== 'advanced') {
-    return <Localized view={() => docsText().topics[slug].Details} />;
+  switch (slug) {
+    case 'advanced':
+      return <Localized view={() => docsText().topics.advanced.Details} props={advancedExamples()} />;
+    case 'lists':
+      return <Localized view={() => docsText().topics.lists.Details} props={listsExamples()} />;
+    default:
+      return <Localized view={() => docsText().topics[slug].Details} />;
   }
-  const examples = advancedExamples();
-  return <Localized view={() => docsText().topics.advanced.Details} props={examples} />;
 };
 
 export const DocsPage = ({ slug }: { slug?: string }): Node => {
