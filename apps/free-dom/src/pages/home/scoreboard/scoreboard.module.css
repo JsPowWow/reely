@@ -98,3 +98,33 @@
   display: flex;
   justify-self: end;
 }
+
+/* Phones: a tighter board, so the whole field stands on the first screen. */
+@media (max-width: 45em) {
+  .scoreboard {
+    gap: 0.5rem;
+  }
+
+  .title {
+    font-size: 1.25rem;
+  }
+
+  .pause {
+    padding: 0.2rem 0.6rem;
+  }
+
+  .board {
+    gap: 0.15rem;
+    padding: 0.5rem;
+    font-size: 1rem;
+  }
+
+  .row {
+    gap: 0.5rem;
+  }
+
+  .place {
+    height: 1.35rem;
+    font-size: 1rem;
+  }
+}
