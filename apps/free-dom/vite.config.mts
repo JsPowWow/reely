@@ -1,9 +1,9 @@
 /// <reference types='vitest' />
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { defineConfig } from 'vite';
-import { nxCopyAssetsPlugin } from '@nx/vite/plugins/nx-copy-assets.plugin';
-import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
+import { nxReadySignal } from '@nx/vite/plugins/nx-ready-signal.plugin';
 
 import { sourceHighlight } from './src/highlight/source.highlight';
 import { sourceOrigins } from './src/highlight/source.origins.plugin';
@@ -23,8 +23,13 @@ export default defineConfig(() => ({
     host: 'localhost',
   },
   plugins: [
-    nxViteTsPaths(),
-    nxCopyAssetsPlugin(['netlify.toml']),
+    {
+      name: 'netlify-config',
+      generateBundle(): void {
+        const source = readFileSync(resolve(import.meta.dirname, 'netlify.toml'), 'utf8');
+        this.emitFile({ type: 'asset', fileName: 'netlify.toml', source });
+      },
+    },
     sourceHighlight(),
     sourceOrigins(),
     measures({
@@ -32,6 +37,7 @@ export default defineConfig(() => ({
       packages: sitePackages,
       bundles: dommyBundles,
     }),
+    nxReadySignal(),
   ],
   build: {
     outDir: './dist',

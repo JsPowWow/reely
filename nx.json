@@ -98,5 +98,8 @@
       "unitTestRunner": "vitest",
       "e2eTestRunner": "none"
     }
+  },
+  "affected": {
+    "legacy": true
   }
 }
