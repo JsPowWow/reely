@@ -9,14 +9,17 @@ type BoardPackage = (typeof boardPackages)[number];
 
 const en = {
   documentTitle: 'reely: small TypeScript packages, no dependencies',
-  title: 'reely — small TypeScript packages, no dependencies',
-  lead: 'Each package does one job, is typed for your tsc and ships only what you import; none needs anything from outside reely. Use one, or let several work together, as on this race board: when a car passes another, its row slides to its new place, moved and not rebuilt. Pause it to read the times.',
-  builtWith: 'This site is built with them.',
-  findPackage: 'Find your package',
+  title: 'Signals wired straight to real DOM.',
+  lead: (jsxApp: string): string =>
+    `@reely/dommy updates only the text or attribute a signal is bound to. No virtual DOM, no compiler plugin: typed JSX or plain functions, no third-party dependencies, ${jsxApp} gzip for a JSX app.`,
+  builtWith: 'This site is built with reely.',
+  seeDommy: 'See @reely/dommy',
+  compare: 'Compare with React, Solid and Lit',
+  allPackages: 'All packages',
   facts: {
-    packages: 'packages, none of them the main one',
-    outside: 'dependencies from outside reely',
-    lightest: 'the lightest, minified and gzipped',
+    jsxApp: 'a JSX app with For, Show and mount, gzipped',
+    outside: 'third-party dependencies',
+    packages: 'packages, each usable alone',
   },
   board: {
     madeWith: 'The board is made with',

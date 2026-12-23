@@ -3,13 +3,13 @@ import { effect, signal } from '@reely/dommy';
 import type { Signal } from '@reely/dommy';
 
 import { MutationMeter } from '../../demo/mutation.meter';
-import { kB, packages } from '../../measure/measures';
+import { kB, measured, packages } from '../../measure/measures';
 import band from '../../site/band.module.css';
 import { dependenciesOf, stackLayers } from '../../site/package.layers';
 import { packagesText } from '../../site/packages.text';
 import { SiteHeader } from '../../site/site.header';
 import { sitePackages } from '../../site/site.packages';
-import { packageHref } from '../../site/site.paths';
+import { packageHref, sitePaths } from '../../site/site.paths';
 import { boardPackages, homeText } from './home.text';
 import { Scoreboard } from './scoreboard/scoreboard';
 
@@ -34,7 +34,6 @@ const plateId = (name: SitePackage): string => `package-${name}`;
 
 const facts = sitePackages.map((name) => packages[name]);
 const outsideDependencies = new Set(facts.flatMap(({ outside }) => outside)).size;
-const lightest = Math.min(...facts.map(({ gzipBytes }) => gzipBytes));
 
 const npmName = (name: string): string => `@reely/${name}`;
 
@@ -100,37 +99,45 @@ export const HomePage = (): Node => {
     <>
       <SiteHeader current='home' />
       <main>
-        <section className={`${band.start} ${band.startTop} ${css.start}`} aria={{ ariaLabelledby: 'start-title' }}>
+        <section className={`${band.start} ${band.startTop} ${band.split}`} aria={{ ariaLabelledby: 'start-title' }}>
           <div className={band.startCopy}>
             <h1 id='start-title' className={`${band.title} ${band.titleLong}`}>
               {() => homeText().title}
             </h1>
-            <p className={band.pitch}>{() => homeText().lead}</p>
+            <p className={band.pitch}>{() => homeText().lead(measured.jsxApp)}</p>
+          </div>
+          <div className={`${band.aside} ${css.startBoard}`}>
+            <MutationMeter>
+              <Scoreboard cars={cars} seed={2026} />
+            </MutationMeter>
+          </div>
+          <div className={band.startCopy}>
             <dl className={band.facts}>
               <div>
-                <dt>{() => homeText().facts.packages}</dt>
-                <dd>{String(sitePackages.length)}</dd>
+                <dt>{() => homeText().facts.jsxApp}</dt>
+                <dd>{measured.jsxApp}</dd>
               </div>
               <div>
                 <dt>{() => homeText().facts.outside}</dt>
                 <dd>{String(outsideDependencies)}</dd>
               </div>
               <div>
-                <dt>{() => homeText().facts.lightest}</dt>
-                <dd>{kB(lightest)}</dd>
+                <dt>{() => homeText().facts.packages}</dt>
+                <dd>{String(sitePackages.length)}</dd>
               </div>
             </dl>
             <div className={band.actions}>
-              <a className={band.primary} href='#packages'>
-                {() => homeText().findPackage}
+              <a className={band.primary} href={sitePaths.dommy}>
+                {() => homeText().seeDommy}
+              </a>
+              <a className={band.link} href={`${sitePaths.dommy}#compare`}>
+                {() => homeText().compare}
+              </a>
+              <a className={band.link} href='#packages'>
+                {() => homeText().allPackages}
               </a>
               <p className={band.builtWith}>{() => homeText().builtWith}</p>
             </div>
-          </div>
-          <div className={css.startBoard}>
-            <MutationMeter>
-              <Scoreboard cars={cars} seed={2026} />
-            </MutationMeter>
           </div>
           <div className={css.credits}>
             <p className={css.creditsTitle}>{() => homeText().board.madeWith}</p>

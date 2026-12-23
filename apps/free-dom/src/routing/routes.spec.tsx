@@ -20,7 +20,7 @@ const headingAt = async (pathname: string): Promise<string | null | undefined> =
 describe('routes', () => {
   beforeAll(stubDialogs);
   it('opens the home page, the way into every package, at the root', async () => {
-    expect(await headingAt('/')).toBe('reely — small TypeScript packages, no dependencies');
+    expect(await headingAt('/')).toBe('Signals wired straight to real DOM.');
   });
 
   it('opens the dommy page under its own path', async () => {

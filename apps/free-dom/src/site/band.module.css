@@ -20,6 +20,19 @@
   gap: 0.75rem 1rem;
 }
 
+/* A way on beside the primary action: underlined in slate, in signal under the pointer. */
+.link {
+  padding: 0.35rem 0;
+  border-bottom: 2px solid var(--slate);
+  color: var(--asphalt);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.link:hover {
+  border-bottom-color: var(--signal);
+}
+
 /* The one primary action of a page, in signal yellow wherever it appears. */
 .primary {
   padding: 0.8rem 1.35rem;
@@ -40,6 +53,10 @@
 @media (prefers-reduced-motion: no-preference) {
   .primary {
     transition: background-color 120ms ease-out;
+  }
+
+  .link {
+    transition: border-color 120ms ease-out;
   }
 }
 
@@ -159,8 +176,56 @@
   outline-offset: 3px;
 }
 
+/* A thesis, its live proof and the rest, in that order: on a phone the proof is on the first screen; on a wide
+   page it stands beside the thesis and the rest under it. */
+.split {
+  grid-template-rows: auto auto 1fr;
+  row-gap: 1.5rem;
+}
+
+@media (min-width: 68.76em) {
+  .aside {
+    grid-area: 1 / 2 / span 3;
+  }
+}
+
 @media (max-width: 68.75em) {
   .start {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .split {
+    grid-template-rows: none;
+  }
+}
+
+/* Phones: the band is short, so what it opens with is on the first screen. */
+@media (max-width: 45em) {
+  .start {
+    gap: 1.25rem;
+    padding-top: 1.25rem;
+    padding-bottom: 2rem;
+  }
+
+  .startCopy {
+    gap: 0.75rem;
+  }
+
+  .title {
+    max-width: 14ch;
+    font-size: 2.75rem;
+  }
+
+  .titleLong {
+    max-width: 17ch;
+    font-size: 2.5rem;
+  }
+
+  .pitch {
+    font-size: 1.0625rem;
+  }
+
+  .split {
+    row-gap: 1.25rem;
   }
 }

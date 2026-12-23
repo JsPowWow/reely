@@ -7,7 +7,7 @@ const en = {
   documentTitle: '@reely/dommy: real DOM, one write per change',
   title: 'Real DOM. One write per change.',
   pitch:
-    '@reely/dommy builds real DOM from tag factories and JSX. A component runs once, and each signal is bound to the one node it changes, so a change costs the writes it needs and no more. No virtual DOM, no re-render, no third-party dependencies.',
+    'Tag factories and JSX build real DOM, and each signal is bound to the one node it changes. No virtual DOM, no re-render, no third-party dependencies.',
   builtWith: 'This page, its examples and their write counters are built with reely.',
   examples: {
     signals: {
@@ -31,6 +31,68 @@ const en = {
         'Type eff quickly. This server answers shorter queries later, as a slow network might: eff comes back first, then ef and e. Await shows the answer to the latest query and drops the late ones; their count is under the results.',
     },
   } satisfies Record<DommyExampleId, { title: string; claim: string }>,
+  compare: {
+    link: 'How it compares',
+    title: 'Next to other libraries',
+    lead: 'dommy is not the smallest: VanJS is about a quarter of its size. Solid works the closest way and has far more around it.',
+    caption:
+      'A counter button written with each, bundled with esbuild and gzipped. React 19.3, Solid 1.9, Preact 11.3 with Signals 2.12, VanJS 1.6 and Lit 3.3 were measured in December 2026; dommy is measured when this site is built.',
+    columns: {
+      library: 'Library',
+      updates: 'What a change does',
+      compiler: 'Compiler',
+      jsx: 'JSX',
+      size: 'Counter, gzip',
+      ecosystem: 'Around it',
+    },
+    rows: {
+      dommy: {
+        updates: 'A signal writes the node bound to it',
+        compiler: 'No plugin',
+        jsx: 'Yes, or plain factories',
+        ecosystem: 'The reely packages only',
+      },
+      react: {
+        updates: 'Components run again, a virtual DOM is compared',
+        compiler: 'No; React Compiler is optional',
+        jsx: 'Yes',
+        ecosystem: 'The largest by far',
+      },
+      solid: {
+        updates: 'A signal writes the node bound to it',
+        compiler: 'Yes, for its JSX',
+        jsx: 'Yes',
+        ecosystem: 'Router, SolidStart, component libraries',
+      },
+      preact: {
+        updates: 'A virtual DOM; a signal placed in markup writes its text directly',
+        compiler: 'No plugin',
+        jsx: 'Yes',
+        ecosystem: 'Much of React’s, through preact/compat',
+      },
+      vanjs: {
+        updates: 'A state writes the node bound to it',
+        compiler: 'None, JSX is not used',
+        jsx: 'No, tag functions',
+        ecosystem: 'A few add-ons of its own',
+      },
+      lit: {
+        updates: 'A web component renders its template again and writes the parts that changed',
+        compiler: 'None',
+        jsx: 'No, tagged templates',
+        ecosystem: 'Its elements work in any page or framework',
+      },
+    },
+    whenNotTitle: 'When not to pick dommy',
+    whenNot: [
+      'You need server rendering or hydration: dommy renders in the browser only.',
+      'You want ready component libraries, devtools and many people who already know it: take React.',
+      'You need error boundaries or context: dommy has neither.',
+      'You need a stable 1.0 API: dommy is 0.x, and a minor release may change it.',
+      'Your users run browsers older than Chrome 116, Firefox 124 or Safari 17.4.',
+    ],
+    readme: 'Coming from React or Solid: what is named differently',
+  },
   numbers: {
     title: 'Size and speed',
     caption: 'Sizes minified and gzipped, measured when the site is built',
