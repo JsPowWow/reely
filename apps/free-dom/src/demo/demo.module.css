@@ -328,15 +328,9 @@
   display: none;
 }
 
-/* A demo given the full measure posts its write board in one row. */
-@media (min-width: 60em) {
-  [data-layout='wide'] .board {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-
-  [data-layout='wide'] .readoutBuilt {
-    grid-column: auto;
-  }
+/* Code a demo shows is live data, as long as the reader makes it: it wraps. */
+.stage code {
+  white-space: normal;
 }
 
 @media (prefers-reduced-motion: no-preference) {

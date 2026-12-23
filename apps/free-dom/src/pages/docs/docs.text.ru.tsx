@@ -18,6 +18,7 @@ export const ru: DocsText = {
   documentTitle: 'документация reely',
   home: 'Документация',
   railLabel: 'Темы документации',
+  railSummary: (topic) => `Документация: ${topic}`,
   groups: {
     start: 'Начало',
     markup: 'Разметка',
@@ -54,8 +55,8 @@ export const ru: DocsText = {
             )}
           />
           <p>
-            esbuild принимает <code>--jsx=automatic --jsx-import-source=@reely/dommy</code>; Vite берёт обе настройки из{' '}
-            <code>tsconfig.json</code>. JSX не обязателен: каждый тег — это ещё и функция, см.{' '}
+            esbuild принимает <code className='wraps'>--jsx=automatic --jsx-import-source=@reely/dommy</code>; Vite
+            берёт обе настройки из <code>tsconfig.json</code>. JSX не обязателен: каждый тег — это ещё и функция, см.{' '}
             <DocLink slug='elements'>Элементы и JSX</DocLink>.
           </p>
           <h2>Монтирование</h2>
@@ -80,19 +81,19 @@ export const ru: DocsText = {
               <code>checked</code> и другое живое состояние задаются свойствами, а не атрибутами.
             </li>
             <li>
-              <code>{"styles={{ marginTop: '1rem', '--accent': 'red' }}"}</code> задаёт инлайн-стили, включая
-              CSS-переменные.
+              <code className='wraps'>{"styles={{ marginTop: '1rem', '--accent': 'red' }}"}</code> задаёт инлайн-стили,
+              включая CSS-переменные.
             </li>
             <li>
-              <code>{"aria={{ role: 'status', ariaLabel: 'Cart total' }}"}</code> задаёт <code>role</code> и{' '}
-              <code>aria-*</code>. Состояние «да или нет», например <code>ariaPressed</code>, принимает и булево
-              значение: <code>ariaPressed: on</code>.
+              <code className='wraps'>{"aria={{ role: 'status', ariaLabel: 'Cart total' }}"}</code> задаёт{' '}
+              <code>role</code> и <code>aria-*</code>. Состояние «да или нет», например <code>ariaPressed</code>,
+              принимает и булево значение: <code>ariaPressed: on</code>.
             </li>
             <li>
               <code>onClick</code> и любой другой проп <code>on*</code> принимает функцию; событие и{' '}
               <code>event.currentTarget</code> типизированы по элементу. Для опций слушателя передайте{' '}
-              <code>{'{ handleEvent, once, capture, passive, signal }'}</code>, а для нескольких слушателей — массив.
-              Строка никогда не становится инлайн-обработчиком.
+              <code className='wraps'>{'{ handleEvent, once, capture, passive, signal }'}</code>, а для нескольких
+              слушателей — массив. Строка никогда не становится инлайн-обработчиком.
             </li>
             <li>
               <code>elementRef</code> получает элемент с типом его тега: объект из <code>createObjectReference()</code>{' '}
@@ -250,12 +251,12 @@ export const ru: DocsText = {
           {pipelineRuns}
           <p>
             Оберните внутри строки часть, которая зависит от объекта, в{' '}
-            <code>{'<Keyed value={run}>{(now) => …}</Keyed>'}</code>. Она строится заново, когда строка получает другой
-            объект, и только она: табло считает пять добавленных или удалённых узлов — два старых шага и три новых, а
-            строки и второй запуск остаются на месте. <code>Keyed</code> возвращает фрагмент, так что строке не нужен
-            элемент-обёртка. Значения он сравнивает через <code>Object.is</code>: сохраняйте объекты неизменившихся
-            элементов или передайте ему поле, <code>{'value={() => run().steps}'}</code>. Если меняется только текст или
-            атрибут, достаточно читать <code>run()</code> внутри привязки.
+            <code className='wraps'>{'<Keyed value={run}>{(now) => …}</Keyed>'}</code>. Она строится заново, когда
+            строка получает другой объект, и только она: табло считает пять добавленных или удалённых узлов — два старых
+            шага и три новых, а строки и второй запуск остаются на месте. <code>Keyed</code> возвращает фрагмент, так
+            что строке не нужен элемент-обёртка. Значения он сравнивает через <code>Object.is</code>: сохраняйте объекты
+            неизменившихся элементов или передайте ему поле, <code>{'value={() => run().steps}'}</code>. Если меняется
+            только текст или атрибут, достаточно читать <code>run()</code> внутри привязки.
           </p>
         </>
       ),
@@ -286,8 +287,8 @@ export const ru: DocsText = {
             <li>
               Функция ленива: ветка строится каждый раз, когда её показывают, и удаляется вместе со своими привязками и
               очистками, когда её скрывают. Функция получает <code>when</code> как геттер истинного значения:{' '}
-              <code>{'{(user) => <p>{() => user().name}</p>}'}</code>. Берите её и для дорогой ветки, и для той, что
-              должна начинаться заново.
+              <code className='wraps'>{'{(user) => <p>{() => user().name}</p>}'}</code>. Берите её и для дорогой ветки,
+              и для той, что должна начинаться заново.
             </li>
           </ul>
           <p>
@@ -304,8 +305,8 @@ export const ru: DocsText = {
           <p>
             <code>Show</code> сохраняет ветку, пока истинность не меняется. <code>Keyed</code> строит ветку заново, с
             новым состоянием, всякий раз, когда меняется его значение:{' '}
-            <code>{'<Keyed value={contact}>{(name) => <NotesForm name={name} />}</Keyed>'}</code> даёт каждому контакту
-            пустую форму.
+            <code className='wraps'>{'<Keyed value={contact}>{(name) => <NotesForm name={name} />}</Keyed>'}</code> даёт
+            каждому контакту пустую форму.
           </p>
         </>
       ),
@@ -547,7 +548,8 @@ export const ru: DocsText = {
             и <code>Await</code>.
           </p>
           <p>
-            Чтобы найти такой узел, <code>{'defineDommyConfig({ useLogger: true, logger, warnUnowned: true })'}</code>{' '}
+            Чтобы найти такой узел,{' '}
+            <code className='wraps'>{'defineDommyConfig({ useLogger: true, logger, warnUnowned: true })'}</code>{' '}
             предупреждает о первой привязке, созданной вне владельца. Узел из обработчика события отдаётся владельцу
             через <code>mount(list, () =&gt; …)</code>: его dispose убирает узел и освобождает привязки; узел уровня
             модуля — под <code>withOwner(fn)</code>, чей dispose освобождает его привязки.

@@ -4,38 +4,23 @@ import type { Nullable } from '@reely/utils';
 
 import { demoText } from '../../demo/demo.text';
 import { DemoWithSource } from '../../demo/demo.with.source';
-import { Localized } from '../../i18n/localized.view';
 import guide from '../../site/guide.module.css';
 import { Pager } from '../../site/pager';
 import { docHref, sitePaths } from '../../site/site.paths';
 import { siteText } from '../../site/site.text';
 import { DommyHeader } from '../dommy/dommy.header';
-import { advancedExamples } from './advanced.examples';
+import { TopicDetails } from './docs.details';
+import { DocsRail, titleOf } from './docs.rail';
 import { docsText } from './docs.text';
-import { docGroups, docTopics } from './docs.topics';
-import { listsExamples } from './lists.examples';
+import { docTopics } from './docs.topics';
 
 import css from './docs.module.css';
 
 import type { PagerLink } from '../../site/pager';
-import type { DocSlug, DocTopic } from './docs.topics';
-
-const titleOf = (topic: DocTopic): string => docsText().topics[topic.slug].title;
+import type { DocTopic } from './docs.topics';
 
 const toPagerLink = (topic: DocTopic | undefined): Nullable<PagerLink> =>
   hasSome(topic) ? { href: docHref(topic.slug), title: () => titleOf(topic) } : null;
-
-// Topics with live demos among their paragraphs build them once, so a language change keeps their state.
-const TopicDetails = ({ slug }: { slug: DocSlug }): Node => {
-  switch (slug) {
-    case 'advanced':
-      return <Localized view={() => docsText().topics.advanced.Details} props={advancedExamples()} />;
-    case 'lists':
-      return <Localized view={() => docsText().topics.lists.Details} props={listsExamples()} />;
-    default:
-      return <Localized view={() => docsText().topics[slug].Details} />;
-  }
-};
 
 export const DocsPage = ({ slug }: { slug?: string }): Node => {
   const index = isNil(slug) ? 0 : docTopics.findIndex((item) => item.slug === slug);
@@ -54,34 +39,7 @@ export const DocsPage = ({ slug }: { slug?: string }): Node => {
     <>
       <DommyHeader current='docs' />
       <div className={guide.guide}>
-        <nav className={guide.rail} aria={{ ariaLabel: () => docsText().railLabel }}>
-          <a className={guide.home} href={sitePaths.docs}>
-            {() => docsText().home}
-          </a>
-          {docGroups.map((group) => (
-            <section className={css.group} aria={{ ariaLabel: () => docsText().groups[group] }}>
-              <h2 className={css.groupName}>{() => docsText().groups[group]}</h2>
-              <ul className={css.topics}>
-                {docTopics
-                  .filter((item) => item.group === group)
-                  .map((item) => (
-                    <li>
-                      <a
-                        className={css.topicLink}
-                        href={docHref(item.slug)}
-                        aria={item === topic ? { ariaCurrent: 'page' } : {}}
-                      >
-                        {() => titleOf(item)}
-                      </a>
-                    </li>
-                  ))}
-              </ul>
-            </section>
-          ))}
-          <p className={guide.keys}>
-            <Localized view={() => docsText().Keys} />
-          </p>
-        </nav>
+        <DocsRail topic={topic} />
         <main className={guide.main}>
           {isNil(topic) ? (
             <header className={guide.missing}>
