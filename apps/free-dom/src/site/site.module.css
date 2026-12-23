@@ -124,3 +124,20 @@
     margin-left: auto;
   }
 }
+
+/* Phones: a shorter strip, so more of the page is on the first screen. */
+@media (max-width: 45em) {
+  .header {
+    gap: 0.15rem 1rem;
+    padding-top: 0.4rem;
+    padding-bottom: 0.15rem;
+  }
+
+  .wordmark {
+    font-size: 1.5rem;
+  }
+
+  .link {
+    padding: 0.25rem 0;
+  }
+}

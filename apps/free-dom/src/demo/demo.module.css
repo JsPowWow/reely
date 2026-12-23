@@ -350,15 +350,7 @@
 
 @media (max-width: 45em) {
   .stage {
-    padding: 1.25rem 1rem;
-  }
-
-  .readouts {
-    padding: 0.75rem 1rem 1rem;
-  }
-
-  .board dd {
-    font-size: 2.25rem;
+    padding: 0.75rem;
   }
 
   .source {
@@ -372,5 +364,42 @@
   .line,
   .added {
     padding: 0 0.75rem;
+  }
+}
+
+/* Phones: the board is a strip under the demo, the first render's figure on a line and the four writes on a row. */
+@media (max-width: 45em) {
+  .readouts {
+    padding: 0.5rem 0.75rem;
+  }
+
+  .board,
+  .beside .board {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.35rem 0.5rem;
+  }
+
+  .board dt {
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+
+  .board dd,
+  .beside .board dd {
+    font-size: 1.5rem;
+  }
+
+  .readoutBuilt,
+  .readoutEdit,
+  .readoutMove,
+  .readoutNode {
+    gap: 0.2rem;
+  }
+
+  .board .readoutBuilt {
+    flex-direction: row;
+    grid-column: 1 / -1;
+    align-items: center;
+    gap: 0.5rem;
   }
 }

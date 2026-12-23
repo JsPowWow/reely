@@ -35,7 +35,17 @@
 
 /* Phones: the name takes its own line, so the pages stay together on the next. */
 @media (max-width: 36em) {
+  .strip {
+    row-gap: 0;
+    padding-top: 0.25rem;
+    padding-bottom: 0;
+  }
+
   .name {
     flex-basis: 100%;
+  }
+
+  .link {
+    padding: 0.2rem 0;
   }
 }
