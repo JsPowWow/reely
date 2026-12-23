@@ -2,7 +2,7 @@ import { isInstanceOf } from '@reely/utils';
 
 import { evolutionSteps } from '../pages/evolution/evolution.steps';
 import { clickButton, flushMutations, readWrites } from '../testing/dom.testing';
-import { MutationMeter, unflashed } from './mutation.meter';
+import { MutationMeter, unflashed, unmetered } from './mutation.meter';
 import { SourceView } from './source.view';
 
 import type { SourceLines } from '../highlight/source.types';
@@ -64,6 +64,29 @@ describe('demo', () => {
 
       expect(animate).not.toHaveBeenCalled();
       expect([text, attributes, nodes]).toEqual([0, 1, 2]);
+    });
+
+    it('leaves a part that is not of the demo out of the counts, the built figure and the flashes', async () => {
+      const animate = vi.fn();
+      Element.prototype.animate = animate;
+      const aside = document.createElement('div');
+      Object.entries(unmetered).forEach(([name, value]) => aside.setAttribute(name, value));
+      aside.append('about');
+      const list = document.createElement('ul');
+      const meter = MutationMeter({ children: [list, aside] });
+      await flushMutations();
+
+      aside.setAttribute('open', '');
+      aside.append(document.createElement('p'));
+      (aside.firstChild ?? aside).textContent = 'more';
+      await flushMutations();
+      const ignored = readWrites(meter);
+      list.append(document.createElement('li'));
+      await flushMutations();
+
+      expect(ignored).toEqual(['1', '0', '0', '0', '0']);
+      expect(readWrites(meter)).toEqual(['1', '0', '0', '0', '1+1']);
+      expect(animate).toHaveBeenCalledTimes(1);
     });
 
     it('posts each count of writes on split-flap tiles, one tile per digit', async () => {

@@ -1,6 +1,6 @@
 import type { ReelyNode, Signal } from '@reely/dommy';
 import { batch, computed, dd, div, dl, dt, figcaption, figure, Keyed, onCleanup, p, signal, span } from '@reely/dommy';
-import { exhaustiveGuard, isInstanceOf, isNil, isSomeFunction, noop } from '@reely/utils';
+import { exhaustiveGuard, hasSome, isInstanceOf, isNil, isSomeFunction, noop } from '@reely/utils';
 
 import { FlapText } from '../flap/flap.text';
 import { flashMs } from './demo.flash';
@@ -21,6 +21,14 @@ const countSignals = (): Record<WriteKind, Signal<number>> => ({
   node: signal(0),
 });
 
+/** Props of a part that is not the demo (the code under a game's board): neither its nodes nor its writes are told. */
+export const unmetered = { 'data-meter': 'off' } as const;
+
+const isUnmetered = (node: Node): boolean => {
+  const element = isInstanceOf(Element, node) ? node : node.parentElement;
+  return hasSome(element?.closest('[data-meter="off"]'));
+};
+
 /** The nodes one change removed, and those it inserted; a node in both was moved. */
 interface ChildListChange {
   removed: Set<Node>;
@@ -30,8 +38,8 @@ interface ChildListChange {
 const toChildListChange = (records: readonly MutationRecord[]): ChildListChange => {
   const change: ChildListChange = { removed: new Set(), added: new Set() };
   for (const record of records) {
-    record.removedNodes.forEach((node) => change.removed.add(node));
-    record.addedNodes.forEach((node) => change.added.add(node));
+    record.removedNodes.forEach((node) => isUnmetered(node) || change.removed.add(node));
+    record.addedNodes.forEach((node) => isUnmetered(node) || change.added.add(node));
   }
   return change;
 };
@@ -61,11 +69,14 @@ const countWrites = (records: readonly MutationRecord[]): Record<WriteKind, numb
 
 /** Counts the elements and non-blank text nodes inside `root`, without `root` itself. */
 const countNodes = (root: Node): number => {
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, (node) =>
-    node.nodeType === Node.TEXT_NODE && node.textContent?.trim() === ''
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, (node) => {
+    if (isUnmetered(node)) {
+      return NodeFilter.FILTER_REJECT;
+    }
+    return node.nodeType === Node.TEXT_NODE && node.textContent?.trim() === ''
       ? NodeFilter.FILTER_SKIP
-      : NodeFilter.FILTER_ACCEPT
-  );
+      : NodeFilter.FILTER_ACCEPT;
+  });
   let count = 0;
   while (walker.nextNode()) {
     count++;
@@ -88,7 +99,7 @@ const prefersReducedMotion = (): boolean =>
 
 /** The added nodes, so a moved row lights up itself, or the edited node; a removed node is gone. */
 const touchedBy = (record: MutationRecord): Node[] =>
-  record.type === 'childList' ? Array.from(record.addedNodes) : [record.target];
+  record.type === 'childList' ? Array.from(record.addedNodes).filter((node) => !isUnmetered(node)) : [record.target];
 
 /** Props of a part that shows its own changes (a split-flap board turning its letters): its writes are counted, not flashed. */
 export const unflashed = { 'data-flash': 'off' } as const;
@@ -146,7 +157,12 @@ export const MutationMeter = ({ children, pointed, beside = false }: MutationMet
   const stage = div({ className: css.stage, lang: 'en' }, children);
   const lightLines = isNil(pointed) ? noop : pointFrom(stage, pointed);
 
-  const observer = new MutationObserver((records) => {
+  const observer = new MutationObserver((all) => {
+    const records = all.filter((record) => !isUnmetered(record.target));
+    // nothing of the demo changed: the last deltas stay posted
+    if (records.length === 0) {
+      return;
+    }
     const delta = countWrites(records);
     batch(() => {
       for (const kind of writeKinds) {
