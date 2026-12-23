@@ -1,5 +1,5 @@
 import { reportUncaught } from '@reely/basics';
-import { effect, signal, untracked } from '@reely/signals';
+import { effect, onCleanup, signal, untracked } from '@reely/signals';
 import type { Signal } from '@reely/signals';
 import { Either, objectTypeOf } from '@reely/utils';
 
@@ -17,9 +17,27 @@ export interface PersistedOptions<T> {
   onSaveError?: (error: unknown) => void;
 }
 
+type Follow = (text: string) => void;
+
+// the signals of this tab on one key of one storage: no `storage` event reaches the tab that writes
+const twins = new WeakMap<object, Map<string, Set<Follow>>>();
+
+const joinTwins = (area: object, key: string, follow: Follow): ReadonlySet<Follow> => {
+  const keys = twins.get(area) ?? new Map<string, Set<Follow>>();
+  const peers = keys.get(key) ?? new Set<Follow>();
+  twins.set(area, keys.set(key, peers.add(follow)));
+  onCleanup(() => {
+    peers.delete(follow);
+    if (peers.size === 0) {
+      keys.delete(key);
+    }
+  });
+  return peers;
+};
+
 /**
- * A signal stored as JSON under `key`, following writes from other tabs; it writes only when it
- * changes. When the storage is missing or throws (a private window, a full quota), it keeps
+ * A signal stored as JSON under `key`, following writes of the other signals on that key and storage,
+ * in this tab and in others; it writes only when it changes. When the storage is missing or throws (a private window, a full quota), it keeps
  * working in memory.
  */
 export function persisted<T extends NonNullable<unknown>>(
@@ -50,8 +68,15 @@ export function persisted<T>(key: string, initial: T, options: PersistedOptions<
   };
 
   const value = signal(parse(Either.tryCatch(() => storage().getItem(key)).getOrElse(null)));
-  // the value as the storage holds it, as far as this tab knows: only a different one is written
+  // the value as the storage holds it, as far as this signal knows: only a different one is written
   let known = JSON.stringify(value.peek());
+  const follow = (text: string | null): void => {
+    const next = parse(text);
+    known = JSON.stringify(next);
+    value.value = next;
+  };
+  // a blocked storage still has its twins, in memory: the window stands in for it
+  const peers = joinTwins(Either.tryCatch((): object => storage()).getOrElse(window), key, follow);
   effect(() => {
     const text = JSON.stringify(value.value);
     if (text !== known) {
@@ -63,6 +88,7 @@ export function persisted<T>(key: string, initial: T, options: PersistedOptions<
       } catch (error) {
         hearSaveError(error);
       }
+      untracked(() => peers.forEach((peer) => peer !== follow && peer(text)));
     }
   });
 
@@ -72,9 +98,7 @@ export function persisted<T>(key: string, initial: T, options: PersistedOptions<
       return;
     }
     // a `null` key is a `clear()`
-    const next = event.key === null ? initial : parse(event.newValue);
-    known = JSON.stringify(next);
-    value.value = next;
+    follow(event.key === null ? null : event.newValue);
   });
   return value;
 }
