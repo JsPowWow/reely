@@ -9,6 +9,7 @@ import { sourceHighlight } from './src/highlight/source.highlight';
 import { sourceOrigins } from './src/highlight/source.origins.plugin';
 import { dommyBundles } from './src/measure/measure.cases';
 import { measures } from './src/measure/measure.plugin';
+import { reference } from './src/reference/reference.plugin';
 import { sitePackages } from './src/site/site.packages';
 
 export default defineConfig(() => ({
@@ -37,6 +38,7 @@ export default defineConfig(() => ({
       packages: sitePackages,
       bundles: dommyBundles,
     }),
+    reference({ packagesDir: resolve(import.meta.dirname, '../../packages'), packages: sitePackages }),
     nxReadySignal(),
   ],
   build: {
