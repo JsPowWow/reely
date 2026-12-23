@@ -23,6 +23,9 @@ Each line starts with the scope in `[[…]]`; `info`, `warn`, `error` and `log` 
 ## In a pipeline
 
 ```ts
+import { scopedLogger } from '@reely/logger';
+
+const checkout = scopedLogger('checkout'); // the logger enabled above
 const prices = [12.5, 30];
 const total = checkout.logWith('info', 'total')(prices.reduce((sum, price) => sum + price, 0)); // console.info('[[checkout]]\t', 'total', 42.5); total is 42.5
 ```

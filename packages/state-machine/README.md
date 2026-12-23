@@ -26,6 +26,11 @@ interface Pomodoro {
   events: TimerEvents;
 }
 
+declare const startTimer: () => void;
+declare const stopTimer: () => void;
+declare const countSession: () => void;
+declare const playChime: () => void;
+
 const pomodoro = createStateMachine<Pomodoro>({
   initial: 'idle',
   on: { setMinutes: 'idle' }, // any-state: taken from every state that has no `setMinutes` of its own
@@ -66,11 +71,20 @@ A ticking clock can send without checking first: `if (secondsLeft() === 0) pomod
 A transition is written in one of three forms:
 
 ```ts
-on: {
-  start: 'focus',                                            // the target
-  timeUp: { target: 'break', actions: countSession },        // the target and actions of its own
+import type { StateMachineTransitions } from '@reely/state-machine';
+
+type Pomodoro = {
+  state: 'idle' | 'focus' | 'break';
+  events: { start: undefined; timeUp: undefined; setMinutes: number };
+};
+
+declare const countSession: () => void;
+
+const on: StateMachineTransitions<Pomodoro> = {
+  start: 'focus', // the target
+  timeUp: { target: 'break', actions: countSession }, // the target and actions of its own
   setMinutes: ({ event }) => (event.data > 0 ? 'idle' : undefined), // a target selector; `undefined` refuses
-}
+};
 ```
 
 A transition runs `exit` of the state it leaves, its own `actions`, the state change, `entry` of the new state, then the `stateChanged` listeners. A transition to the same state runs no `exit` and no `entry`. `entry`, `exit` and `actions` take one function or an array.
@@ -82,11 +96,21 @@ If an action throws before the state changes, the machine stays where it was; if
 ## Context and logger
 
 ```ts
+import { createStateMachine } from '@reely/state-machine';
+import type { StateMachineConfig } from '@reely/state-machine';
+
+type Phase = 'idle' | 'focus';
+type TimerEvents = { start: undefined };
+type SessionLog = string[];
+
 interface Timer {
   state: Phase;
   events: TimerEvents;
   context: SessionLog; // `context?: SessionLog` makes it optional in the config
 }
+
+declare const sessions: SessionLog;
+declare const states: StateMachineConfig<Timer>['states'];
 
 const timer = createStateMachine<Timer>({ initial: 'idle', context: sessions, states }, { logger: console });
 ```
@@ -98,7 +122,17 @@ const timer = createStateMachine<Timer>({ initial: 'idle', context: sessions, st
 An action can send the next event. It waits until the current transition has finished and runs before the outer `send` returns (run-to-completion):
 
 ```ts
-break: { entry: ({ machine }) => { if (settings.skipBreaks) machine.send('timeUp'); } } // that send answers { status: 'queued' }
+import type { StateMachineStateConfig } from '@reely/state-machine';
+
+type Pomodoro = { state: 'break' | 'idle'; events: { timeUp: undefined } };
+
+declare const settings: { skipBreaks: boolean };
+
+const breakState: StateMachineStateConfig<Pomodoro> = {
+  entry: ({ machine }) => {
+    if (settings.skipBreaks) machine.send('timeUp'); // that send answers { status: 'queued' }
+  },
+};
 ```
 
 ## Async machine
@@ -111,6 +145,8 @@ interface Draft {
   events: { save: undefined; saved: undefined };
   context: { valid(): Promise<boolean>; upload(): Promise<void> };
 }
+
+declare const form: Draft['context'];
 
 const draft = createAsyncStateMachine<Draft>({
   initial: 'editing',
@@ -130,7 +166,14 @@ It awaits the selector and every action, so `entry` starts after `exit` has fini
 **Inside an action, send through `change.machine`.** It answers `queued` at once, and the transition runs next. An action that awaits `send` of the machine itself after another `await` waits for its own transition, which waits for the action: it never ends.
 
 ```ts
-exit: async ({ machine }) => {
+import type { IStateMachine, StateMachineAction } from '@reely/state-machine';
+
+type Draft = { state: 'saving' | 'saved'; events: { saved: undefined } };
+
+declare const draft: IStateMachine<Draft, 'async'>;
+declare const save: () => Promise<void>;
+
+const exit: StateMachineAction<Draft, 'async'> = async ({ machine }) => {
   await save();
   await machine.send('saved'); // fine: `change.machine` answers `queued`
   // await draft.send('saved'); — never resolves
@@ -143,6 +186,19 @@ exit: async ({ machine }) => {
 
 ```ts
 import { logAction, matchAction, runActionEffect, sequence } from '@reely/state-machine';
+import type { IStateMachine, StateMachineStateConfig } from '@reely/state-machine';
+
+// the pomodoro of the first example
+type Pomodoro = {
+  state: 'idle' | 'paused';
+  events: { timeUp: undefined; setMinutes: number };
+};
+
+declare const pomodoro: IStateMachine<Pomodoro>;
+declare const showMinutes: (minutes: number) => void;
+declare const resetDial: (minutes: number) => void;
+declare const dimClock: () => void;
+declare const showDailyTotal: () => void;
 
 pomodoro.on('stateChanged', (change) =>
   matchAction(change)
@@ -154,7 +210,8 @@ const onIdle = runActionEffect<Pomodoro>() // `runActionEffect<Draft, 'async'>()
   .when({ type: 'timeUp' }, showDailyTotal) // a whole cycle is over
   .when({ type: 'setMinutes' }, ({ event }) => resetDial(event.data));
 
-idle: { entry: sequence(logAction, onIdle) } // one action made of several; async ones are awaited in turn
+// one action made of several; async ones are awaited in turn
+const idle: StateMachineStateConfig<Pomodoro> = { entry: sequence(logAction, onIdle) };
 ```
 
 Log actions write to the machine's logger, only where you put them:
@@ -171,10 +228,19 @@ Log actions write to the machine's logger, only where you put them:
 Machines compose as plain objects: a parent sends to a child from its actions, and hears back through the child's `stateChanged`.
 
 ```ts
-const clock = createStateMachine(clockConfig); // ticking, stopped, rang
+import { createStateMachine } from '@reely/state-machine';
+import type { IStateMachine, StateMachineConfig, StateMachineStateConfig } from '@reely/state-machine';
+
+type Clock = { state: 'ticking' | 'stopped' | 'rang'; events: { start: undefined; reset: undefined } };
+type Pomodoro = { state: 'focus' | 'break'; events: { timeUp: undefined } };
+
+declare const clockConfig: StateMachineConfig<Clock>;
+declare const pomodoro: IStateMachine<Pomodoro>;
+
+const clock = createStateMachine(clockConfig);
 clock.on('stateChanged', ({ to }) => to === 'rang' && pomodoro.send('timeUp'));
 
-focus: { entry: () => clock.send('start'), exit: () => clock.send('reset') }
+const focus: StateMachineStateConfig<Pomodoro> = { entry: () => clock.send('start'), exit: () => clock.send('reset') };
 ```
 
 ## Design

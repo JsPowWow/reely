@@ -11,6 +11,17 @@ npm i @reely/basics
 ```ts
 import { hasSome, isBoolean, isPlainObject, isSomeFunction, isString } from '@reely/basics';
 
+type Draft = { text: string };
+
+declare const user: { avatarUrl: string | null };
+declare const img: HTMLImageElement;
+declare const options: { onSave: boolean | ((draft: Draft) => void) };
+declare const draft: Draft;
+declare const saved: { query: unknown; muted: unknown; theme: unknown };
+declare const search: (query: string) => void;
+declare const player: HTMLAudioElement;
+declare const theme: Record<PropertyKey, unknown>;
+
 if (hasSome(user.avatarUrl)) img.src = user.avatarUrl; // neither `null` nor `undefined`: `string | null` narrows to `string`
 if (isSomeFunction(options.onSave)) options.onSave(draft); // can be called: `boolean | ((draft: Draft) => void)` narrows to the function
 if (isString(saved.query)) search(saved.query); // a string primitive, not a boxed `new String()`: `unknown` narrows to `string`
@@ -27,6 +38,10 @@ An `unknown` value that passes `isSomeFunction` is a function that cannot be cal
 ```ts
 import { forEachSettled, reportUncaught } from '@reely/basics';
 
+declare const trackers: { track: (event: string, data: unknown) => void }[];
+declare const order: { id: string };
+declare const inviteLink: string;
+
 forEachSettled(trackers, (tracker) => tracker.track('checkout', order), 'Analytics trackers threw'); // one broken tracker does not silence the others
 
 void navigator.clipboard.writeText(inviteLink).catch(reportUncaught); // nobody awaits this promise
@@ -38,6 +53,10 @@ void navigator.clipboard.writeText(inviteLink).catch(reportUncaught); // nobody 
 
 ```ts
 import { messageOf } from '@reely/basics';
+
+declare const car: { name: string };
+declare const saveCar: (saved: typeof car) => Promise<void>;
+declare const banner: { show: (text: string) => void };
 
 try {
   await saveCar(car);
