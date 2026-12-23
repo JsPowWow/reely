@@ -1,6 +1,6 @@
 /* The memory game on the timing screen: graphite backs, white faces, found pairs posted in signal. */
 /* The game measures its own panel: where it fits, the readouts and controls
-   stand in a column beside the board, the code under both. */
+   stand in a column before the board, the code under the board. The page may cap the board with `--board`. */
 .game {
   container-type: inline-size;
   color: var(--graphite);
@@ -23,7 +23,8 @@
 
 @container (min-width: 38rem) {
   .table {
-    grid-template: 'board bar' auto 'code code' auto / minmax(0, 28rem) minmax(0, 1fr);
+    grid-template: 'bar board' auto '. code' auto / 11rem minmax(0, var(--board, 36rem));
+    justify-content: center;
     align-items: start;
   }
 

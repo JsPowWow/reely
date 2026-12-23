@@ -45,6 +45,25 @@ describe('memory page', () => {
     ).toEqual(['/state-machine', '/signals', '/dommy', '/dommy-kit', '/logger']);
   });
 
+  it('lists its chapters above them, each a link to its section', async () => {
+    const page = open();
+    const links = (): HTMLAnchorElement[] => Array.from(page.host.querySelectorAll('article nav a'));
+    const titles = (): (string | null)[] => texts(page.host, 'article section h3');
+
+    expect(links().map((link) => link.getAttribute('href'))).toEqual(
+      Array.from(page.host.querySelectorAll('article section'), (section) => `/games/memory#${section.id}`)
+    );
+    expect(links().map((link) => link.textContent)).toEqual(titles());
+    expect(page.host.querySelector('article nav')?.getAttribute('aria-label')).toBe('Chapters');
+
+    chooseLocale('ru');
+    await textsLoaded();
+
+    expect(links()[0]?.textContent).toBe('Шаг 1. Сначала правила, экран потом');
+    expect(links().map((link) => link.textContent)).toEqual(titles());
+    expect(page.host.querySelector('article nav')?.getAttribute('aria-label')).toBe('Главы');
+  });
+
   it('quotes real code in every snippet once the sources arrive', async () => {
     const page = open();
     expect(page.host.querySelectorAll('article pre')).toHaveLength(0);

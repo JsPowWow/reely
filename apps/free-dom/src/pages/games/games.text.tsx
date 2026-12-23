@@ -34,6 +34,7 @@ const en = {
   title: 'Memory game',
   pitch: 'Sixteen cards, eight reely packages: find every pair in as few moves as you can.',
   loadingSource: 'Loading the source…',
+  chapterIndex: 'Chapters',
   sourceFailed: 'The source failed to load; reload the page to try again.',
   madeWith: 'The game is made with',
   parts: {
@@ -44,7 +45,7 @@ const en = {
     logger: 'error reports',
   } satisfies Record<MemoryPackage, string>,
   builtWith:
-    'The board under the game counts every DOM write it makes; the code that ran for each move is one click away.',
+    'The write board counts every DOM write the game makes; the code that ran for each move is one click away.',
   story: {
     title: 'How the game is built',
     layers: {
