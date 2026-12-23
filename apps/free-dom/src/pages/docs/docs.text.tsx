@@ -59,7 +59,7 @@ const en = {
   topics: {
     'getting-started': {
       title: 'Getting started',
-      lead: 'Install @reely/dommy, point JSX at it, and mount a view. The like button below is the whole program. Press Like: the board under it counts one text edit, because the number is one text node bound to a signal, and that node is all that changes.',
+      lead: 'Install @reely/dommy, point JSX at it, and mount a view. The like button below is the whole program. Press Like: its write counter shows one text edit, because the number is one text node bound to a signal, and that node is all that changes.',
       Details: (): Node => (
         <>
           <h2>Install</h2>
@@ -89,7 +89,7 @@ const en = {
     },
     elements: {
       title: 'Elements and JSX',
-      lead: 'Every HTML tag is a function that returns a real element: props first, children after. JSX compiles to the same calls, so both build the same nodes, once. The card below is plain JSX: the board counts the nodes it built at first render, and no writes after that, since nothing in it is bound.',
+      lead: 'Every HTML tag is a function that returns a real element: props first, children after. JSX compiles to the same calls, so both build the same nodes, once. The card below is plain JSX: the write counter shows the nodes it built at first render, and no writes after that, since nothing in it is bound.',
       Details: (): Node => (
         <>
           <h2>Props are DOM names</h2>
@@ -144,7 +144,7 @@ const en = {
     },
     components: {
       title: 'Components',
-      lead: 'A component is a plain function of props, and it runs once. There is no re-render to schedule: what changes later changes through bindings, node by node. The card below is the one from Elements and JSX, now built by a LinkItem component called three times. Compare the boards: a component adds no nodes of its own.',
+      lead: 'A component is a plain function of props, and it runs once. There is no re-render to schedule: what changes later changes through bindings, node by node. The card below is the one from Elements and JSX, now built by a LinkItem component called three times. Compare the write counters: a component adds no nodes of its own.',
       Details: (): Node => (
         <>
           <h2>What a component returns</h2>
@@ -193,7 +193,7 @@ const en = {
     },
     bindings: {
       title: 'Bindings',
-      lead: 'A signal or any function in a child or a prop is bound: when the signals it reads change, dommy writes the new value to that one text node or attribute, and only when the value differs. Here a plain getter disables −1 at zero. Press +1: the board counts two attribute edits, data-plan and disabled. Press it again: the getter runs, still answers false, and disabled is not written.',
+      lead: 'A signal or any function in a child or a prop is bound: when the signals it reads change, dommy writes the new value to that one text node or attribute, and only when the value differs. Here a plain getter disables −1 at zero. Press +1: the write counter shows two attribute edits, data-plan and disabled. Press it again: the getter runs, still answers false, and disabled is not written.',
       Details: (): Node => (
         <>
           <h2>What can be bound</h2>
@@ -220,7 +220,7 @@ const en = {
     },
     batch: {
       title: 'Batch',
-      lead: 'Effects and bindings run synchronously, after every write. batch applies several writes first and runs each binding once, when it returns. Press +1: it writes the tickets and the seats left, and the board counts two text edits, the number and the summary. The summary reads both signals, yet it is written once.',
+      lead: 'Effects and bindings run synchronously, after every write. batch applies several writes first and runs each binding once, when it returns. Press +1: it writes the tickets and the seats left, and the write counter shows two text edits, the number and the summary. The summary reads both signals, yet it is written once.',
       Details: (): Node => (
         <>
           <h2>When to batch</h2>
@@ -280,7 +280,7 @@ const en = {
           <p>
             Put the part that depends on the object inside the row in{' '}
             <code className='wraps'>{'<Keyed value={run}>{(now) => …}</Keyed>'}</code>. It is built anew when the row
-            gets another object, and only it: the board counts five nodes added or removed, the two old steps and the
+            gets another object, and only it: the write counter shows five nodes added or removed, the two old steps and the
             three new ones, while the rows and the other run stay. <code>Keyed</code> returns a fragment, so the row
             needs no wrapper element. It compares by <code>Object.is</code>: keep the objects of unchanged items, or
             give it the field, <code>{'value={() => run().steps}'}</code>. Where only a text or an attribute changes,
@@ -291,7 +291,7 @@ const en = {
     },
     conditions: {
       title: 'Conditions',
-      lead: 'Show renders children while when is truthy, and fallback otherwise. Only a change of truthiness switches the branch; while it stays, the branch stays and updates itself. Press Next stop a couple of times, then Deliver, and watch the board.',
+      lead: 'Show renders children while when is truthy, and fallback otherwise. Only a change of truthiness switches the branch; while it stays, the branch stays and updates itself. Press Next stop a couple of times, then Deliver, and watch the write counter.',
       Details: (): Node => (
         <>
           <h2>The props</h2>
@@ -326,7 +326,7 @@ const en = {
           <p>
             Next stop is one text edit: the count of stops changes inside the paragraph that stays. Deliver makes{' '}
             <code>deliveredAt</code> truthy, so the fallback paragraph goes and the delivery plate comes, two nodes on
-            the board. Send another brings the same fallback paragraph back, and it already reads five stops.
+            the write counter. Send another brings the same fallback paragraph back, and it already reads five stops.
           </p>
           <h2>A new branch for a new value</h2>
           <p>
@@ -534,7 +534,7 @@ const en = {
             A bound child is text. A node can stand in one place only, so one node bound in two places would leave the
             first one empty. A signal of nodes does not type-check as a child, and from JavaScript it renders as text
             and the dommy logger reports it. To switch nodes, use <code>Show</code> or <code>Keyed</code>: each place
-            builds its own node. Press Start the sale: both prices turn to €32, and the board counts four nodes added or
+            builds its own node. Press Start the sale: both prices turn to €32, and the write counter shows four nodes added or
             removed, two for each place.
           </p>
           {salePrice}
