@@ -13,6 +13,7 @@ import {
   parseColor,
   randomHex,
   rgbToHsl,
+  type RgbColor,
 } from './colors.js';
 
 describe('colors', () => {
@@ -83,6 +84,25 @@ describe('colors', () => {
       expect(() => rgbToHex(-1, 0, 0)).toThrow(message);
       expect(() => rgbToHex(0, 0, Number.NaN)).toThrow(message);
       expect(() => rgbToHex({ r: 256, g: 0, b: 0 })).toThrow(message);
+    });
+  });
+
+  describe('a colour as an object', () => {
+    it('is read from a class instance as from a plain object', () => {
+      class Paint {
+        public r = 255;
+        public g = 0;
+        public b = 0;
+      }
+
+      expect(rgbToHex(new Paint())).toBe('#ff0000');
+      expect(rgbToHsl(new Paint())).toEqual({ h: 0, s: 100, l: 50 });
+      expect(isValidRgb(new Paint())).toBe(true);
+    });
+
+    it('is refused when it is nothing at all', () => {
+      expect(() => rgbToHex(undefined as unknown as number, 0, 0)).toThrow('Each RGB channel');
+      expect(() => rgbToHex(undefined as unknown as RgbColor)).toThrow('Each RGB channel');
     });
   });
 
@@ -189,15 +209,9 @@ describe('colors', () => {
     });
 
     it('should throw error for invalid percentage', () => {
-      expect(() => darken('#FF0000', -1)).toThrow(
-        'Percent must be between 0 and 100'
-      );
-      expect(() => darken('#FF0000', 101)).toThrow(
-        'Percent must be between 0 and 100'
-      );
-      expect(() => darken('#FF0000', Number.NaN)).toThrow(
-        'Percent must be between 0 and 100'
-      );
+      expect(() => darken('#FF0000', -1)).toThrow('Percent must be between 0 and 100');
+      expect(() => darken('#FF0000', 101)).toThrow('Percent must be between 0 and 100');
+      expect(() => darken('#FF0000', Number.NaN)).toThrow('Percent must be between 0 and 100');
     });
 
     it('should throw error for an invalid colour', () => {
@@ -228,15 +242,9 @@ describe('colors', () => {
     });
 
     it('should throw error for invalid percentage', () => {
-      expect(() => lighten('#000000', -1)).toThrow(
-        'Percent must be between 0 and 100'
-      );
-      expect(() => lighten('#000000', 101)).toThrow(
-        'Percent must be between 0 and 100'
-      );
-      expect(() => lighten('#000000', Number.NaN)).toThrow(
-        'Percent must be between 0 and 100'
-      );
+      expect(() => lighten('#000000', -1)).toThrow('Percent must be between 0 and 100');
+      expect(() => lighten('#000000', 101)).toThrow('Percent must be between 0 and 100');
+      expect(() => lighten('#000000', Number.NaN)).toThrow('Percent must be between 0 and 100');
     });
 
     it('should throw error for an invalid colour', () => {
