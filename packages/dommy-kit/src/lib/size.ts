@@ -1,3 +1,4 @@
+import { isSomeFunction } from '@reely/basics';
 import { computed, onCleanup, signal } from '@reely/signals';
 import type { Computed } from '@reely/signals';
 
@@ -23,19 +24,21 @@ const measure = (element: Element): ElementSize => {
  * The size of an element's content box through a `ResizeObserver`, which disconnects with the
  * render that created it. It is measured at once, or, for an element a render has yet to insert,
  * once the render is in, so a canvas drawn in the first frame has its size; `0 × 0` while the
- * element is not laid out.
+ * element is not laid out. Where there is no `ResizeObserver` (jsdom), that measured size stays.
  */
 export const size = (element: Element): Computed<ElementSize> => {
   const box = signal(measure(element));
   let reported = false;
-  const observer = new ResizeObserver(([entry]) => {
-    if (entry) {
-      reported = true;
-      box.value = { width: entry.contentRect.width, height: entry.contentRect.height };
-    }
-  });
-  observer.observe(element);
-  onCleanup(() => observer.disconnect());
+  if (isSomeFunction(window.ResizeObserver)) {
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) {
+        reported = true;
+        box.value = { width: entry.contentRect.width, height: entry.contentRect.height };
+      }
+    });
+    observer.observe(element);
+    onCleanup(() => observer.disconnect());
+  }
   if (!element.isConnected) {
     queueMicrotask(() => {
       if (!reported) {
