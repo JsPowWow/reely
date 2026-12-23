@@ -2,9 +2,6 @@ import { href } from '@reely/dommy/router';
 
 import type { SitePackage } from './site.packages';
 
-/** The address the site is published at, for what has to name a page in full. */
-export const siteOrigin = 'https://reely-free-dom.netlify.app';
-
 /** Where each part of the site lives: the patterns of its routes, which links are filled in from, and the packages' place on the home page. */
 export const sitePaths = {
   home: '/',
