@@ -42,10 +42,11 @@ describe('DommyPage', () => {
     expect(host.textContent).toContain('This page, its examples and their write counters are built with reely.');
   });
 
-  it('gives the reference of both entries, led to from the opening band', () => {
-    expect(host.querySelector('main a[href="#api"]')).not.toBeNull();
-    expect(host.querySelector('section#api article#mount')).not.toBeNull();
-    expect(host.querySelector('section#api article#Router')?.textContent).toContain('@reely/dommy/router');
+  it('leads to the API reference, on a page of its own', () => {
+    const links = host.querySelectorAll('main a[href="/dommy/api"]');
+
+    expect(Array.from(links, (link) => link.textContent)).toEqual(['API reference', 'API reference']);
+    expect(host.querySelector('section#api')).toBeNull();
   });
 
   it('speaks Russian once it is chosen, with every demo left as it was', async () => {

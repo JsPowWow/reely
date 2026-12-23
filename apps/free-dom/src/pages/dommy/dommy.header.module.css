@@ -32,3 +32,10 @@
   border-bottom-color: var(--signal-ink);
   color: var(--graphite);
 }
+
+/* Phones: the name takes its own line, so the pages stay together on the next. */
+@media (max-width: 36em) {
+  .name {
+    flex-basis: 100%;
+  }
+}
