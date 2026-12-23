@@ -510,7 +510,8 @@ const en = {
           <h2>DOM attributes vs. properties</h2>
           <p>
             Live state (<code>value</code>, <code>checked</code>, <code>selected</code>, <code>indeterminate</code>,{' '}
-            <code>muted</code>) is set as a property, so the form shows it, and so is a boolean (<code>autoplay</code>,{' '}
+            <code>muted</code>) is set as a property, so the form shows it. So are the defaults a form reset returns to
+            (<code>defaultValue</code>, <code>defaultChecked</code>) and a boolean (<code>autoplay</code>,{' '}
             <code>noValidate</code>). Everything else is an attribute, a read-only <code>list</code> included; a
             property that is no attribute, such as <code>innerHTML</code> or <code>tagName</code>, is no prop. A
             property that takes an object, such as <code>srcObject</code>, goes through <code>elementRef</code>. Start
