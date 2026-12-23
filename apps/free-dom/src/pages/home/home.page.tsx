@@ -71,16 +71,14 @@ const PackagePlate = ({ name, pointed }: { name: SitePackage; pointed: Signal<Si
       onBlur={leave}
     >
       <span className={css.plateHead}>
-        <span className={css.name}>
-          <span className={css.scope}>@reely/</span>
-          {name}
-        </span>
+        <span className={css.scope}>@reely/</span>
+        <span className={css.name}>{name}</span>
         <span className={css.version}>{version}</span>
       </span>
-      <span className={css.why}>{() => packagesText().why[name]}</span>
+      <span className={css.why}>{() => packagesText().short[name]}</span>
       <span className={css.size}>
         <span className={css.figure}>{kB(gzipBytes)}</span>
-        <span className={css.sizeLabel}>{() => packagesText().gzip}</span>
+        <span className={css.sizeLabel}> gzip</span>
       </span>
       <span className={css.uses}>
         {() =>
@@ -102,7 +100,7 @@ export const HomePage = (): Node => {
     <>
       <SiteHeader current='home' />
       <main>
-        <section className={`${band.start} ${band.startTop}`} aria={{ ariaLabelledby: 'start-title' }}>
+        <section className={`${band.start} ${band.startTop} ${css.start}`} aria={{ ariaLabelledby: 'start-title' }}>
           <div className={band.startCopy}>
             <h1 id='start-title' className={`${band.title} ${band.titleLong}`}>
               {() => homeText().title}
@@ -128,29 +126,32 @@ export const HomePage = (): Node => {
               </a>
               <p className={band.builtWith}>{() => homeText().builtWith}</p>
             </div>
-            <div className={css.credits}>
-              <p className={css.creditsTitle}>{() => homeText().board.madeWith}</p>
-              <ul className={css.creditList}>
-                {boardPackages.map((name) => (
-                  <li>
-                    <a href={`#${plateId(name)}`}>@reely/{name}</a>
-                    {() => `: ${homeText().board.parts[name]}`}
-                  </li>
-                ))}
-              </ul>
-            </div>
           </div>
           <div className={css.startBoard}>
             <MutationMeter>
               <Scoreboard cars={cars} seed={2026} />
             </MutationMeter>
           </div>
+          <div className={css.credits}>
+            <p className={css.creditsTitle}>{() => homeText().board.madeWith}</p>
+            <ul className={css.creditList}>
+              {boardPackages.map((name) => (
+                <li>
+                  <a href={`#${plateId(name)}`}>@reely/{name}</a>
+                  {() => `: ${homeText().board.parts[name]}`}
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
         <section id='packages' className={css.packages} aria={{ ariaLabelledby: 'packages-title' }}>
           <h2 id='packages-title' className={css.packagesTitle}>
             {() => homeText().packages.title}
           </h2>
-          <p className={css.packagesLead}>{() => homeText().packages.lead}</p>
+          <p className={css.packagesLead}>
+            {() => homeText().packages.lead}
+            <span className={css.pointHint}> {() => homeText().packages.pointHint}</span>
+          </p>
           <ol className={css.layers}>
             {layers.map((names, index) => (
               <li className={css.layer}>

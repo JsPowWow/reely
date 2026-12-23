@@ -72,6 +72,28 @@ describe('HomePage', () => {
     expect(plate('dommy').textContent).toContain(' kB');
   });
 
+  it('says each package in short on its plate, with what its size counts said once', () => {
+    const summaries = Array.from(host.querySelectorAll('#packages li > a'), (link) => link.textContent ?? '');
+
+    expect(plate('signals').textContent).toContain('Reactive values, computed and effects.');
+    expect(plate('signals').textContent).toContain(' kB gzip');
+    expect(summaries.join()).not.toContain('with what it uses');
+    expect(host.querySelector('#packages > p')?.textContent).toContain('gzipped, with what a package uses');
+  });
+
+  it('comes to the board before what it is made with', () => {
+    const board = host.querySelector('[role="table"]');
+    const credit = host.querySelector('a[href="#package-signals"]');
+
+    expect(board && credit && board.compareDocumentPosition(credit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('keeps the hint to point apart, for the style to leave it out where nothing hovers', () => {
+    expect(host.querySelector(`#packages .${css.pointHint}`)?.textContent?.trim()).toBe(
+      'Point at a package to see what it stands on.'
+    );
+  });
+
   it.each([
     ['pointing', 'pointerenter', 'pointerleave'],
     ['focus', 'focus', 'blur'],

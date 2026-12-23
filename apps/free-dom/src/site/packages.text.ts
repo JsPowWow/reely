@@ -2,7 +2,7 @@ import { localized } from '../i18n/localized';
 
 import type { SitePackage } from './site.packages';
 
-// what the home page's plates and each package's page say of a package
+// what the home page's plates (`short`) and each package's page (`why`) say of a package
 const en = {
   gzip: 'gzip, with what it uses',
   builtOn: 'Built on',
@@ -10,7 +10,7 @@ const en = {
   why: {
     basics:
       'Typed guards and error helpers: hasSome, isPlainObject, and forEachSettled, which calls every callback even when one throws.',
-    signals: 'signal, computed, effect and batch, with owners that release what they subscribed. No DOM.',
+    signals: 'Reactive signal, computed, effect and batch, with owners that release what they subscribed. No DOM.',
     router:
       'Typed routes, lazy pages, links and Back taken over, scroll and focus where the reader expects them, and settings like ?lang that stay in the address. Any app, no framework.',
     dommy: 'Tag factories and JSX that return real DOM nodes; a signal updates only the node bound to it.',
@@ -23,9 +23,24 @@ const en = {
     'simple-store':
       'Stores you subscribe to by hand: a value, or a plain object changed a few fields at a time; select follows one part.',
     logger: 'Console loggers by scope; a named scope stays silent until you enable it.',
-    async: 'retry with backoff, a timeout per attempt and an abort signal, for one task or several.',
+    async: 'Retries with backoff, a timeout per attempt and an abort signal, for one task or several.',
     colors: 'Mix, lighten and darken colours, give them an alpha, and measure their contrast for WCAG.',
-    strings: 'capitalize every word, slugify a title into a URL and pick the plural form for a count.',
+    strings: 'Text helpers: capitalize every word, slugify a title into a URL and pick the plural form for a count.',
+  } satisfies Record<SitePackage, string>,
+  short: {
+    basics: 'Typed guards and error helpers.',
+    signals: 'Reactive values, computed and effects.',
+    router: 'Typed routes and lazy pages, no framework.',
+    dommy: 'Real DOM nodes, updated in place by signals.',
+    'dommy-kit': 'Browser helpers over signals.',
+    emitter: 'A typed event emitter.',
+    queue: 'Task queues, one at a time or a few.',
+    'state-machine': 'A typed finite state machine.',
+    'simple-store': 'Stores you subscribe to by hand.',
+    logger: 'Console loggers by scope.',
+    async: 'Retry with backoff, timeouts and abort.',
+    colors: 'Mix colours and check their contrast.',
+    strings: 'Capitalize, slugify and plural forms.',
   } satisfies Record<SitePackage, string>,
 };
 
