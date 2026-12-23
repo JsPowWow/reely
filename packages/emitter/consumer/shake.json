@@ -1,7 +1,13 @@
 [
   {
     "name": "an emitter",
+    "limit": 480,
     "code": "import { EventEmitter } from '@reely/emitter'; new EventEmitter().emit('lap');",
     "once": ["EventEmitter"]
+  },
+  {
+    "name": "everything",
+    "limit": 560,
+    "code": "import * as all from '@reely/emitter'; console.log(all);"
   }
 ]

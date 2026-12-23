@@ -1,6 +1,7 @@
 [
   {
     "name": "a ValueStore alone",
+    "limit": 1200,
     "code": "import { ValueStore } from '@reely/simple-store'; new ValueStore(0).value = 1;",
     "absent": [
       "ObjectStore",
@@ -14,6 +15,7 @@
   },
   {
     "name": "an ObjectStore alone",
+    "limit": 1400,
     "code": "import { ObjectStore } from '@reely/simple-store'; new ObjectStore({ lap: 0 }).set({ lap: 1 });",
     "once": [
       "EventEmitter",
@@ -23,6 +25,7 @@
   },
   {
     "name": "both stores and an emitter",
+    "limit": 1400,
     "code": "import { EventEmitter } from '@reely/emitter'; import { ObjectStore, ValueStore } from '@reely/simple-store'; new EventEmitter().emit('lap'); new ObjectStore({ lap: 0 }).set({ lap: 1 }); new ValueStore(0).value = 1;",
     "once": [
       "EventEmitter",
@@ -32,5 +35,10 @@
       "hasSome",
       "forEachSettled"
     ]
+  },
+  {
+    "name": "everything",
+    "limit": 1500,
+    "code": "import * as all from '@reely/simple-store'; console.log(all);"
   }
 ]

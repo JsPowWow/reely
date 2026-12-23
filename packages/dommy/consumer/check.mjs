@@ -1,6 +1,7 @@
 // Checks the packed package the way a consumer gets it: `npm pack`, a clean project,
 // `npm i` of the tarball, strict `tsc` in both JSX modes (with the README examples),
-// then a bundle of each JSX runtime run in jsdom.
+// then a bundle of each JSX runtime run in jsdom, the size limits of `shake.json`, publint and
+// "Are the types wrong?".
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -11,6 +12,9 @@ import { pathToFileURL } from 'node:url';
 
 import { build } from 'esbuild';
 import { JSDOM } from 'jsdom';
+
+import { lintTarball } from '../../../scripts/package-lint.mjs';
+import { checkShakeCases } from '../../../scripts/shake-cases.mjs';
 
 const here = import.meta.dirname;
 const packageDir = resolve(here, '..');
@@ -162,6 +166,20 @@ try {
   const signalsOnly = outputFiles[0].text;
   assert.doesNotMatch(signalsOnly, /"abbr"|createElementNS/, 'a signals-only bundle keeps the element factories');
   console.log(`signals-only bundle: ${gzipSync(signalsOnly).length} B gzip`);
+
+  await checkShakeCases(JSON.parse(readFileSync(join(here, 'shake.json'), 'utf8')), async (code, minify) => {
+    const { outputFiles: bundled } = await build({
+      stdin: { contents: code, resolveDir: work },
+      absWorkingDir: work,
+      bundle: true,
+      format: 'esm',
+      minify,
+      write: false,
+      logLevel: 'error',
+    });
+    return bundled[0].text;
+  });
+  await lintTarball(join(work, tarball));
 
   console.log(`@reely/dommy consumer check passed: ${tarball}`);
 } catch (error) {

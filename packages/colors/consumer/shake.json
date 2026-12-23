@@ -1,6 +1,7 @@
 [
   {
     "name": "getContrastRatio alone",
+    "limit": 870,
     "code": "import { getContrastRatio } from '@reely/colors'; console.log(getContrastRatio('#ffffff', 'rgb(37 99 235)'));",
     "absent": [
       "mix",
@@ -16,6 +17,7 @@
   },
   {
     "name": "randomHex alone",
+    "limit": 340,
     "code": "import { randomHex } from '@reely/colors'; console.log(randomHex());",
     "absent": [
       "parseColor",
@@ -27,5 +29,10 @@
     "once": [
       "randomHex"
     ]
+  },
+  {
+    "name": "everything",
+    "limit": 1700,
+    "code": "import * as all from '@reely/colors'; console.log(all);"
   }
 ]

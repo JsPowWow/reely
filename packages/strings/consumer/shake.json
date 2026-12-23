@@ -1,20 +1,28 @@
 [
   {
     "name": "capitalize alone",
+    "limit": 260,
     "code": "import { capitalize } from '@reely/strings'; console.log(capitalize('ada'));",
     "absent": ["slugify", "plural"],
     "once": ["capitalize", "isString"]
   },
   {
     "name": "plural alone",
+    "limit": 140,
     "code": "import { plural } from '@reely/strings'; console.log(plural(2, { one: 'file', other: 'files' }, 'en'));",
     "absent": ["capitalize", "slugify", "isString"],
     "once": ["plural"]
   },
   {
     "name": "isString shared with @reely/basics",
+    "limit": 400,
     "code": "import { isString } from '@reely/basics'; import { slugify } from '@reely/strings'; console.log(isString(1), slugify('A b'));",
     "absent": ["capitalize", "plural"],
     "once": ["slugify", "isString"]
+  },
+  {
+    "name": "everything",
+    "limit": 630,
+    "code": "import * as all from '@reely/strings'; console.log(all);"
   }
 ]

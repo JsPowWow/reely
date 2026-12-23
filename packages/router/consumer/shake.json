@@ -1,38 +1,49 @@
 [
   {
     "name": "href alone",
+    "limit": 200,
     "code": "import { href } from '@reely/router'; console.log(href('/messages/:id', { id: '7' }));",
     "absent": ["matchSegments", "browserHistory", "followLinks", "signalProto"],
     "once": ["href"]
   },
   {
     "name": "defineRoutes alone",
+    "limit": 530,
     "code": "import { defineRoutes } from '@reely/router'; defineRoutes({ '/': () => 'inbox' })('/').then(console.log);",
     "absent": ["browserHistory", "followLinks", "signalProto", "href"],
     "once": ["matchSegments"]
   },
   {
     "name": "navigate alone",
+    "limit": 310,
     "code": "import { navigate } from '@reely/router'; navigate('/inbox');",
     "absent": ["browserHistory", "followLinks", "signalProto", "matchSegments"],
     "once": ["navigate"]
   },
   {
     "name": "followLinks alone",
+    "limit": 650,
     "code": "import { followLinks } from '@reely/router'; followLinks(document.body, console.log);",
     "absent": ["browserHistory", "matchSegments", "href"],
     "once": ["followLinks"]
   },
   {
     "name": "pageLoading alone",
+    "limit": 2200,
     "code": "import { effect } from '@reely/signals'; import { pageLoading } from '@reely/router'; effect(() => console.log(pageLoading()));",
     "absent": ["browserHistory", "matchSegments", "followLinks", "href"],
     "once": ["signalProto"]
   },
   {
     "name": "a router with an effect",
+    "limit": 4600,
     "code": "import { effect } from '@reely/signals'; import { defineRoutes, startRouter } from '@reely/router'; const main = document.body; const router = startRouter(defineRoutes({ '/': () => 'inbox' }), { show: (page) => { main.textContent = page; return main; }, fail: (error) => error.message }); effect(() => console.log(router.path()));",
     "absent": ["href"],
     "once": ["signalProto", "browserHistory"]
+  },
+  {
+    "name": "everything",
+    "limit": 4100,
+    "code": "import * as all from '@reely/router'; console.log(all);"
   }
 ]

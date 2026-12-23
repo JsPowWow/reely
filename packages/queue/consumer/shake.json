@@ -1,6 +1,7 @@
 [
   {
     "name": "a SyncQueue alone",
+    "limit": 300,
     "code": "import { SyncQueue } from '@reely/queue'; new SyncQueue().add(() => 1);",
     "absent": [
       "AsyncQueue",
@@ -12,6 +13,7 @@
   },
   {
     "name": "an AsyncQueue alone",
+    "limit": 930,
     "code": "import { AsyncQueue } from '@reely/queue'; void new AsyncQueue().add(() => 1);",
     "absent": [
       "SyncQueue"
@@ -23,6 +25,7 @@
   },
   {
     "name": "both queues and the app's own emitter",
+    "limit": 1030,
     "code": "import { EventEmitter } from '@reely/emitter'; import { AsyncQueue, SyncQueue } from '@reely/queue'; new SyncQueue().add(() => 1); void new AsyncQueue().add(() => 1); new EventEmitter().emit('saved');",
     "once": [
       "AsyncQueue",
@@ -31,5 +34,10 @@
       "forEachSettled",
       "reportUncaught"
     ]
+  },
+  {
+    "name": "everything",
+    "limit": 1100,
+    "code": "import * as all from '@reely/queue'; console.log(all);"
   }
 ]

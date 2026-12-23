@@ -1,0 +1,37 @@
+[
+  {
+    "name": "everything",
+    "code": "import * as all from '@reely/dommy'; console.log(all);",
+    "limit": 8700
+  },
+  {
+    "name": "everything from jsx-runtime",
+    "code": "import * as all from '@reely/dommy/jsx-runtime'; console.log(all);",
+    "limit": 4800
+  },
+  {
+    "name": "everything from jsx-dev-runtime",
+    "code": "import * as all from '@reely/dommy/jsx-dev-runtime'; console.log(all);",
+    "limit": 4800
+  },
+  {
+    "name": "everything from router",
+    "code": "import * as all from '@reely/dommy/router'; console.log(all);",
+    "limit": 6000
+  },
+  {
+    "name": "div alone",
+    "code": "import { div } from '@reely/dommy'; console.log(div());",
+    "limit": 4700
+  },
+  {
+    "name": "For alone",
+    "code": "import { For } from '@reely/dommy'; console.log(For);",
+    "limit": 3900
+  },
+  {
+    "name": "a signal and an effect from dommy",
+    "code": "import { effect, signal } from '@reely/dommy'; effect(() => signal(0).value);",
+    "limit": 2200
+  }
+]

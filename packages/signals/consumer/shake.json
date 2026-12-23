@@ -1,13 +1,25 @@
 [
   {
     "name": "owner alone",
+    "limit": 360,
     "code": "import { onCleanup, withOwner } from '@reely/signals'; withOwner((dispose) => { onCleanup(() => console.log('bye')); dispose(); });",
     "absent": ["signalProto", "computedProto"],
     "once": ["withOwner"]
   },
   {
     "name": "a signal alone",
+    "limit": 990,
     "code": "import { signal } from '@reely/signals'; const lap = signal(1); lap.value = 2; console.log(lap());",
     "absent": ["withOwner", "subscribe", "Owner"]
+  },
+  {
+    "name": "everything",
+    "limit": 2500,
+    "code": "import * as all from '@reely/signals'; console.log(all);"
+  },
+  {
+    "name": "everything from testing",
+    "limit": 210,
+    "code": "import * as all from '@reely/signals/testing'; console.log(all);"
   }
 ]
