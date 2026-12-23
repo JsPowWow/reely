@@ -1,4 +1,4 @@
-/* The board on its white panel beside the thesis; which package draws what, under the thesis. */
+/* The board on its white panel; which package draws what, under the thesis: after the board on a phone. */
 .startBoard {
   display: grid;
   gap: 1rem;
@@ -21,22 +21,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-/* the credits stand under the copy and after the board, so a phone shows the board first */
-@media (min-width: 68.76em) {
-  .start {
-    grid-template-rows: auto 1fr;
-    row-gap: 1.5rem;
-  }
-
-  .startBoard {
-    grid-area: 1 / 2 / span 2;
-  }
-
-  .credits {
-    grid-area: 2 / 1;
-  }
 }
 
 /* Focus on the graphite band is signal yellow. */

@@ -2,6 +2,7 @@ import { mount } from '@reely/dommy';
 
 import { chooseLocale } from '../../i18n/locale';
 import { textsLoaded } from '../../i18n/localized';
+import { measured } from '../../measure/measures';
 import { clickButton, flushMutations, readWrites, typeInto } from '../../testing/dom.testing';
 import { dommyExamples } from './dommy.examples';
 import { DommyPage } from './dommy.page';
@@ -49,6 +50,47 @@ describe('DommyPage', () => {
     expect(host.querySelector('section#api')).toBeNull();
   });
 
+  it('puts the first demo straight after the pitch, before the actions', () => {
+    const [pitch, demo, docs] = ['h1 + p', 'main figure', 'main a[href="/dommy/docs"]'].map((selector) =>
+      host.querySelector(selector)
+    );
+
+    expect(pitch && demo && pitch.compareDocumentPosition(demo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(demo && docs && demo.compareDocumentPosition(docs) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  describe('beside other libraries', () => {
+    const rows = (): string[][] =>
+      Array.from(section(host, 'compare').querySelectorAll('tbody tr'), (row) =>
+        Array.from(row.querySelectorAll('th, td'), (cell) => cell.textContent ?? '')
+      );
+
+    it('sets each library against the same five questions', () => {
+      expect(rows().map(([name]) => name)).toEqual([
+        '@reely/dommy',
+        'React',
+        'Solid',
+        'Preact + Signals',
+        'VanJS',
+        'Lit',
+      ]);
+      expect(rows().every((row) => row.length === 6)).toBe(true);
+    });
+
+    it('gives dommy the size the build measured, and the others the versions they were measured at', () => {
+      expect(rows()[0]).toContain(measured.counterApp);
+      expect(section(host, 'compare').querySelector('caption')?.textContent).toContain('React 19.3');
+    });
+
+    it('says when not to pick dommy, and leads on to the table for React and Solid users', () => {
+      const compare = section(host, 'compare');
+
+      expect(compare.querySelector('h3')?.textContent).toBe('When not to pick dommy');
+      expect(compare.textContent).toContain('server rendering');
+      expect(compare.querySelector('a[href$="#coming-from-react-or-solid"]')).not.toBeNull();
+    });
+  });
+
   it('speaks Russian once it is chosen, with every demo left as it was built', async () => {
     const keyed = section(host, 'lists').querySelector('ol');
 
@@ -62,6 +104,7 @@ describe('DommyPage', () => {
       'Размер и скорость'
     );
     expect(section(host, 'lists').querySelector('ol')).toBe(keyed);
+    expect(section(host, 'compare').querySelector('h3')?.textContent).toBe('Когда dommy не стоит выбирать');
     expect(document.title).toBe('@reely/dommy: настоящий DOM, одна запись на изменение');
   });
 

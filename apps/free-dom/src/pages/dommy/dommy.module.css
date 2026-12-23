@@ -97,22 +97,10 @@
   color: var(--code-text);
 }
 
-.numbers a:not(.primary, .secondary) {
+.numbersNote a {
   color: var(--asphalt);
   font-weight: 700;
   text-underline-offset: 0.2em;
-}
-
-.secondary {
-  padding: 0.35rem 0;
-  border-bottom: 2px solid var(--slate);
-  color: var(--asphalt);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.secondary:hover {
-  border-bottom-color: var(--signal);
 }
 
 /* Focus on the graphite band is signal yellow; the demo panel keeps the page's graphite ring. */
@@ -122,13 +110,16 @@
 }
 
 @media (max-width: 45em) {
+  .startDemo output {
+    font-size: 3rem;
+  }
+
+  .startDemo button {
+    padding: 0.6rem 1.25rem;
+    font-size: 1.75rem;
+  }
+
   .times th {
     font-size: 0.9375rem;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .secondary {
-    transition: border-color 120ms ease-out;
   }
 }

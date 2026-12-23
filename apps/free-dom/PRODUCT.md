@@ -12,7 +12,7 @@ JavaScript and TypeScript developers who meet reely on npm, GitHub or in a talk 
 
 ## Product Purpose
 
-The site is the home and documentation of reely, a family of small TypeScript packages with no dependencies, all on equal terms: `@reely/dommy` (DOM from tag factories and JSX, bound to signals), `@reely/signals`, `@reely/dommy-kit`, `@reely/basics`, `@reely/state-machine`, `@reely/emitter`, `@reely/queue`, `@reely/simple-store`, `@reely/async`, `@reely/colors`, `@reely/strings`, `@reely/logger`. It has a landing page that shows the packages working together and lets a visitor find theirs; a page per package (why it exists, a live example, install, its exports); dommy's documentation by topic and "reely evolution", the same UI rebuilt step by step; games, whole small apps built with the packages (the memory game, after the RS School task); and labs, the experiments around reely with their verdicts. Success: a developer leaves the landing page for the page of a package that solves their problem, and can use it after reading that page.
+The site is the home and documentation of reely, a family of small TypeScript packages with no dependencies, each usable alone: `@reely/dommy` (DOM from tag factories and JSX, bound to signals), `@reely/signals`, `@reely/dommy-kit`, `@reely/basics`, `@reely/state-machine`, `@reely/emitter`, `@reely/queue`, `@reely/simple-store`, `@reely/async`, `@reely/colors`, `@reely/strings`, `@reely/logger`. It has a landing page that shows the packages working together and lets a visitor find theirs; a page per package (why it exists, a live example, install, its exports); dommy's documentation by topic and "reely evolution", the same UI rebuilt step by step; games, whole small apps built with the packages (the memory game, after the RS School task); and labs, the experiments around reely with their verdicts. Success: a developer leaves the landing page for the page of a package that solves their problem, and can use it after reading that page.
 
 ## Positioning
 
@@ -37,7 +37,7 @@ Small packages that each do one thing for a consumer who uses no other `@reely` 
 
 ## Brand Commitments
 
-- The name on the site is reely; users install its packages, `@reely/<package>`, each on its own. No package is the main one. "free-dom" is only the app's name inside the repo and does not appear as a brand.
+- The name on the site is reely; users install its packages, `@reely/<package>`, each on its own. The home page leads with why to pick `@reely/dommy`, the package the others serve; every package is still usable alone and gets the same plate. "free-dom" is only the app's name inside the repo and does not appear as a brand.
 - Author: JsPowWow; source at https://github.com/JsPowWow/reely.
 - Voice: plain and precise, like a good engineer explaining their own code to a teammate.
 - The visual world is a race-timing screen: asphalt ground, graphite ink, signal yellow and flag red, a condensed display face. The stories vary: a race, AI::Race's, is told in two or three places only (the landing board, a pit crew, the start lights); every other example is a frontend developer's working day (a cart, a checkout log, analytics trackers, toasts, an order total, reader settings, a retried request), never one story told everywhere. A race is told plainly: positions, names and times, no laps, sectors or splits on the landing page.

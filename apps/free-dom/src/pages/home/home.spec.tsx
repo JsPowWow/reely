@@ -2,6 +2,8 @@ import { mount } from '@reely/dommy';
 
 import { chooseLocale } from '../../i18n/locale';
 import { textsLoaded } from '../../i18n/localized';
+import { measured } from '../../measure/measures';
+import band from '../../site/band.module.css';
 import { HomePage } from './home.page';
 
 import css from './home.module.css';
@@ -22,18 +24,30 @@ describe('HomePage', () => {
     chooseLocale('en');
   });
 
-  it('says what reely is, beside a live board', () => {
-    expect(host.querySelector('h1')?.textContent).toBe('reely — small TypeScript packages, no dependencies');
+  it('says why to pick dommy, beside a live board', () => {
+    expect(host.querySelector('h1')?.textContent).toBe('Signals wired straight to real DOM.');
+    expect(host.querySelector('h1 + p')?.textContent).toContain('No virtual DOM, no compiler plugin');
+    expect(host.querySelector('h1 + p')?.textContent).toContain(`${measured.jsxApp} gzip`);
     expect(host.querySelector('[role="table"]')?.getAttribute('aria-label')).toBe('Standings of a simulated race');
     expect(document.title).toBe('reely: small TypeScript packages, no dependencies');
   });
 
-  it('leads to the packages, with what the build measured of them all', () => {
-    const facts = Array.from(host.querySelectorAll('main dl dd'), (fact) => fact.textContent);
+  it('leads to dommy, to how it compares and to the packages, with what the build measured', () => {
+    const facts = Array.from(host.querySelectorAll(`main .${band.facts} dd`), (fact) => fact.textContent);
 
-    expect(host.querySelector('a[href="#packages"]')?.textContent).toBe('Find your package');
-    expect(facts.slice(0, 2)).toEqual(['13', '0']);
-    expect(facts[2]).toMatch(/^\d\.\d kB$/);
+    expect(host.querySelector('main a[href="/dommy"]')?.textContent).toBe('See @reely/dommy');
+    expect(host.querySelector('main a[href="/dommy#compare"]')?.textContent).toBe('Compare with React, Solid and Lit');
+    expect(host.querySelector('a[href="#packages"]')?.textContent).toBe('All packages');
+    expect(facts).toEqual([measured.jsxApp, '0', '13']);
+  });
+
+  it('comes to the live board straight after the claim, before the figures and the actions', () => {
+    const [claim, board, figures] = ['h1 + p', '[role="table"]', `main .${band.facts}`].map((selector) =>
+      host.querySelector(selector)
+    );
+
+    expect(claim && board && claim.compareDocumentPosition(board) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(board && figures && board.compareDocumentPosition(figures) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('names the packages that draw the board, each leading to its plate', () => {
@@ -113,7 +127,7 @@ describe('HomePage', () => {
     chooseLocale('ru');
     await textsLoaded();
 
-    expect(host.querySelector('h1')?.textContent).toBe('reely — небольшие пакеты на TypeScript без зависимостей');
+    expect(host.querySelector('h1')?.textContent).toBe('Сигналы — прямо в настоящий DOM.');
     expect(host.querySelector('#packages h2')?.textContent).toBe('Пакеты');
     expect(host.querySelector('#packages h3')?.textContent).toBe('Слой 1');
   });

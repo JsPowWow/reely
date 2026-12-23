@@ -15,18 +15,6 @@
   line-height: 1.2;
 }
 
-.link {
-  padding: 0.35rem 0;
-  border-bottom: 2px solid var(--slate);
-  color: var(--asphalt);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.link:hover {
-  border-bottom-color: var(--signal);
-}
-
 /* On asphalt, under the example's claim: the way on into dommy's docs. */
 .inDocs {
   justify-self: start;
@@ -81,8 +69,7 @@
   text-underline-offset: 0.2em;
 }
 
-.facts :focus-visible,
-.link:focus-visible {
+.facts :focus-visible {
   outline-color: var(--signal);
   outline-offset: 3px;
 }
@@ -113,8 +100,17 @@
   white-space: pre-wrap;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .link {
-    transition: border-color 120ms ease-out;
+/* Phones: the sheet is tighter, so the first example comes sooner. */
+@media (max-width: 45em) {
+  .name {
+    font-size: 2.75rem;
+  }
+
+  .facts > div {
+    padding: 0.4rem 0;
+  }
+
+  .facts dd {
+    font-size: 1.5rem;
   }
 }

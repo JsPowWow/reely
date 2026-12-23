@@ -17,6 +17,7 @@ export const kB = (bytes: number): string => `${(bytes / 1000).toFixed(1)} kB`;
  * built in the repo, when the site is built. Speed is not quoted: the docs time it in the reader's browser.
  */
 export const measured = {
+  counterApp: kB(bundles.counterApp),
   signalsOnly: kB(bundles.signalsOnly),
   jsxApp: kB(bundles.jsxApp),
   wholePackage: kB(packages.dommy.gzipBytes),

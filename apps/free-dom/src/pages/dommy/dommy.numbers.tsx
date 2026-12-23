@@ -38,13 +38,13 @@ export const DommyNumbers = (): Node => (
         <a className={css.primary} href={sitePaths.docs}>
           {() => siteText().openDocs}
         </a>
-        <a className={css.secondary} href={sitePaths.evolution}>
+        <a className={band.link} href={sitePaths.evolution}>
           {() => dommyText().numbers.stepByStep}
         </a>
-        <a className={css.secondary} href={sitePaths.dommyApi}>
+        <a className={band.link} href={sitePaths.dommyApi}>
           {() => siteText().reference.link}
         </a>
-        <a className={css.secondary} href='https://github.com/JsPowWow/reely'>
+        <a className={band.link} href='https://github.com/JsPowWow/reely'>
           {() => dommyText().numbers.github}
         </a>
       </div>

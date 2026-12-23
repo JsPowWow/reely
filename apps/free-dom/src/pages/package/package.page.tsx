@@ -64,10 +64,10 @@ export const PackagePage = ({ name }: { name: PagedPackage }): Node => {
             <p className={band.pitch}>{() => packagesText().why[name]}</p>
             <div className={band.actions}>
               <InstallLine name={name} />
-              <a className={css.link} href={readmeHref(name)}>
+              <a className={band.link} href={readmeHref(name)}>
                 {() => packageText().readme}
               </a>
-              <a className={css.link} href={npmHref(name)}>
+              <a className={band.link} href={npmHref(name)}>
                 {() => packageText().npm}
               </a>
             </div>
