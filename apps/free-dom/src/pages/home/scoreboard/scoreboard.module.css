@@ -93,6 +93,8 @@
   background: var(--dot, transparent);
 }
 
+/* flex, so the time's tiles sit on the row's line and not on a text baseline */
 .end {
+  display: flex;
   justify-self: end;
 }
