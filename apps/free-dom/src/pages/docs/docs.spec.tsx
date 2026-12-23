@@ -9,14 +9,20 @@ import { StopwatchSlot } from './demos/stopwatch';
 import { DocsPage } from './docs.page';
 import { docTopics } from './docs.topics';
 
+// every page is mounted and disposed after its test, so no demo timer writes into a torn-down document
+const disposers: VoidFunction[] = [];
+
 const renderPage = (slug?: string): Element => {
   const host = document.createElement('div');
-  host.append(DocsPage({ slug }));
+  disposers.push(mount(host, () => <DocsPage slug={slug} />));
   return host;
 };
 
 describe('docs', () => {
-  afterEach(() => chooseLocale('en'));
+  afterEach(() => {
+    disposers.splice(0).forEach((dispose) => dispose());
+    chooseLocale('en');
+  });
 
   it('has a unique slug for every topic', () => {
     const slugs = docTopics.map((topic) => topic.slug);

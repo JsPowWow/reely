@@ -258,9 +258,13 @@ describe('evolution', () => {
       return ids.map((id) => page.querySelector(`#${id}`)?.textContent).join('. ');
     };
 
+    // every page is mounted and disposed after its test, so no demo timer outlives it
+    const disposers: VoidFunction[] = [];
+    afterEach(() => disposers.splice(0).forEach((dispose) => dispose()));
+
     const renderPage = (slug?: string): Element => {
       const host = document.createElement('div');
-      host.append(EvolutionPage({ slug }));
+      disposers.push(mount(host, () => <EvolutionPage slug={slug} />));
       return host;
     };
 
