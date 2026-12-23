@@ -4,6 +4,7 @@ const en = {
   nav: { label: 'Site', packages: 'Packages', games: 'Games', labs: 'Labs' },
   dommyNav: { overview: 'Overview', docs: 'Docs', evolution: 'Evolution', api: 'API' },
   language: { label: 'Language' },
+  skip: 'Skip to content',
   pager: { previous: 'Previous', next: 'Next' },
   openDocs: 'Open the docs',
   seePackages: 'See the packages',

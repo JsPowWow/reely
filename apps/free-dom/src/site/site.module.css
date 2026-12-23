@@ -1,4 +1,21 @@
 /* The timing screen's top strip: graphite, with the current part of the site marked in signal yellow. */
+/* Out of sight until a keyboard reaches it, the first stop on every page. */
+.skip {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 10;
+  padding: 0.5rem 0.9rem;
+  background: var(--signal);
+  color: var(--asphalt);
+  font-weight: 700;
+  transform: translateY(-200%);
+}
+
+.skip:focus-visible {
+  transform: none;
+}
+
 .header {
   display: flex;
   flex-wrap: wrap;
