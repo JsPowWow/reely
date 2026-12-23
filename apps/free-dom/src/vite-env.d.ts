@@ -18,9 +18,27 @@ declare module 'virtual:measures' {
         readonly gzipBytes: number;
         readonly uses: readonly string[];
         readonly outside: readonly string[];
-        readonly exports: readonly string[];
       }
     >
   >;
   export const bundles: Readonly<Record<string, number>>;
+}
+
+// Repeats `ReferenceEntry`; `reference/references.ts` assigns it to the site's own type.
+declare module 'virtual:reference' {
+  export const references: Readonly<
+    Record<
+      string,
+      readonly {
+        readonly name: string;
+        readonly kind: 'value' | 'type';
+        readonly signatures: readonly string[];
+        readonly summary: string;
+        readonly deprecated: boolean;
+        readonly source: string;
+        readonly entry: string;
+        readonly family: string;
+      }[]
+    >
+  >;
 }
