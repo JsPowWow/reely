@@ -4,6 +4,7 @@ import { DemoWithSource } from '../../demo/demo.with.source';
 import { MutationMeter } from '../../demo/mutation.meter';
 import { Localized } from '../../i18n/localized.view';
 import { measured } from '../../measure/measures';
+import { ApiReference } from '../../reference/api.reference';
 import band from '../../site/band.module.css';
 import exampleCss from '../../site/example.module.css';
 import { sitePaths } from '../../site/site.paths';
@@ -51,6 +52,9 @@ export const DommyPage = (): Node => {
                 {() => siteText().openDocs}
               </a>
               <code className={band.install}>npm i @reely/dommy</code>
+              <a className={css.secondary} href='#api'>
+                {() => siteText().reference.link}
+              </a>
             </div>
             <p className={band.builtWith}>{() => dommyText().builtWith}</p>
           </div>
@@ -101,6 +105,7 @@ export const DommyPage = (): Node => {
             </div>
           </div>
         </section>
+        <ApiReference name='dommy' />
       </main>
     </>
   );

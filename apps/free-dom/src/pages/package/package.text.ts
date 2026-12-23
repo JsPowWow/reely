@@ -13,8 +13,6 @@ const en = {
   npm: 'See it on npm',
   console: 'What reached the console',
   inDommyDocs: 'See them drive the DOM in dommy’s docs',
-  exports: 'What it exports',
-  exportsNote: 'The values you can import; its types are in the README.',
   examples: {
     basics: {
       title: 'One tracker blocked, the order still counted',
