@@ -121,4 +121,14 @@ describe('createElement: reactive bindings', () => {
       expect(cell.style.getPropertyValue('--flip')).toBe('90deg');
     });
   });
+
+  // the pitfall the README warns of: a signal turns into its value without being subscribed to
+  it('freezes a signal interpolated in a template string, in a getter too', () => {
+    const laps = signal(5);
+    const cell = createElement('td', null, `${laps} `, () => `${laps} `, () => `${laps.value} `, laps);
+
+    laps.value = 6;
+
+    expect(cell.textContent).toBe('5 5 6 6');
+  });
 });
