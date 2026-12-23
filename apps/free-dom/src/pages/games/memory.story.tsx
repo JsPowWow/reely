@@ -2,6 +2,7 @@ import { Await } from '@reely/dommy';
 
 import { SourceView } from '../../demo/source.view';
 import { Localized } from '../../i18n/localized.view';
+import { sitePaths } from '../../site/site.paths';
 import { gamesText, memoryChapters } from './games.text';
 import { MachineDiagram } from './memory/memory.diagram';
 import { LayersDiagram } from './memory/memory.layers';
@@ -41,6 +42,15 @@ export const MemoryStory = ({ sources }: { sources: Promise<typeof Sources> }): 
           <Localized view={() => gamesText().story.Lede} />
         </p>
       </header>
+      <nav className={css.index} aria={{ ariaLabel: () => gamesText().chapterIndex }}>
+        <ul>
+          {memoryChapters.map((id) => (
+            <li>
+              <a href={`${sitePaths.memory}#${id}`}>{() => gamesText().story.chapters[id].title}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
       {memoryChapters.map((id) => (
         <section id={id} className={css.chapter} aria={{ ariaLabelledby: `${id}-title` }}>
           <h3 id={`${id}-title`} className={css.chapterTitle}>

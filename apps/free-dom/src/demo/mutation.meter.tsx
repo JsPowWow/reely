@@ -132,10 +132,12 @@ interface MutationMeterProps {
   children?: ReelyNode;
   /** Told the source lines of the element pointed at or just changed, for the listing beside the demo. */
   pointed?: Pointed;
+  /** The write board stands beside the demo where the page is wide, and in one compact row under it elsewhere. */
+  beside?: boolean;
 }
 
 /** Wraps a demo: counts its first-render nodes and its DOM writes by kind, flashes and announces each change. */
-export const MutationMeter = ({ children, pointed }: MutationMeterProps): HTMLElement => {
+export const MutationMeter = ({ children, pointed, beside = false }: MutationMeterProps): HTMLElement => {
   const totals = countSignals();
   const deltas = countSignals();
   const announcement = signal('');
@@ -180,7 +182,7 @@ export const MutationMeter = ({ children, pointed }: MutationMeterProps): HTMLEl
     );
 
   return figure(
-    { className: css.meter },
+    { className: beside ? `${css.meter} ${css.beside}` : css.meter },
     stage,
     figcaption(
       { className: css.readouts },

@@ -25,15 +25,15 @@ export const MemoryPage = (): Node => {
     <>
       <SiteHeader current='games' />
       <main>
-        <section className={`${band.start} ${band.startTop} ${css.start}`} aria={{ ariaLabelledby: 'memory-title' }}>
+        <section className={`${band.start} ${css.start}`} aria={{ ariaLabelledby: 'memory-title' }}>
           <div className={`${band.startCopy} ${css.intro}`}>
-            <h1 id='memory-title' className={band.title}>
+            <h1 id='memory-title' className={css.title}>
               {() => gamesText().title}
             </h1>
-            <p className={band.pitch}>{() => gamesText().pitch}</p>
+            <p className={css.pitch}>{() => gamesText().pitch}</p>
           </div>
           <div className={css.play}>
-            <MutationMeter>
+            <MutationMeter beside>
               <MemoryGame />
             </MutationMeter>
           </div>
