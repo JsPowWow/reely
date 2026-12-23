@@ -269,6 +269,18 @@ A function child renders text; to switch between nodes, use `Show` or `Keyed`. T
 | `dangerouslySetInnerHTML`, `innerHTML` | No prop: children are the content, `elementRef` reaches the element |
 | `items.map(…)` with `key` | [`<For each={items} by={…}>`](#lists); `key` is ignored |
 | `when={count > 0}` (Solid) | `when={() => count.value > 0}`: a signal or a getter, not a boolean |
+| `{count()}` stays live (Solid's compiler wraps it) | No compiler: `{count()}` is read once. Write `{count}` or `{() => count()}` |
+| Props are tracked getters; do not destructure (Solid) | Props are plain values: destructure freely, and pass the signal or a getter, not its value, to keep a prop live |
+| `<Switch>`/`<Match>`, `<Index>` (Solid) | `Keyed` over the case, or nested `Show`; `For` with its `index()` getter |
+| `<Suspense>` (Solid) | [`Await`](#async) around the one promise, or `Promise.all` |
+
+Not in dommy, by choice, with what to use instead:
+
+- **Context** (`createContext`, `useContext`): pass a prop, or import a signal from a module.
+- **Error boundary**: `catch` on `Await` and `Router`. Everything else rethrows to the write that caused it, see [Errors](#errors).
+- **Portal**: `onCleanup(mount(layer, () => <Toast />))` in a component renders into another parent and is released with the component.
+- **Store** (`createStore`, nested proxies): a signal per field that changes alone, `computed` for what derives from them, a new object for a changed item.
+- **SSR and hydration**: dommy renders in the browser only.
 
 ## Lists
 

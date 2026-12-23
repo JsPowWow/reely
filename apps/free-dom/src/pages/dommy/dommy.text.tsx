@@ -91,7 +91,7 @@ const en = {
       'You need a stable 1.0 API: dommy is 0.x, and a minor release may change it.',
       'Your users run browsers older than Chrome 116, Firefox 124 or Safari 17.4.',
     ],
-    readme: 'Coming from React or Solid: what is named differently',
+    readme: 'Coming from React or Solid: what is named differently, and what to use for what dommy lacks',
   },
   numbers: {
     title: 'Size and speed',
