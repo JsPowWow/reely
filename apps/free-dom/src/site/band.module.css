@@ -76,6 +76,22 @@
   gap: 0.35rem;
 }
 
+/* The install line and its copy button, on the graphite band. */
+.installBox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  --copy-ink: var(--code-text);
+  --copy-rule: var(--slate);
+  --copy-hover-ink: var(--asphalt);
+  --copy-hover-rule: var(--signal);
+}
+
+.installBox button:focus-visible {
+  outline-color: var(--signal);
+}
+
 /* An install line is code: mono, selected whole by one click. */
 .install {
   padding: 0.7rem 0.9rem;

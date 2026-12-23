@@ -7,6 +7,7 @@ const en = {
   pager: { previous: 'Previous', next: 'Next' },
   openDocs: 'Open the docs',
   seePackages: 'See the packages',
+  copy: { copy: 'Copy', done: 'Copied', code: 'Copy the code', command: 'Copy the install command' },
   notFound: {
     documentTitle: 'Not found | reely',
     title: (pathname: string): string => `There is no page at ${pathname}`,

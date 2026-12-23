@@ -4,6 +4,8 @@ import type { Nullable } from '@reely/utils';
 import { hasSome, isNil, isSomeFunction } from '@reely/utils';
 
 import { lineText, listingOf } from '../highlight/source.regions';
+import { CopyButton } from '../site/copy.button';
+import { siteText } from '../site/site.text';
 import { demoText } from './demo.text';
 import { watchBeyond } from './source.beyond';
 import { collapsedWindow } from './source.collapse';
@@ -179,10 +181,14 @@ export const SourceView = ({ source, caption, previous, pointed, fold = false }:
   );
   return div(
     { className: css.sourcePanel },
-    p(
-      { className: css.sourceCaption },
-      span({ id: titleId, className: 'visually-hidden' }, () => demoText().source.title),
-      span({ id: captionId }, caption)
+    div(
+      { className: css.sourceHead },
+      p(
+        { className: css.sourceCaption },
+        span({ id: titleId, className: 'visually-hidden' }, () => demoText().source.title),
+        span({ id: captionId }, caption)
+      ),
+      CopyButton({ text: () => lines.join('\n'), label: () => siteText().copy.code })
     ),
     isNil(pointed) ? listing : framed(listing, watchBeyond(rows, litLines, folded), () => (expanded.value = true)),
     hasSome(shut) && disclosure(expanded, listingId, lines.length)

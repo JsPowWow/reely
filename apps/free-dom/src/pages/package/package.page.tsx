@@ -6,6 +6,7 @@ import { kB, packages } from '../../measure/measures';
 import { ApiReference } from '../../reference/api.reference';
 import band from '../../site/band.module.css';
 import exampleCss from '../../site/example.module.css';
+import { InstallLine } from '../../site/install.line';
 import { packagesText } from '../../site/packages.text';
 import { SiteHeader } from '../../site/site.header';
 import { sitePackages } from '../../site/site.packages';
@@ -62,7 +63,7 @@ export const PackagePage = ({ name }: { name: PagedPackage }): Node => {
             </h1>
             <p className={band.pitch}>{() => packagesText().why[name]}</p>
             <div className={band.actions}>
-              <code className={band.install}>npm i @reely/{name}</code>
+              <InstallLine name={name} />
               <a className={css.link} href={readmeHref(name)}>
                 {() => packageText().readme}
               </a>

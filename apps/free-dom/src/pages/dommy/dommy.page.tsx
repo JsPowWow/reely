@@ -2,15 +2,15 @@ import { effect } from '@reely/dommy';
 
 import { DemoWithSource } from '../../demo/demo.with.source';
 import { MutationMeter } from '../../demo/mutation.meter';
-import { Localized } from '../../i18n/localized.view';
-import { measured } from '../../measure/measures';
 import band from '../../site/band.module.css';
 import exampleCss from '../../site/example.module.css';
+import { InstallLine } from '../../site/install.line';
 import { sitePaths } from '../../site/site.paths';
 import { siteText } from '../../site/site.text';
 import { LikeButton } from '../docs/demos/like.button';
 import { dommyExamples } from './dommy.examples';
 import { DommyHeader } from './dommy.header';
+import { DommyNumbers } from './dommy.numbers';
 import { dommyText } from './dommy.text';
 
 import css from './dommy.module.css';
@@ -50,7 +50,7 @@ export const DommyPage = (): Node => {
               <a className={css.primary} href={sitePaths.docs}>
                 {() => siteText().openDocs}
               </a>
-              <code className={band.install}>npm i @reely/dommy</code>
+              <InstallLine name='dommy' />
               <a className={css.secondary} href={sitePaths.dommyApi}>
                 {() => siteText().reference.link}
               </a>
@@ -66,47 +66,7 @@ export const DommyPage = (): Node => {
         {dommyExamples.map((example) => (
           <Example example={example} />
         ))}
-        <section id='numbers' className={css.numbers} aria={{ ariaLabelledby: 'numbers-title' }}>
-          <div className={css.numbersInner}>
-            <h2 id='numbers-title' className={css.numbersTitle}>
-              {() => dommyText().numbers.title}
-            </h2>
-            <table className={css.times}>
-              <caption className={css.timesCaption}>{() => dommyText().numbers.caption}</caption>
-              <tbody>
-                <tr>
-                  <th scope='row'>{() => dommyText().numbers.signalsOnly}</th>
-                  <td>{measured.signalsOnly}</td>
-                </tr>
-                <tr>
-                  <th scope='row'>{() => dommyText().numbers.jsxApp}</th>
-                  <td>{measured.jsxApp}</td>
-                </tr>
-                <tr>
-                  <th scope='row'>{() => dommyText().numbers.wholePackage}</th>
-                  <td>{measured.wholePackage}</td>
-                </tr>
-              </tbody>
-            </table>
-            <p className={css.numbersNote}>
-              <Localized view={() => dommyText().numbers.Note} />
-            </p>
-            <div className={band.actions}>
-              <a className={css.primary} href={sitePaths.docs}>
-                {() => siteText().openDocs}
-              </a>
-              <a className={css.secondary} href={sitePaths.evolution}>
-                {() => dommyText().numbers.stepByStep}
-              </a>
-              <a className={css.secondary} href={sitePaths.dommyApi}>
-                {() => siteText().reference.link}
-              </a>
-              <a className={css.secondary} href='https://github.com/JsPowWow/reely'>
-                {() => dommyText().numbers.github}
-              </a>
-            </div>
-          </div>
-        </section>
+        <DommyNumbers />
       </main>
     </>
   );
