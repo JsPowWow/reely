@@ -58,7 +58,6 @@ Always use `npx nx` to run tasks to benefit from caching and dependency graph aw
 ### Release & Publishing
 - **Dry run release**: `npx nx release --dry-run`
 - **Perform release**: `npx nx release` (versions and tags)
-- **Local Registry**: `npx nx local-registry` (starts Verdaccio)
 
 ## 📐 Development Conventions
 
