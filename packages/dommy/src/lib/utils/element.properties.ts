@@ -8,6 +8,7 @@ import { hasStylesAttribute, setStyleAttributes } from './attributes/element.sty
 import { applyValue } from './element.bindings';
 import { addEventListenerHandler, isEventListenerHandler, toEventType } from './element.listeners';
 import { assignProperty } from './element.property';
+import { keepChoice } from './element.select';
 
 import type { DOMElementFactoryOptionsProps, HtmlElementTag, DommyElement } from '../types/dommy.types';
 
@@ -85,7 +86,14 @@ export const assignLiveProperties =
     if (isKeyValueObject(maybeProps)) {
       for (const [property, value] of Object.entries(maybeProps)) {
         if (isLiveProperty(element, property)) {
-          applyValue(value, (current) => assignProperty(element, property, current));
+          let latest: unknown;
+          applyValue(value, (current) => {
+            latest = current;
+            assignProperty(element, property, current);
+          });
+          if (isInstanceOf(HTMLSelectElement, element) && (property === 'value' || property === 'selectedIndex')) {
+            keepChoice(element, () => assignProperty(element, property, latest), !isSomeFunction(value));
+          }
         }
       }
     }
