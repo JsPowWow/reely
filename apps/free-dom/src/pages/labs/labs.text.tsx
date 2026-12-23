@@ -139,9 +139,9 @@ const en = {
           </p>
           <h3>Verdict</h3>
           <p>
-            The push-pull graph, now <code>@reely/signals</code> (it has grown about 40 B since): a model a reader can
+            The push-pull graph, now <code>@reely/signals</code> (it has grown about 130 B since, most of it to allocate less): a model a reader can
             look up, and the fastest on what a scoreboard does (many point writes, rows that come and go, batches), for
-            about 300 B more than act. The other two stay in the lab, still held to the same public specs, with the
+            about 300 B more than act in the lab. The other two stay in the lab, still held to the same public specs, with the
             bench that timed them. <a href={labSource('signal-cores')}>The lab and its bench</a>.
           </p>
         </>
