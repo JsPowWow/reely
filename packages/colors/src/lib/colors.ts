@@ -154,6 +154,7 @@ export function lighten(color: string, percent: number): string {
 
 const hexPattern = /^#?([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/;
 
+/** Whether `color` is a string of 3 or 6 hex digits, with or without `#`. */
 export function isValidHex(color: unknown): color is string {
     if (typeof color !== 'string') return false;
     return hexPattern.test(color);

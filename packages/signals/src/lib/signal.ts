@@ -7,6 +7,7 @@ import type { ReactiveValue, SignalOptions } from './reelx.core';
 
 export { batch, untracked, type ReactiveValue, type SignalOptions } from './reelx.core';
 
+/** A writable value that effects and computeds follow: call it or read `value` to subscribe. */
 export interface Signal<T> {
   (): T;
   get value(): T;
@@ -19,6 +20,7 @@ export interface Signal<T> {
   peek(): T;
 }
 
+/** A read-only value derived from signals: call it or read `value` to subscribe. */
 export interface Computed<T> {
   (): T;
   get value(): T;
