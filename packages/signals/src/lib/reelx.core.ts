@@ -205,7 +205,12 @@ abstract class Computation<T> {
     const outerRunning = setRunning(this);
     let next: Outcome<T>;
     try {
-      next = { threw: false, value: fn() };
+      const value = fn();
+      // an effect returns nothing: its every run shares one outcome
+      next =
+        value === undefined && current?.threw === false && current.value === undefined
+          ? current
+          : { threw: false, value };
     } catch (error) {
       next = { threw: true, value: error };
     }
@@ -225,9 +230,9 @@ abstract class Computation<T> {
   }
 
   private sourceChanged(): boolean {
-    for (const [source, { version }] of this.sources) {
+    for (const source of this.sources.keys()) {
       source.refresh();
-      if (source.version !== version) {
+      if (source.version !== this.sources.get(source)?.version) {
         return true;
       }
     }
@@ -235,11 +240,11 @@ abstract class Computation<T> {
   }
 
   private dropUnread(): void {
-    for (const [source, link] of this.sources) {
+    this.sources.forEach((link, source) => {
       if (link.readIn !== this.runCount) {
         this.unlink(source);
       }
-    }
+    });
   }
 
   protected abstract onMarked(): void;
@@ -401,9 +406,11 @@ export const effect = (fn: () => void): (() => void) => {
 
 const endBatch = (): void => {
   if (--batchDepth === 0) {
-    const written = batchWrites;
-    batchWrites = [];
-    written.forEach((each) => each.forgetBatch());
+    if (batchWrites.length > 0) {
+      const written = batchWrites;
+      batchWrites = [];
+      written.forEach((each) => each.forgetBatch());
+    }
     flushSync();
   }
 };
