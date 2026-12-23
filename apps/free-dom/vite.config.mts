@@ -10,6 +10,7 @@ import { sourceOrigins } from './src/highlight/source.origins.plugin';
 import { dommyBundles } from './src/measure/measure.cases';
 import { measures } from './src/measure/measure.plugin';
 import { reference } from './src/reference/reference.plugin';
+import { fontPreload } from './src/site/font.preload';
 import { sitePackages } from './src/site/site.packages';
 
 export default defineConfig(() => ({
@@ -31,6 +32,8 @@ export default defineConfig(() => ({
         this.emitFile({ type: 'asset', fileName: 'netlify.toml', source });
       },
     },
+    // the first screen's headline face; a second preload moved nothing and cost a Russian reader more
+    fontPreload('big-shoulders-display-latin-800-normal'),
     sourceHighlight(),
     sourceOrigins(),
     measures({

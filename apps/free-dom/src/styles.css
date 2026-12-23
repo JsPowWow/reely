@@ -1,3 +1,5 @@
+@import './fonts.css';
+
 /* The race-timing world: asphalt ground, graphite ink, signal yellow, flag red. */
 :root {
   --asphalt: #e9edf1;
