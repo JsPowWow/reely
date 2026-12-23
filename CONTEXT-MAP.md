@@ -5,13 +5,12 @@
 - [signals](./packages/signals/CONTEXT.md): signals, computed values, effects and owners, without the DOM
 - [dommy](./packages/dommy/CONTEXT.md): DOM element factories, JSX runtime, signal bindings, the `Router` component
 - [router](./packages/router/CONTEXT.md): typed routes, and a router that shows the page of an address, with no framework
-- [utils](./packages/utils/CONTEXT.md): shared guards, fp (`pipe`, `Either`, `Maybe`), nullable helpers, errors, types
-- [logger](./packages/logger/CONTEXT.md): scoped logging
 - [state-machine](./packages/state-machine/CONTEXT.md): finite state machine for app logic, independent of the DOM
 - [simple-store](./packages/simple-store/CONTEXT.md): stores you subscribe to explicitly, a value or a plain object, and selections of their parts
 
 `CONTEXT.md` files are created lazily, when the first term is resolved.
-`async`, `strings`, `colors` and `apps/*` get an entry when they get a `CONTEXT.md`.
+`async`, `basics`, `colors`, `dommy-kit`, `emitter`, `logger`, `queue`, `strings`, `utils` and `apps/*` get an entry
+when they get a `CONTEXT.md`.
 
 ## Relationships
 
