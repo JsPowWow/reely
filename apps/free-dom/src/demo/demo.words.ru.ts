@@ -191,7 +191,7 @@ export const ru = {
   'Remove the coupon': 'Убрать купон',
   // logger
   'Total: {sum}': 'Итого: {sum}',
-  'Log the checkout scope': 'Писать в лог скоуп checkout',
+  'Log the checkout scope': 'Писать в лог область checkout',
   'Restore the cart': 'Восстановить корзину',
   'Work out the total': 'Посчитать итог',
   'Fail the payment': 'Уронить оплату',

@@ -480,7 +480,7 @@ const en = {
             <a href={packageHref('router')}>@reely/router</a>.
           </p>
           <p>
-            This site runs on it: every page but the home page is its own chunk, so the first visit loads about a fifth
+            This site runs on it: its pages load as separate chunks, the home page aside, so the first visit loads about a fifth
             of the code it used to.
           </p>
         </>
@@ -616,8 +616,8 @@ const en = {
             There is no error boundary. A binding that threw leaves its text as it was; a branch of <code>Show</code>{' '}
             leaves its place empty until the truthiness of <code>when</code> changes, a branch of <code>Keyed</code>{' '}
             until the next value; a <code>For</code> whose new row threw keeps the list as it was. Only{' '}
-            <code>Await</code> and <code>Router</code> take a <code>catch</code> view, for a rejected promise and for a
-            page that fails to load or to render; what a page’s bindings throw later goes to the write. For React and
+            <code>Await</code> and <code>Router</code> take a <code>catch</code> view: for a rejected promise or a result view
+            that throws, and for a page that fails to load or to render; what a page’s bindings throw later goes to the write. For React and
             Preact users: what an effect returns is ignored, so register a cleanup with <code>onCleanup</code>.
           </p>
         </>
