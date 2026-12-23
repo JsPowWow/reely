@@ -1,10 +1,13 @@
-import { effect } from '@reely/dommy';
+import { hasSome } from '@reely/basics';
+import { effect, signal } from '@reely/dommy';
+import type { Signal } from '@reely/dommy';
 
 import { boardPackages, homeText } from './home.text';
 import { Scoreboard } from './scoreboard/scoreboard';
 import { MutationMeter } from '../../demo/mutation.meter';
 import { kB, packages } from '../../measure/measures';
 import band from '../../site/band.module.css';
+import { dependenciesOf, stackLayers } from '../../site/package.layers';
 import { packagesText } from '../../site/packages.text';
 import { SiteHeader } from '../../site/site.header';
 import { sitePackages } from '../../site/site.packages';
@@ -35,10 +38,38 @@ const lightest = Math.min(...facts.map(({ gzipBytes }) => gzipBytes));
 
 const npmName = (name: string): string => `@reely/${name}`;
 
-const PackagePlate = ({ name }: { name: SitePackage }): Node => {
+const usesOf = (name: SitePackage): readonly string[] => packages[name].uses;
+const layers = stackLayers(sitePackages, usesOf);
+const standsOn = new Map(sitePackages.map((name) => [name, dependenciesOf(name, sitePackages, usesOf)]));
+
+const plateClass = (name: SitePackage, pointed: SitePackage | null): string => {
+  if (!hasSome(pointed)) {
+    return `${css.plate}`;
+  }
+  if (pointed === name) {
+    return `${css.plate} ${css.pointed}`;
+  }
+  return `${css.plate} ${standsOn.get(pointed)?.has(name) ? css.below : css.dimmed}`;
+};
+
+const PackagePlate = ({ name, pointed }: { name: SitePackage; pointed: Signal<SitePackage | null> }): Node => {
   const { version, gzipBytes, uses } = packages[name];
+  const point = (): void => {
+    pointed.value = name;
+  };
+  const leave = (): void => {
+    pointed.value = null;
+  };
   return (
-    <a id={plateId(name)} className={css.plate} href={packageHref(name)}>
+    <a
+      id={plateId(name)}
+      className={() => plateClass(name, pointed.value)}
+      href={packageHref(name)}
+      onPointerEnter={point}
+      onPointerLeave={leave}
+      onFocus={point}
+      onBlur={leave}
+    >
       <span className={css.plateHead}>
         <span className={css.name}>
           <span className={css.scope}>@reely/</span>
@@ -61,6 +92,8 @@ const PackagePlate = ({ name }: { name: SitePackage }): Node => {
 };
 
 export const HomePage = (): Node => {
+  const pointed = signal<SitePackage | null>(null);
+
   effect(() => {
     document.title = homeText().documentTitle;
   });
@@ -118,13 +151,20 @@ export const HomePage = (): Node => {
             {() => homeText().packages.title}
           </h2>
           <p className={css.packagesLead}>{() => homeText().packages.lead}</p>
-          <ul className={css.plates}>
-            {sitePackages.map((name) => (
-              <li>
-                <PackagePlate name={name} />
+          <ol className={css.layers}>
+            {layers.map((names, index) => (
+              <li className={css.layer}>
+                <h3 className={css.layerLabel}>{() => `${homeText().packages.layer} ${index + 1}`}</h3>
+                <ul className={css.plates}>
+                  {names.map((name) => (
+                    <li>
+                      <PackagePlate name={name} pointed={pointed} />
+                    </li>
+                  ))}
+                </ul>
               </li>
             ))}
-          </ul>
+          </ol>
         </section>
       </main>
     </>

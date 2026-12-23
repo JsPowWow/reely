@@ -28,7 +28,8 @@ const en = {
   },
   packages: {
     title: 'Packages',
-    lead: 'In the order they stack: each is built only on packages listed before it.',
+    lead: 'In layers: each layer is built only on the layers above it. Point at a package to see what it stands on.',
+    layer: 'Layer',
   },
 };
 

@@ -29,7 +29,7 @@
   text-underline-offset: 0.2em;
 }
 
-/* Every package on the same plate, in the order they stack. */
+/* Every package on the same plate, in layers: each built only on the layers above it. */
 .packages {
   --gutter: clamp(1rem, 4vw, 3rem);
   --measure: 80rem;
@@ -51,6 +51,36 @@
   margin: 0 0 1.25rem;
   color: var(--slate);
   font-size: 1.125rem;
+}
+
+.layers {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.layer {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem 1rem;
+}
+
+.layer + .layer {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.layerLabel {
+  margin: 0;
+  color: var(--slate);
+  font-family: var(--display);
+  font-size: 1.75rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
 .plates {
@@ -78,10 +108,22 @@
   text-decoration: none;
 }
 
-.plate:hover {
+/* no width until marked, so only the colour has to move; the focus ring keeps its own */
+.plate:not(:focus-visible) {
+  outline: 0 solid transparent;
+  outline-offset: 2px;
+}
+
+.plate:hover,
+.plate.pointed {
   border-color: var(--graphite);
 }
 
+.plate.dimmed {
+  opacity: 0.45;
+}
+
+.plate.below,
 .plate:target {
   outline: 2px solid var(--signal-ink);
   outline-offset: 2px;
@@ -89,9 +131,10 @@
 
 .plateHead {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.25rem 0.75rem;
 }
 
 .name {
@@ -99,6 +142,7 @@
   font-size: 1.75rem;
   font-weight: 800;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .scope {
@@ -107,6 +151,7 @@
 }
 
 .version {
+  margin-left: auto;
   color: var(--slate);
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
@@ -130,6 +175,7 @@
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .sizeLabel,
@@ -138,8 +184,17 @@
   font-size: 0.875rem;
 }
 
+@media (max-width: 45em) {
+  .layer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .plate {
-    transition: border-color 120ms ease-out;
+    transition:
+      border-color 120ms ease-out,
+      outline-color 120ms ease-out,
+      opacity 120ms ease-out;
   }
 }
