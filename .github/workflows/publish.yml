@@ -6,6 +6,7 @@ name: Publish
 # release pushed without tags, or a rebased copy of the commit), set here on the commit that made the
 # version. A version bumped outside a release commit is never published; a failed or skipped release
 # goes out with the next push or a manual run, and a published one never twice.
+# Each published release also gets a GitHub release with notes from `scripts/release-notes.mjs`.
 on:
   push:
     branches: [main]
@@ -21,6 +22,7 @@ jobs:
       contents: write
     outputs:
       all: ${{ steps.tags.outputs.all }}
+      tags: ${{ steps.tags.outputs.tags }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -35,6 +37,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           all=()
+          tags=()
           new_tags=()
           for manifest in packages/*/package.json; do
             read -r name version private < <(node -p "const m = require('./$manifest'); [m.name, m.version, !!m.private].join(' ')")
@@ -52,11 +55,13 @@ jobs:
               new_tags+=("$tag")
             fi
             all+=("$name")
+            tags+=("$tag")
           done
           if (( ${#new_tags[@]} )); then
             git push origin "${new_tags[@]}"
           fi
           echo "all=$(IFS=,; echo "${all[*]}")" >> "$GITHUB_OUTPUT"
+          echo "tags=${tags[*]}" >> "$GITHUB_OUTPUT"
           echo "tagged here: ${new_tags[*]:-none}"
           echo "to publish: ${all[*]:-none}"
 
@@ -99,3 +104,32 @@ jobs:
           ALL: ${{ needs.released.outputs.all }}
           NPM_CONFIG_REGISTRY: https://registry.npmjs.org/
           NPM_CONFIG_PROVENANCE: true
+
+  github-release:
+    name: GitHub releases
+    needs: [released, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # one release per published tag, its notes the package's commits since its previous release
+      - name: Create releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAGS: ${{ needs.released.outputs.tags }}
+        run: |
+          git fetch --tags --force
+          for tag in $TAGS; do
+            if gh release view "$tag" >/dev/null 2>&1; then
+              echo "$tag: release exists"
+              continue
+            fi
+            release="${tag#release/}"
+            node scripts/release-notes.mjs "$tag" |
+              gh release create "$tag" --verify-tag --title "${release%/*} ${release##*/}" --notes-file -
+          done
