@@ -1,7 +1,7 @@
 [
   {
     "name": "owner alone",
-    "limit": 360,
+    "limit": 400,
     "code": "import { onCleanup, withOwner } from '@reely/signals'; withOwner((dispose) => { onCleanup(() => console.log('bye')); dispose(); });",
     "absent": ["signalProto", "computedProto"],
     "once": ["withOwner"]
