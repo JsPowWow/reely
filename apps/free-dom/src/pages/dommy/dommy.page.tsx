@@ -1,36 +1,20 @@
 import { effect } from '@reely/dommy';
 
-import { DemoWithSource } from '../../demo/demo.with.source';
 import { MutationMeter } from '../../demo/mutation.meter';
 import band from '../../site/band.module.css';
-import exampleCss from '../../site/example.module.css';
 import { InstallLine } from '../../site/install.line';
 import { sitePaths } from '../../site/site.paths';
 import { siteText } from '../../site/site.text';
 import { LikeButton } from '../docs/demos/like.button';
+import { StartSnippet } from '../package/start.snippet';
 import { DommyCompare } from './dommy.compare';
+import { Example } from './dommy.example';
 import { dommyExamples } from './dommy.examples';
 import { DommyHeader } from './dommy.header';
 import { DommyNumbers } from './dommy.numbers';
 import { dommyText } from './dommy.text';
 
 import css from './dommy.module.css';
-
-import type { DommyExample } from './dommy.examples';
-
-const Example = ({ example }: { example: DommyExample }): Node => (
-  <section id={example.id} className={exampleCss.example} aria={{ ariaLabelledby: `${example.id}-title` }}>
-    <header className={exampleCss.exampleHeading}>
-      <h2 id={`${example.id}-title`} className={exampleCss.exampleTitle}>
-        {() => dommyText().examples[example.id].title}
-      </h2>
-      <p className={exampleCss.claim}>{() => dommyText().examples[example.id].claim}</p>
-    </header>
-    <div className={exampleCss.panels}>
-      <DemoWithSource demo={example.Demo} source={example.source} caption={example.file} />
-    </div>
-  </section>
-);
 
 export const DommyPage = (): Node => {
   effect(() => {
@@ -69,8 +53,11 @@ export const DommyPage = (): Node => {
             <p className={band.builtWith}>{() => dommyText().builtWith}</p>
           </div>
         </section>
-        {dommyExamples.map((example) => (
-          <Example example={example} />
+        {dommyExamples.map((example, index) => (
+          <>
+            <Example example={example} />
+            {index === 0 && <StartSnippet name='dommy' />}
+          </>
         ))}
         <DommyCompare />
         <DommyNumbers />

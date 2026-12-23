@@ -13,6 +13,7 @@ import { sitePackages } from '../../site/site.packages';
 import { docHref, packageHref } from '../../site/site.paths';
 import { packageExamples } from './package.examples';
 import { packageText } from './package.text';
+import { StartSnippet } from './start.snippet';
 
 import css from './package.module.css';
 
@@ -92,13 +93,16 @@ export const PackagePage = ({ name }: { name: PagedPackage }): Node => {
           </dl>
         </section>
         {examples.map((example, index) => (
-          <Example example={example}>
-            {index === 0 && dommyDocs[name] && (
-              <a className={css.inDocs} href={dommyDocs[name]}>
-                {() => packageText().inDommyDocs}
-              </a>
-            )}
-          </Example>
+          <>
+            <Example example={example}>
+              {index === 0 && dommyDocs[name] && (
+                <a className={css.inDocs} href={dommyDocs[name]}>
+                  {() => packageText().inDommyDocs}
+                </a>
+              )}
+            </Example>
+            {index === 0 && <StartSnippet name={name} />}
+          </>
         ))}
         <ApiReference name={name} />
       </main>
