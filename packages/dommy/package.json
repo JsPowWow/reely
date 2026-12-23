@@ -76,7 +76,14 @@
           "cwd": "packages/dommy"
         },
         "dependsOn": [
-          "build"
+          "build",
+          {
+            "projects": [
+              "@reely/state-machine",
+              "@reely/logger"
+            ],
+            "target": "build"
+          }
         ]
       }
     }
