@@ -70,6 +70,16 @@
           "build",
           "^build"
         ]
+      },
+      "bench": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "vitest bench --run",
+          "cwd": "packages/signals"
+        },
+        "dependsOn": [
+          "^build"
+        ]
       }
     }
   },

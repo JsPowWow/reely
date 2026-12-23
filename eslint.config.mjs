@@ -165,6 +165,11 @@ export default [
     },
   },
   {
+    // a benchmark measures, it asserts nothing
+    files: ['**/*.bench.ts'],
+    rules: { 'sonarjs/assertions-in-tests': 'off' },
+  },
+  {
     // package subpaths (`@reely/signals/testing`) resolve through `exports`, which the node import
     // resolver cannot read; typecheck resolves them, and `import-x/order` still groups them
     files: ['**/*.{ts,tsx,js,mjs}'],

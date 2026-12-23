@@ -86,6 +86,16 @@
             "target": "build"
           }
         ]
+      },
+      "bench": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "vitest bench --run",
+          "cwd": "packages/dommy"
+        },
+        "dependsOn": [
+          "^build"
+        ]
       }
     }
   },
