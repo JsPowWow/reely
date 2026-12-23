@@ -4,19 +4,27 @@ import { isNil } from '@reely/utils';
 
 // what a piece of work must release when it ends: its effects, cleanups and nested owners
 export class OwnerNode {
-  // `null` once disposed: a disposed owner holds nothing, so what it is given later goes at once
-  #cleanups: Nullable<Set<() => void>> = new Set();
+  // allocated with the first cleanup, as most owners never hold one
+  #cleanups: Nullable<Set<() => void>> = null;
+  // a disposed owner holds nothing, so what it is given later goes at once
+  #disposed = false;
 
   /** Holds `cleanup` until `owner` is disposed; a disposed owner runs it now, no owner holds nothing. */
   public static hold(owner: Nullable<OwnerNode>, cleanup: () => void): void {
     if (isNil(owner)) {
       return;
     }
-    if (isNil(owner.#cleanups)) {
+    if (owner.#disposed) {
       cleanup();
     } else {
+      owner.#cleanups ??= new Set();
       owner.#cleanups.add(cleanup);
     }
+  }
+
+  /** Whether disposing `owner` would run anything. */
+  public static holdsAny(owner: OwnerNode): boolean {
+    return hasSome(owner.#cleanups) && owner.#cleanups.size > 0;
   }
 
   /** Forgets `cleanup`, released by itself before `owner` goes. */
@@ -28,9 +36,14 @@ export class OwnerNode {
 
   /** Runs every cleanup, the last held first, even when one throws; the first error is rethrown. */
   public static dispose(owner: OwnerNode): void {
-    // reverse order of creation, like a stack of resources
-    const cleanups = [...(owner.#cleanups ?? [])].reverse();
+    const held = owner.#cleanups;
+    owner.#disposed = true;
     owner.#cleanups = null;
+    if (isNil(held)) {
+      return;
+    }
+    // reverse order of creation, like a stack of resources
+    const cleanups = [...held].reverse();
     let failure: Nullable<{ readonly error: unknown }> = null;
     for (const cleanup of cleanups) {
       try {
