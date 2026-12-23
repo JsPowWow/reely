@@ -2,7 +2,7 @@ import { hasSome } from '@reely/basics';
 import { hasProperty, isNil } from '@reely/utils';
 
 import { applyValue } from '../element.bindings';
-import { removeAttribute, setAttribute } from './element.attributes';
+import { isSafeAttributeEntry, removeAttribute, setAttribute } from './element.attributes';
 
 import type { DOMElementAria } from '../../types/attributes.types';
 import type { DommyElement } from '../../types/dommy.types';
@@ -19,9 +19,13 @@ const toAriaAttributeName = (property: string): string =>
 export const setAriaAttributes = <Element extends DommyElement>(element: Element, aria: DOMElementAria): Element => {
   for (const [property, value] of Object.entries(aria)) {
     const attributeName = toAriaAttributeName(property);
-    applyValue(value, (current) =>
-      isNil(current) ? removeAttribute(element, attributeName) : setAttribute(element, attributeName, String(current))
-    );
+    applyValue(value, (current) => {
+      if (isNil(current)) {
+        removeAttribute(element, attributeName);
+      } else if (isSafeAttributeEntry(attributeName, current)) {
+        setAttribute(element, attributeName, String(current));
+      }
+    });
   }
   return element;
 };
