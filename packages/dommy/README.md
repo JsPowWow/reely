@@ -437,6 +437,28 @@ const orders = (
 page.value = 2; // the fallback again, then page 2; a late answer for page 1 is dropped
 ```
 
+A dropped request still runs unless you cancel it. `onCleanup` in the getter runs before the next load and when the view is disposed, so abort there; the aborted rejection is dropped with the rest.
+
+```tsx
+import { Await, onCleanup, signal } from '@reely/dommy';
+
+const query = signal('');
+
+const search = (): Promise<string[]> => {
+  const controller = new AbortController();
+  onCleanup(() => controller.abort()); // register before any `await`
+  return fetch(`/api/search?q=${encodeURIComponent(query.value)}`, { signal: controller.signal }).then((response) =>
+    response.json()
+  );
+};
+
+const results = (
+  <Await promise={search} fallback={() => <p>Searching…</p>} catch={(error) => <p>{error.message}</p>}>
+    {(names) => names.join(', ')}
+  </Await>
+);
+```
+
 `promise={loadForecast}` starts the load when the view renders. A getter that throws counts as a rejection. To retry, read a signal in the getter and change it. To wait for several promises under one fallback, give `Await` their `Promise.all`.
 
 ## Mount and clean up

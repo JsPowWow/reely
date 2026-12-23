@@ -1,8 +1,8 @@
 import { isSomeFunction, reportUncaught, toErrorWithMessage } from '@reely/basics';
-import { onCleanup } from '@reely/signals';
+import { onCleanup, subscribe } from '@reely/signals';
 import { toErrorString } from '@reely/utils';
 
-import { bindValue } from '../utils/element.bindings';
+import { reportIfUnowned } from '../utils/element.unowned';
 import { createFlowSlot } from './flow.slot';
 
 import type { ReactiveValue, ReelyNode } from '../types/dommy.types';
@@ -10,7 +10,8 @@ import type { ReactiveValue, ReelyNode } from '../types/dommy.types';
 export interface AwaitProps<T> {
   /**
    * The promise, or a signal or getter of it. A getter reruns when what it reads changes: the
-   * fallback shows again and the replaced promise is dropped. A getter that throws is a rejection.
+   * fallback shows again and the replaced promise is dropped. Its `onCleanup` runs before the next
+   * run and on disposal. A getter that throws is a rejection.
    */
   promise: PromiseLike<T> | ReactiveValue<PromiseLike<T>>;
   children: (value: T) => ReelyNode;
@@ -78,7 +79,19 @@ export const Await = <T>({ promise, children, fallback, catch: renderError }: Aw
     latest += 1;
   });
   if (isSomeFunction(promise)) {
-    bindValue(() => attempt(promise), wait);
+    let waited: PromiseLike<T>;
+    reportIfUnowned();
+    // not `bindValue`: a computed owns no cleanups, so the getter runs in the effect, whose next run
+    // and disposal release what it registered
+    subscribe(
+      () => attempt(promise),
+      (pending) => {
+        if (pending !== waited) {
+          waited = pending;
+          wait(pending);
+        }
+      }
+    );
   } else {
     wait(promise);
   }
