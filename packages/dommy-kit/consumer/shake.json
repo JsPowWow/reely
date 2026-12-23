@@ -24,6 +24,23 @@
     ]
   },
   {
+    "name": "canvasFit alone",
+    "code": "import { canvasFit } from '@reely/dommy-kit'; console.log(canvasFit(document.createElement('canvas')).value.width);",
+    "absent": [
+      "persisted",
+      "throttled",
+      "debounced",
+      "media",
+      "flip",
+      "hold"
+    ],
+    "once": [
+      "canvasFit",
+      "size",
+      "listen"
+    ]
+  },
+  {
     "name": "debounced alone",
     "code": "import { debounced } from '@reely/dommy-kit'; debounced(console.log, 300)('lap');",
     "absent": [
