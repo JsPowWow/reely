@@ -1,6 +1,6 @@
 {
   "name": "@reely/emitter",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "A typed publish-subscribe channel: events by name, listeners that unsubscribe, errors that do not stop the others.",
   "keywords": [
     "event-emitter",
