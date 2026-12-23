@@ -168,7 +168,7 @@ abstract class Computation<T> {
 
   public refresh(): Outcome<T> {
     if (this.refreshing) {
-      throw new Error('reelx: a cycle of computeds, one reads itself through what it reads');
+      throw new Error('@reely/signals: a cycle of computeds, one reads itself through what it reads; remove the loop');
     }
     const current = this.outcome;
     if (hasSome(current) && !this.needsCheck && (this.linked || this.checkedAt === epoch)) {
@@ -344,7 +344,7 @@ const flushSync = (): void => {
         queue = [];
         dropped.forEach((effect) => effect.dequeue());
         throw new Error(
-          `reelx: a cycle of effects, each writes a signal another one reads (${MAX_FLUSH_WAVES} waves)`,
+          `@reely/signals: a cycle of effects, each writes a signal another one reads (${MAX_FLUSH_WAVES} waves); read what must not rerun an effect with peek(), or derive the value with computed()`,
           { cause: failure?.error }
         );
       }
