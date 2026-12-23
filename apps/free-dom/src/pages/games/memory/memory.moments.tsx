@@ -3,6 +3,7 @@ import type { ReelyNode, Signal } from '@reely/dommy';
 import type { StateMachineChange } from '@reely/state-machine';
 import { plural } from '@reely/strings';
 
+import { unmetered } from '../../../demo/mutation.meter';
 import { SourceView } from '../../../demo/source.view';
 
 import css from './memory.module.css';
@@ -94,6 +95,7 @@ export const MomentCode = ({
   const open = signal(false);
   return (
     <details
+      {...unmetered}
       className={css.code}
       onToggle={(event) => open.set(event.currentTarget.open)}
     >

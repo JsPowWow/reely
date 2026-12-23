@@ -1,6 +1,6 @@
 import { chooseLocale } from '../../i18n/locale';
 import { textsLoaded } from '../../i18n/localized';
-import { mounted, stubDialogs } from '../../testing/dom.testing';
+import { flushMutations, mounted, readWrites, stubDialogs } from '../../testing/dom.testing';
 import { MemoryPage } from './memory.page';
 
 import type { Mounted } from '../../testing/dom.testing';
@@ -43,6 +43,24 @@ describe('memory page', () => {
     expect(
       Array.from(page.host.querySelectorAll('main > section:first-child li a'), (link) => link.getAttribute('href'))
     ).toEqual(['/state-machine', '/signals', '/dommy', '/dommy-kit', '/logger']);
+  });
+
+  it('counts the game, not the code that just ran under it', async () => {
+    const page = open();
+    const writes = (): string[] => readWrites(page.host.querySelector('figure') ?? page.host).slice(1);
+    const details = page.host.querySelector('figure details');
+    await flushMutations();
+
+    details?.setAttribute('open', '');
+    details?.dispatchEvent(new Event('toggle'));
+    await vi.waitFor(() => expect(details?.querySelector('pre')).not.toBeNull());
+    await flushMutations();
+    const afterOpening = writes();
+    page.host.querySelector<HTMLButtonElement>('figure ul button')?.click();
+    await flushMutations();
+
+    expect(afterOpening).toEqual(['0', '0', '0', '0']);
+    expect(writes().some((count) => count !== '0')).toBe(true);
   });
 
   it('lists its chapters above them, each a link to its section', async () => {
