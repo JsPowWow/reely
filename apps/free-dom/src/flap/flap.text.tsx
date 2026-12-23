@@ -1,5 +1,7 @@
 import { effect, span } from '@reely/dommy';
-import { later, media } from '@reely/dommy-kit';
+import { later } from '@reely/dommy-kit';
+
+import { sharedMedia } from './media.shared';
 
 import css from './flap.text.module.css';
 
@@ -35,7 +37,7 @@ export const FlapText = ({
   width: number;
   align?: 'start' | 'end';
 }): Node => {
-  const calm = media('(prefers-reduced-motion: reduce)');
+  const calm = sharedMedia('(prefers-reduced-motion: reduce)');
   const letters = Array.from({ length: width }, () => document.createTextNode(' '));
   const tiles = letters.map((letter) => span({ className: css.tile }, letter));
 
