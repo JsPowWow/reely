@@ -422,7 +422,23 @@ const ring = (
 );
 ```
 
-`a`, `title`, `script` and `style` are HTML tags too, so they are always created as HTML elements.
+`a`, `title`, `script` and `style` are HTML tags too, so they are always created as HTML elements, inside `<svg>` as well: JSX builds a child before its parent. An HTML `<title>` there names nothing and shows no tooltip. Name a whole drawing with `aria`, and give a shape its SVG `<title>` through `elementRef`:
+
+```tsx
+const titled =
+  (text: string) =>
+  (shape: SVGElement): void => {
+    const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+    title.textContent = text;
+    shape.append(title);
+  };
+
+const standings = (
+  <svg viewBox="0 0 36 36" aria={{ role: 'img', ariaLabel: 'Race standings' }}>
+    <circle cx={18} cy={18} r={6} elementRef={titled('Comet leads')} />
+  </svg>
+);
+```
 
 ## Security
 
