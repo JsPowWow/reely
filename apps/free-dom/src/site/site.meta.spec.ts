@@ -1,33 +1,15 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import { docTopics } from '../pages/docs/docs.topics';
-import { evolutionSteps } from '../pages/evolution/evolution.steps';
+import { homeHead } from '../pages/home/home.page';
 import { siteRoutes } from '../routing/routes';
-import { pagedPackages } from './site.packages';
-import { docHref, packageHref, sitePaths, stepHref } from './site.paths';
+import { sitePages } from './site.pages';
+import { siteOrigin as origin } from './site.paths';
 
-const origin = 'https://reely-free-dom.netlify.app';
 const app = resolve(import.meta.dirname, '../..');
 const read = (file: string): string => readFileSync(resolve(app, file), 'utf8');
 
-// every route of the site has its pages here: a new one does not compile until it says which
-const pagesOf: Record<keyof typeof sitePaths, readonly string[]> = {
-  home: [sitePaths.home],
-  // a section of the home page
-  packages: [],
-  dommy: [sitePaths.dommy],
-  dommyApi: [sitePaths.dommyApi],
-  docs: [sitePaths.docs],
-  docsTopic: docTopics.map(({ slug }) => docHref(slug)),
-  evolution: [sitePaths.evolution],
-  evolutionStep: evolutionSteps.map(({ slug }) => stepHref(slug)),
-  labs: [sitePaths.labs],
-  memory: [sitePaths.memory],
-  package: pagedPackages.map(packageHref),
-  unknown: [],
-};
-const pages = Object.values(pagesOf).flat();
+const pages = sitePages.map(({ path }) => path);
 
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -46,6 +28,11 @@ describe('what a crawler or a link preview reads', () => {
       expect(await siteRoutes(page), page).toBeDefined();
     }
   }, 30_000);
+
+  // the home page's words are in the template too, for the development server
+  it('describes the home page in `index.html` as the home page does at runtime', () => {
+    expect(read('index.html')).toContain(`content="${homeHead().description}"`);
+  });
 
   it('points robots at the sitemap', () => {
     expect(read('public/robots.txt')).toContain(`Sitemap: ${origin}/sitemap.xml`);

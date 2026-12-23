@@ -1,5 +1,5 @@
 import { hasSome } from '@reely/basics';
-import { effect, signal } from '@reely/dommy';
+import { signal } from '@reely/dommy';
 import type { Signal } from '@reely/dommy';
 
 import { MutationMeter } from '../../demo/mutation.meter';
@@ -7,6 +7,7 @@ import { kB, measured, packages } from '../../measure/measures';
 import band from '../../site/band.module.css';
 import { dependenciesOf, stackLayers } from '../../site/package.layers';
 import { packagesText } from '../../site/packages.text';
+import { showHead } from '../../site/page.head';
 import { SiteHeader } from '../../site/site.header';
 import { sitePackages } from '../../site/site.packages';
 import { packageHref, sitePaths } from '../../site/site.paths';
@@ -15,6 +16,7 @@ import { Scoreboard } from './scoreboard/scoreboard';
 
 import css from './home.module.css';
 
+import type { PageHead } from '../../site/head.html';
 import type { SitePackage } from '../../site/site.packages';
 import type { Car } from './scoreboard/race';
 
@@ -88,12 +90,12 @@ const PackagePlate = ({ name, pointed }: { name: SitePackage; pointed: Signal<Si
   );
 };
 
+export const homeHead = (): PageHead => ({ title: homeText().documentTitle, description: homeText().description });
+
 export const HomePage = (): Node => {
   const pointed = signal<SitePackage | null>(null);
 
-  effect(() => {
-    document.title = homeText().documentTitle;
-  });
+  showHead(homeHead);
 
   return (
     <>

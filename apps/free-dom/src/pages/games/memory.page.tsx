@@ -1,8 +1,6 @@
-import { effect } from '@reely/dommy';
-
 import { MutationMeter } from '../../demo/mutation.meter';
 import band from '../../site/band.module.css';
-import { describePage } from '../../site/page.description';
+import { showHead } from '../../site/page.head';
 import { SiteHeader } from '../../site/site.header';
 import { packageHref } from '../../site/site.paths';
 import { gamesText, memoryPackages } from './games.text';
@@ -11,15 +9,16 @@ import { MemoryStory } from './memory.story';
 
 import css from './games.module.css';
 
+import type { PageHead } from '../../site/head.html';
+
+export const memoryHead = (): PageHead => ({ title: gamesText().documentTitle, description: gamesText().description });
+
 /** The memory game, played on a live write board, then the story of how it is built. */
 export const MemoryPage = (): Node => {
   // the game plays at once; its highlighted sources, most of the page's weight, follow in a chunk of their own
   const sources = import('./memory/memory.sources');
 
-  effect(() => {
-    document.title = gamesText().documentTitle;
-  });
-  describePage(() => gamesText().description);
+  showHead(memoryHead);
 
   return (
     <>

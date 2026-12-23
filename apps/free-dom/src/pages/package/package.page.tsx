@@ -1,4 +1,3 @@
-import { effect } from '@reely/dommy';
 import type { ReelyNode } from '@reely/dommy';
 
 import { DemoWithSource } from '../../demo/demo.with.source';
@@ -8,6 +7,7 @@ import band from '../../site/band.module.css';
 import exampleCss from '../../site/example.module.css';
 import { InstallLine } from '../../site/install.line';
 import { packagesText } from '../../site/packages.text';
+import { showHead } from '../../site/page.head';
 import { SiteHeader } from '../../site/site.header';
 import { sitePackages } from '../../site/site.packages';
 import { docHref, packageHref } from '../../site/site.paths';
@@ -17,6 +17,7 @@ import { StartSnippet } from './start.snippet';
 
 import css from './package.module.css';
 
+import type { PageHead } from '../../site/head.html';
 import type { PagedPackage } from '../../site/site.packages';
 import type { PackageExample } from './package.examples';
 
@@ -43,14 +44,17 @@ const Example = ({ example, children }: { example: PackageExample; children?: Re
   </section>
 );
 
+export const packageHead = (name: PagedPackage): PageHead => ({
+  title: `@reely/${name} | reely`,
+  description: packagesText().why[name],
+});
+
 /** A package's page: what it is for, how to install it, its measured facts, its live examples and its API. */
 export const PackagePage = ({ name }: { name: PagedPackage }): Node => {
   const { version, gzipBytes, uses } = packages[name];
   const builtOn = sitePackages.filter((used) => uses.includes(used));
   const examples = packageExamples[name];
-  effect(() => {
-    document.title = `@reely/${name} | reely`;
-  });
+  showHead(() => packageHead(name));
 
   return (
     <>
