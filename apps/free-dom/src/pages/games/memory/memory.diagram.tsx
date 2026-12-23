@@ -142,7 +142,7 @@ const Plate = ({ name, x, y, width, look, refuses }: StatePlate): Node => (
       height={plateHeight}
       rx={4}
     />
-    <text className={css.state} x={x + width / 2} y={y + 25} translate='no'>
+    <text className={css.state} x={x + width / 2} y={y + 25} lang='en'>
       {name}
     </text>
     {refuses && (
@@ -153,7 +153,7 @@ const Plate = ({ name, x, y, width, look, refuses }: StatePlate): Node => (
         text-anchor='middle'
       >
         {() => `${gamesText().game.diagram.no} `}
-        <tspan className={css.code} translate='no'>
+        <tspan className={css.code} lang='en'>
           {refuses}
         </tspan>
       </text>
@@ -177,7 +177,7 @@ const Arrow = (transition: Transition): Node => {
     <g className={quiet ? css.quiet : undefined}>
       <path className={css.edge} d={path} marker-end={`url(#${head})`} />
       <text
-        translate='no'
+        lang='en'
         className={css.event}
         x={label.x}
         y={label.y}

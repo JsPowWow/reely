@@ -1,3 +1,5 @@
+import { isInstanceOf } from '@reely/utils';
+
 import { chooseLocale } from '../i18n/locale';
 import { localized } from '../i18n/localized';
 import { chunk } from './page.chunks';
@@ -17,6 +19,7 @@ describe('a page chunk', () => {
       document.createTextNode(words())
     );
 
-    expect(page().textContent).toBe('Привет');
+    const shown = page();
+    expect(isInstanceOf(Node, shown) && shown.textContent).toBe('Привет');
   });
 });

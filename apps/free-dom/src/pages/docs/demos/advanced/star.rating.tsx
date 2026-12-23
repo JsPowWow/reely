@@ -1,5 +1,7 @@
 import { button, signal } from '@reely/dommy';
 
+import { t } from '../../../../demo/demo.words';
+
 import css from '../demos.module.css';
 
 // An element of its own, as a library would ship it: an attribute in, an event out.
@@ -9,7 +11,7 @@ class StarRating extends HTMLElement {
   private readonly marks = [1, 2, 3, 4, 5].map((star) =>
     button({
       type: 'button',
-      aria: { ariaLabel: `${star} of 5` },
+      aria: { ariaLabel: t('{star} of 5', { star }) },
       onClick: () =>
         this.dispatchEvent(new CustomEvent('rating-change', { detail: star })),
     })
@@ -50,7 +52,7 @@ export const RideRating = (): Node => {
 
   return (
     <div className={css.row}>
-      <span>Rate the ride</span>
+      <span>{t('Rate the ride')}</span>
       <star-rating
         stars={stars}
         on:rating-change={(event) => (stars.value = event.detail)}

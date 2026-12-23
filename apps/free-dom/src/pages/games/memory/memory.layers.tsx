@@ -193,7 +193,7 @@ const Code = ({
   y: number;
   className: string;
 }): Node => (
-  <text className={className} x={x} y={y} translate='no'>
+  <text className={className} x={x} y={y} lang='en'>
     {names.map((name, index) => (
       <tspan dx={index ? '0.75em' : 0}>{name}</tspan>
     ))}
@@ -328,7 +328,7 @@ export const LayersDiagram = ({ labels }: { labels: LayersLabels }): Node => (
       {ruleCode.map(([first, second], row) => (
         <g>
           <text
-            translate='no'
+            lang='en'
             className={`${css.code} ${css.onCore}`}
             x={rules.x + 16}
             y={rules.y + 54 + row * 22}
@@ -336,7 +336,7 @@ export const LayersDiagram = ({ labels }: { labels: LayersLabels }): Node => (
             {first}
           </text>
           <text
-            translate='no'
+            lang='en'
             className={`${css.code} ${css.onCore}`}
             x={rules.x + 176}
             y={rules.y + 54 + row * 22}

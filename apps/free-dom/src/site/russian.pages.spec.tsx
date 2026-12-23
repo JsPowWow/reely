@@ -13,6 +13,7 @@ import { docHref, packageHref, sitePaths, stepHref } from './site.paths';
 const addresses: readonly string[] = [
   sitePaths.home,
   sitePaths.dommy,
+  sitePaths.dommyApi,
   sitePaths.labs,
   sitePaths.memory,
   ...docTopics.map(({ slug }) => docHref(slug)),
