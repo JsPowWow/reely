@@ -100,7 +100,7 @@ export const HomePage = (): Node => {
   return (
     <>
       <SiteHeader current='home' />
-      <main>
+      <main id='main'>
         <section className={`${band.start} ${band.startTop} ${band.split}`} aria={{ ariaLabelledby: 'start-title' }}>
           <div className={band.startCopy}>
             <h1 id='start-title' className={`${band.title} ${band.titleLong}`}>

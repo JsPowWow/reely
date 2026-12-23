@@ -18,7 +18,7 @@ export const FailedPage = ({ retry = (): void => location.reload() }: FailedPage
   return (
     <>
       <SiteHeader />
-      <main className={guide.main}>
+      <main id='main' className={guide.main}>
         <header className={guide.missing}>
           <h1 className={guide.title}>{() => siteText().failed}</h1>
           <button type='button' className={guide.start} onClick={retry}>

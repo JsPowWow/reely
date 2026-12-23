@@ -20,7 +20,7 @@ export const DommyApiPage = (): Node => {
   return (
     <>
       <DommyHeader current='api' />
-      <main className={css.page}>
+      <main id='main' className={css.page}>
         <ApiReference name='dommy' page />
       </main>
     </>

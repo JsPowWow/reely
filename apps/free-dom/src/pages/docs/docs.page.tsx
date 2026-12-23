@@ -43,7 +43,7 @@ export const DocsPage = ({ slug }: { slug?: string }): Node => {
       <DommyHeader current='docs' />
       <div className={guide.guide}>
         <DocsRail topic={topic} />
-        <main className={guide.main}>
+        <main id='main' className={guide.main}>
           {isNil(topic) ? (
             <header className={guide.missing}>
               <h1 className={guide.title}>{() => docsText().missing.title(String(slug))}</h1>

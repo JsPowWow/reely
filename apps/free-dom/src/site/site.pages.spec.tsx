@@ -22,8 +22,12 @@ describe('the head of a page', () => {
       if (isNil(view)) {
         throw new Error(`No page at ${path}`);
       }
-      const dispose = mount(document.createElement('div'), view);
+      const host = document.createElement('div');
+      const dispose = mount(host, view);
       await vi.dynamicImportSettled();
+
+      // the target of the skip link, which a browser follows without its script too
+      expect(host.querySelector('main#main h1'), 'main#main h1').not.toBeNull();
 
       expect(head().title).not.toBe('');
       expect(head().description).not.toBe('');
