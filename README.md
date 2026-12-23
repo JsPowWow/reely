@@ -18,7 +18,7 @@ Small TypeScript packages with no third-party runtime dependencies, built around
 | [`@reely/signals`](packages/signals) | published | Signals, computed values and effects: a push-pull graph with owners that release what a piece of work subscribed. No DOM. |
 | [`@reely/simple-store`](packages/simple-store) | published | Two tiny stores you subscribe to explicitly: a value, and a plain object changed a few fields at a time, with selections of their parts. |
 | [`@reely/state-machine`](packages/state-machine) | published | A finite state machine with a config that reads like XState's: sync by default, async on request, one transition at a time. |
-| [`@reely/strings`](packages/strings) | published | Capitalize words and make URL slugs. |
+| [`@reely/strings`](packages/strings) | published | Capitalize words, make URL slugs and pick plural forms. |
 | [`@reely/utils`](packages/utils) | private | The monorepo's own helpers: type guards, `pipe` and `flow`, `Either` and `Maybe`, nullable helpers, errors and shared types. |
 
 The descriptions are those of each `packages/*/package.json`. Apps, none of them published: `apps/free-dom` (the docs site and dommy playground), `apps/star-battle` (a canvas game), `apps/rss-async-race`.

@@ -20,4 +20,15 @@ describe('PostSlugs (strings)', () => {
     expect(view.text()).toContain('/blog/моя-машина');
     view.dispose();
   });
+
+  it('counts the words of the address in the right form', () => {
+    const view = mounted(() => <PostSlugs />);
+
+    typeInto(view.host, 'weekend');
+    expect(view.text()).toContain('1 word in the address');
+
+    typeInto(view.host, 'a long weekend');
+    expect(view.text()).toContain('3 words in the address');
+    view.dispose();
+  });
 });

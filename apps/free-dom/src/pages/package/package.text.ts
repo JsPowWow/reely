@@ -114,7 +114,7 @@ const en = {
     strings: {
       title: 'Blog addresses from post titles',
       claim:
-        'Edit the post title. capitalize gives every word a capital, in any script, and slugify makes the address under it: spaces become hyphens, and anything but letters, digits and hyphens goes, the “!” too. Type Café or Łódź and the Latin letters lose their accents; type a title in Cyrillic and it stays Cyrillic.',
+        'Edit the post title. capitalize gives every word a capital, in any script, and slugify makes the address under it: spaces become hyphens, and anything but letters, digits and hyphens goes, the “!” too. Type Café or Łódź and the Latin letters lose their accents; type a title in Cyrillic and it stays Cyrillic. plural picks “word” or “words” for the count of them in the address.',
     },
   } satisfies Record<PagedPackage, ExampleText> & Record<string, ExampleText>,
 };

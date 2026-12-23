@@ -1,8 +1,9 @@
-import { pluralOf } from '../i18n/plural';
+import { plural } from '@reely/strings';
 
 import type { DemoText } from './demo.text';
+import type { Locale } from '../i18n/locale';
 
-const plural = pluralOf('ru');
+const language: Locale = 'ru';
 
 export const ru: DemoText = {
   meter: {
@@ -15,36 +16,52 @@ export const ru: DemoText = {
     },
     count: {
       text: (count) =>
-        `${count} ${plural(count, { one: 'правка', few: 'правки', many: 'правок', other: 'правки' })} текста`,
+        `${count} ${plural(count, { one: 'правка', few: 'правки', many: 'правок', other: 'правки' }, language)} текста`,
       attribute: (count) =>
-        `${count} ${plural(count, {
-          one: 'правка атрибута',
-          few: 'правки атрибутов',
-          many: 'правок атрибутов',
-          other: 'правки атрибутов',
-        })}`,
+        `${count} ${plural(
+          count,
+          {
+            one: 'правка атрибута',
+            few: 'правки атрибутов',
+            many: 'правок атрибутов',
+            other: 'правки атрибутов',
+          },
+          language
+        )}`,
       move: (count) =>
-        `${plural(count, { one: 'перемещён', other: 'перемещено' })} ${count} ${plural(count, {
-          one: 'узел',
-          few: 'узла',
-          many: 'узлов',
-          other: 'узла',
-        })}`,
+        `${plural(count, { one: 'перемещён', other: 'перемещено' }, language)} ${count} ${plural(
+          count,
+          {
+            one: 'узел',
+            few: 'узла',
+            many: 'узлов',
+            other: 'узла',
+          },
+          language
+        )}`,
       node: (count) =>
-        `${plural(count, { one: 'добавлен или удалён', other: 'добавлено или удалено' })} ${count} ${plural(count, {
-          one: 'узел',
-          few: 'узла',
-          many: 'узлов',
-          other: 'узла',
-        })}`,
+        `${plural(count, { one: 'добавлен или удалён', other: 'добавлено или удалено' }, language)} ${count} ${plural(
+          count,
+          {
+            one: 'узел',
+            few: 'узла',
+            many: 'узлов',
+            other: 'узла',
+          },
+          language
+        )}`,
     },
     change: (writes, total) =>
-      `Последнее изменение: ${writes.join(', ')}. С первой отрисовки ${total} ${plural(total, {
-        one: 'запись',
-        few: 'записи',
-        many: 'записей',
-        other: 'записи',
-      })} в DOM.`,
+      `Последнее изменение: ${writes.join(', ')}. С первой отрисовки ${total} ${plural(
+        total,
+        {
+          one: 'запись',
+          few: 'записи',
+          many: 'записей',
+          other: 'записи',
+        },
+        language
+      )} в DOM.`,
   },
   source: { title: 'Исходный код', line: (number) => `строка ${number}` },
   panelsLabel: 'Демо и исходный код',

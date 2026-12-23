@@ -1,14 +1,15 @@
 import { Await, Keyed, Show, signal } from '@reely/dommy';
 import type { ReelyNode, Signal } from '@reely/dommy';
 import type { StateMachineChange } from '@reely/state-machine';
+import { plural } from '@reely/strings';
 
 import { SourceView } from '../../../demo/source.view';
-import { pluralOf } from '../../../i18n/plural';
 
 import css from './memory.module.css';
 
 import type { Memory, MemoryPhase } from './memory.machine';
 import type { MemoryTable } from './memory.rules';
+import type { Locale } from '../../../i18n/locale';
 
 /** What the code panel shows: the region of the machine that ran, and why. */
 export interface CodeMoment {
@@ -21,9 +22,9 @@ export interface Moment extends CodeMoment {
   readonly status: (table: MemoryTable) => string;
 }
 
-const pluralEn = pluralOf('en');
+const language: Locale = 'en';
 export const movesOf = (count: number): string =>
-  `${count} ${pluralEn(count, { one: 'move', other: 'moves' })}`;
+  `${count} ${plural(count, { one: 'move', other: 'moves' }, language)}`;
 
 const nothingUp = (): string => 'Turn a card.';
 const upFaces = ({ deck, open }: MemoryTable): string =>

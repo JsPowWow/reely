@@ -1,9 +1,11 @@
+import { plural } from '@reely/strings';
+
 import { localized } from '../i18n/localized';
-import { pluralOf } from '../i18n/plural';
 
 import type { WriteKind } from './demo.types';
+import type { Locale } from '../i18n/locale';
 
-const plural = pluralOf('en');
+const language: Locale = 'en';
 
 const en = {
   meter: {
@@ -16,18 +18,23 @@ const en = {
     } satisfies Record<WriteKind, string>,
     /** How the announcement counts the writes of one kind. */
     count: {
-      text: (count: number): string => `${count} ${plural(count, { one: 'text edit', other: 'text edits' })}`,
+      text: (count: number): string => `${count} ${plural(count, { one: 'text edit', other: 'text edits' }, language)}`,
       attribute: (count: number): string =>
-        `${count} ${plural(count, { one: 'attribute edit', other: 'attribute edits' })}`,
-      move: (count: number): string => `${count} ${plural(count, { one: 'node moved', other: 'nodes moved' })}`,
+        `${count} ${plural(count, { one: 'attribute edit', other: 'attribute edits' }, language)}`,
+      move: (count: number): string =>
+        `${count} ${plural(count, { one: 'node moved', other: 'nodes moved' }, language)}`,
       node: (count: number): string =>
-        `${count} ${plural(count, { one: 'node added or removed', other: 'nodes added or removed' })}`,
+        `${count} ${plural(count, { one: 'node added or removed', other: 'nodes added or removed' }, language)}`,
     } satisfies Record<WriteKind, (count: number) => string>,
     change: (writes: readonly string[], total: number): string =>
-      `Last change: ${writes.join(', ')}. ${total} ${plural(total, {
-        one: 'write',
-        other: 'writes',
-      })} since the first render.`,
+      `Last change: ${writes.join(', ')}. ${total} ${plural(
+        total,
+        {
+          one: 'write',
+          other: 'writes',
+        },
+        language
+      )} since the first render.`,
   },
   source: {
     title: 'Source',
