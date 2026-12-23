@@ -1,10 +1,10 @@
-import { effect } from '@reely/dommy';
 import { hasSome, isNil } from '@reely/utils';
 import type { Nullable } from '@reely/utils';
 
 import { demoText } from '../../demo/demo.text';
 import { DemoWithSource } from '../../demo/demo.with.source';
 import guide from '../../site/guide.module.css';
+import { showHead } from '../../site/page.head';
 import { Pager } from '../../site/pager';
 import { docHref, sitePaths } from '../../site/site.paths';
 import { siteText } from '../../site/site.text';
@@ -16,11 +16,18 @@ import { docTopics } from './docs.topics';
 
 import css from './docs.module.css';
 
+import type { PageHead } from '../../site/head.html';
 import type { PagerLink } from '../../site/pager';
 import type { DocTopic } from './docs.topics';
 
 const toPagerLink = (topic: DocTopic | undefined): Nullable<PagerLink> =>
   hasSome(topic) ? { href: docHref(topic.slug), title: () => titleOf(topic) } : null;
+
+/** A topic's head, or the not-found one for a slug that names none. */
+export const topicHead = (topic: DocTopic | undefined): PageHead =>
+  isNil(topic)
+    ? { title: siteText().notFound.documentTitle, description: siteText().notFound.lead }
+    : { title: `${titleOf(topic)} | ${docsText().documentTitle}`, description: docsText().topics[topic.slug].lead };
 
 export const DocsPage = ({ slug }: { slug?: string }): Node => {
   const index = isNil(slug) ? 0 : docTopics.findIndex((item) => item.slug === slug);
@@ -29,11 +36,7 @@ export const DocsPage = ({ slug }: { slug?: string }): Node => {
   const next = docTopics[index + 1];
   const first = docTopics[0];
 
-  effect(() => {
-    document.title = isNil(topic)
-      ? siteText().notFound.documentTitle
-      : `${titleOf(topic)} | ${docsText().documentTitle}`;
-  });
+  showHead(() => topicHead(topic));
 
   return (
     <>

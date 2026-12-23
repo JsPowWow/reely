@@ -1,8 +1,7 @@
-import { effect } from '@reely/dommy';
-
 import { MutationMeter } from '../../demo/mutation.meter';
 import band from '../../site/band.module.css';
 import { InstallLine } from '../../site/install.line';
+import { showHead } from '../../site/page.head';
 import { sitePaths } from '../../site/site.paths';
 import { siteText } from '../../site/site.text';
 import { LikeButton } from '../docs/demos/like.button';
@@ -16,10 +15,12 @@ import { dommyText } from './dommy.text';
 
 import css from './dommy.module.css';
 
+import type { PageHead } from '../../site/head.html';
+
+export const dommyHead = (): PageHead => ({ title: dommyText().documentTitle, description: dommyText().pitch });
+
 export const DommyPage = (): Node => {
-  effect(() => {
-    document.title = dommyText().documentTitle;
-  });
+  showHead(dommyHead);
 
   return (
     <>

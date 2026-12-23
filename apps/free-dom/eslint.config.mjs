@@ -24,6 +24,8 @@ export default [
       'src/demo/demo.origins.spec.tsx',
       // points at three demos, each beside its source
       'src/demo/demo.pointing.spec.tsx',
+      // takes each page's head from its module
+      'src/site/site.pages.ts',
     ],
     rules: {
       'import-x/max-dependencies': 'off',

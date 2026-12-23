@@ -1,7 +1,6 @@
-import { effect } from '@reely/dommy';
-
 import { Localized } from '../../i18n/localized.view';
 import guide from '../../site/guide.module.css';
+import { showHead } from '../../site/page.head';
 import { SiteHeader } from '../../site/site.header';
 import { labExamples } from './labs.examples';
 import { labsText } from './labs.text';
@@ -9,15 +8,16 @@ import { labsText } from './labs.text';
 import docs from '../docs/docs.module.css';
 import css from './labs.module.css';
 
+import type { PageHead } from '../../site/head.html';
 import type { LabId } from './labs.text';
 
 const labs: readonly LabId[] = ['dml', 'signals-graph', 'signal-cores'];
 
+export const labsHead = (): PageHead => ({ title: labsText().documentTitle, description: labsText().lead });
+
 export const LabsPage = (): Node => {
   const examples = labExamples();
-  effect(() => {
-    document.title = labsText().documentTitle;
-  });
+  showHead(labsHead);
 
   return (
     <>

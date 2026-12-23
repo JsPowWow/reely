@@ -9,6 +9,8 @@ type BoardPackage = (typeof boardPackages)[number];
 
 const en = {
   documentTitle: 'reely: small TypeScript packages, no dependencies',
+  description:
+    'Small TypeScript packages with no third-party dependencies, built around @reely/dommy: real DOM bound to signals, one write per change.',
   title: 'Signals wired straight to real DOM.',
   lead: (jsxApp: string): string =>
     `@reely/dommy updates only the text or attribute a signal is bound to. No virtual DOM, no compiler plugin: typed JSX or plain functions, no third-party dependencies, ${jsxApp} gzip for a JSX app.`,

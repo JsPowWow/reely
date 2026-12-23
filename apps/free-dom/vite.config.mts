@@ -11,6 +11,7 @@ import { dommyBundles } from './src/measure/measure.cases';
 import { measures } from './src/measure/measure.plugin';
 import { reference } from './src/reference/reference.plugin';
 import { fontPreload } from './src/site/font.preload';
+import { pageHeads } from './src/site/page.heads.plugin';
 import { sitePackages } from './src/site/site.packages';
 
 export default defineConfig(() => ({
@@ -42,6 +43,7 @@ export default defineConfig(() => ({
       bundles: dommyBundles,
     }),
     reference({ packagesDir: resolve(import.meta.dirname, '../../packages'), packages: sitePackages }),
+    pageHeads(),
     nxReadySignal(),
   ],
   build: {
