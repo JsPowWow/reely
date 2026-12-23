@@ -17,8 +17,8 @@
     }
   },
   "dependencies": {
-    "tslib": "^2.3.0",
-    "@reely/basics": "^0.1.0"
+    "@reely/basics": "^0.1.0",
+    "tslib": "^2.9.1"
   },
   "nx": {
     "tags": [
