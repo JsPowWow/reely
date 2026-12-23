@@ -1,10 +1,11 @@
 name: Publish
 
-# `nx release version` commits the new versions on main and tags each project `release/<name>/<version>`;
-# a push to main then publishes every package whose version on main is tagged and not yet on npm. So a
-# failed or skipped release goes out with the next push or a manual run, and a published one never twice.
-# Push release commits and their tags together (`git push --atomic origin main --follow-tags`) and
-# straight to main: a rebased or squashed copy of a release commit leaves its tags behind.
+# `nx release version` commits the new versions on main as `chore(source): release versions`; a push to
+# main then publishes every package whose version on main is not yet on npm and was set by such a release
+# commit. The release tag `release/<name>/<version>` is pushed with the commit or, where it is missing (a
+# release pushed without tags, or a rebased copy of the commit), set here on the commit that made the
+# version. A version bumped outside a release commit is never published; a failed or skipped release
+# goes out with the next push or a manual run, and a published one never twice.
 on:
   push:
     branches: [main]
@@ -15,6 +16,9 @@ jobs:
   released:
     name: Find released packages
     runs-on: ubuntu-latest
+    permissions:
+      # to push the release tags this run sets
+      contents: write
     outputs:
       all: ${{ steps.tags.outputs.all }}
     steps:
@@ -23,18 +27,37 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Read unpublished release tags
+      - name: Tag and list unpublished releases
         id: tags
+        env:
+          RELEASE_COMMIT: 'chore(source): release versions'
         run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           all=()
+          new_tags=()
           for manifest in packages/*/package.json; do
             read -r name version private < <(node -p "const m = require('./$manifest'); [m.name, m.version, !!m.private].join(' ')")
             [[ "$private" == true ]] && continue
-            git rev-parse -q --verify "refs/tags/release/$name/$version" >/dev/null || continue
             [[ -n "$(npm view "$name@$version" version --registry https://registry.npmjs.org 2>/dev/null)" ]] && continue
+            tag="release/$name/$version"
+            if ! git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+              # the commit on main that set this version: only a release commit releases it
+              read -r sha subject < <(git log -1 --format='%H %s' -S"\"version\": \"$version\"" -- "$manifest")
+              if [[ "$subject" != "$RELEASE_COMMIT" ]]; then
+                echo "skip $name@$version: set by ${sha:-no commit} \"$subject\", not a release commit"
+                continue
+              fi
+              git tag -a "$tag" -m "$tag" "$sha"
+              new_tags+=("$tag")
+            fi
             all+=("$name")
           done
+          if (( ${#new_tags[@]} )); then
+            git push origin "${new_tags[@]}"
+          fi
           echo "all=$(IFS=,; echo "${all[*]}")" >> "$GITHUB_OUTPUT"
+          echo "tagged here: ${new_tags[*]:-none}"
           echo "to publish: ${all[*]:-none}"
 
   publish:
