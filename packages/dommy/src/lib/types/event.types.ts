@@ -1,3 +1,5 @@
+import type { Bivariant } from '@reely/utils';
+
 import type { DommyElement } from './dommy.types';
 /** Any DOM event a handler prop can receive. */
 export type DOMElementEventType = Event;
@@ -7,11 +9,28 @@ export type DOMElementEvent<Evt extends DOMElementEventType, Elt extends DommyEl
 
 /**
  * Handler props of an element: the DOM name `onkeydown` and its camelCase form `onKeyDown`,
- * a capital letter for every word: `onPointerMove` as in React, though `dblclick` is `onDblClick`.
+ * a capital letter for every word: `onPointerMove` as in React, though `dblclick` is `onDblClick`;
+ * and `on:` before the exact name of any event, a custom one included (`on:flight-booked`).
  */
-export type DOMElementEvents<T extends DommyElement> = {
+export type DOMElementEvents<T extends DommyElement> = ExactNameEvents<T> & {
   [K in HandlerName as K | CamelCaseHandlerName<K>]?: DOMElementEventHandlerProp<HandlerEvent<K>, T>;
 };
+
+/**
+ * A name `HTMLElementEventMap` declares (augment it for a custom event) types the handler's event;
+ * any other name gives an `Event`.
+ */
+type ExactNameEvents<T extends DommyElement> = {
+  [K in keyof HTMLElementEventMap as `on:${K}`]?: DOMElementEventHandlerProp<HTMLElementEventMap[K], T>;
+} & {
+  [name: `on:${string}`]: AnyNameHandlerProp<T> | undefined;
+};
+
+// bivariant: an index signature must also take the handlers of the declared names, each typed narrower
+type AnyNameHandlerProp<T extends DommyElement> =
+  | Bivariant<DOMElementEventHandler<Event, T>>
+  | ({ handleEvent: Bivariant<DOMElementEventHandler<Event, T>> } & DOMElementEventHandlerOptions)
+  | readonly AnyNameHandlerProp<T>[];
 
 type HandlerName = Extract<keyof GlobalEventHandlers, `on${string}`>;
 

@@ -6,7 +6,11 @@ import type { ReelyNode } from '@reely/dommy';
 const count = signal(0);
 
 // a JSX expression is a `Node`, whatever the tag or the component returns
-export const Counter = (): Node => <button onClick={() => count.value++}>{() => count.value}</button>;
+export const Counter = (): Node => (
+  <button onClick={() => count.value++} on:boost={() => (count.value += 10)}>
+    {() => count.value}
+  </button>
+);
 
 const Label = ({ children }: { children?: ReelyNode }): ReelyNode => children;
 

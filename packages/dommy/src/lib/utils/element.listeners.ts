@@ -38,7 +38,9 @@ export function isEventListenerHandler(maybeEventType: string, maybeListener: un
 
 export const isEventHandlerName = (property: string): property is `on${string}` => property.startsWith('on');
 
-export const toEventType = (handlerProperty: string): string => handlerProperty.slice(2).toLowerCase();
+// `on:flight-booked` names the event exactly; `onPointerDown` spells a DOM one
+export const toEventType = (handlerProperty: string): string =>
+  handlerProperty.startsWith('on:') ? handlerProperty.slice(3) : handlerProperty.slice(2).toLowerCase();
 
 export function addEventListenerHandler(
   element: DommyElement,
