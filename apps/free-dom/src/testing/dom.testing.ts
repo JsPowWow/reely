@@ -59,3 +59,16 @@ export const stubDialogs = (): void => {
     wasOpen && this.dispatchEvent(new Event('close'));
   };
 };
+
+// a split-flap figure posts its value whole to a screen reader, while its tiles may still be turning
+const settledText = (node: Node): string => {
+  if (node.nodeType === Node.COMMENT_NODE) {
+    return '';
+  }
+  const whole = isInstanceOf(Element, node) ? node.querySelector(':scope > .visually-hidden') : null;
+  return (whole ?? node).textContent ?? '';
+};
+
+/** The write board under a demo as posted: the first-render count, then each kind of write with its last delta (`6+2`). */
+export const readWrites = (meter: Element): string[] =>
+  Array.from(meter.querySelectorAll('figcaption dd'), (count) => Array.from(count.childNodes, settledText).join(''));

@@ -7,12 +7,12 @@
   gap: 1px;
 }
 
-/* A tile is two halves on a hinge; a turn drops the upper half onto it. */
+/* A tile is two halves on a hinge; a turn drops the upper half onto it. A board sizes its tiles with `--tile-width` and `--tile-height`. */
 .tile {
   display: grid;
   place-items: center;
-  width: 0.95rem;
-  height: 1.6rem;
+  width: var(--tile-width, 0.95rem);
+  height: var(--tile-height, 1.6rem);
   border-radius: 2px;
   background: linear-gradient(
     color-mix(in srgb, var(--slate) 45%, var(--graphite)) 0 calc(50% - 0.5px),
@@ -35,13 +35,13 @@
 
 @keyframes turn-a {
   from {
-    transform: perspective(40px) rotateX(-75deg);
+    transform: perspective(calc(var(--tile-height, 1.6rem) * 1.6)) rotateX(-75deg);
   }
 }
 
 @keyframes turn-b {
   from {
-    transform: perspective(40px) rotateX(-75deg);
+    transform: perspective(calc(var(--tile-height, 1.6rem) * 1.6)) rotateX(-75deg);
   }
 }
 
