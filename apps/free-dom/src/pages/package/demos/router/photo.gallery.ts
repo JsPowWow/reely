@@ -114,6 +114,7 @@ export const PhotoGallery = (): Node => {
         ),
   });
 
+  // #region focus
   // on a photo, the arrow keys go to the next one and back, and Escape to the album: moves from code
   app.tabIndex = 0;
   app.addEventListener('keydown', (event) => {
@@ -131,6 +132,7 @@ export const PhotoGallery = (): Node => {
       router.navigate(to);
     }
   });
+  // #endregion
 
   return app;
 };

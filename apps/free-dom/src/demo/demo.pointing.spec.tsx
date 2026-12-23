@@ -2,6 +2,7 @@ import { mount, withOwner } from '@reely/dommy';
 import { isInstanceOf, isNil, noop } from '@reely/utils';
 import type { Nullable } from '@reely/utils';
 
+import { at } from '../highlight/element.origins';
 import { LikeButton } from '../pages/docs/demos/like.button';
 import likeButtonSource from '../pages/docs/demos/like.button.tsx?highlight';
 import { StopwatchSlot } from '../pages/docs/demos/stopwatch';
@@ -71,6 +72,17 @@ describe('pointing at a demo', () => {
     reach(find(host, 'figure button'));
 
     expect(linesLit(host)).toEqual([likeButton]);
+  });
+
+  it('lights the line of the file in a listing that leaves region markers out', () => {
+    const marked: SourceLines = ['const a = 1;', '// #region focus', '<div />', '<button />', '// #endregion'].map(
+      (content) => [{ content }]
+    );
+    const host = render(() => at(document.createElement('button'), marked, 4, 4), marked);
+
+    point(find(host, 'figure button'), 'pointerover');
+
+    expect(linesLit(host)).toEqual(['<button />']);
   });
 
   it('does not light an element the mouse focused', () => {

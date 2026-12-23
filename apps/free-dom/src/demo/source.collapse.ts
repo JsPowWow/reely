@@ -33,10 +33,15 @@ const exportStart = (lines: readonly string[]): number => {
 };
 
 /**
- * What a listing shows while folded: the region with the most of the `marked` lines, else from its
- * component or first export on; `null` for a listing short enough to show whole.
+ * What a listing shows while folded: the region with the most of the `marked` lines, else its `focus`,
+ * whole and grown to 20 lines around it, else from its component or first export on; `null` for a
+ * listing short enough to show whole.
  */
-export const collapsedWindow = (lines: readonly string[], marked: readonly number[]): Nullable<LineWindow> => {
+export const collapsedWindow = (
+  lines: readonly string[],
+  marked: readonly number[],
+  focus?: Nullable<LineWindow>
+): Nullable<LineWindow> => {
   const count = lines.length;
   if (count <= wholeLimit) {
     return null;
@@ -46,7 +51,11 @@ export const collapsedWindow = (lines: readonly string[], marked: readonly numbe
   // a window always has its 20 lines, so one that would run past the end starts earlier
   const inside = (from: number): LineWindow => startingAt(Math.max(1, Math.min(from, count - windowLength + 1)));
   if (marked.length === 0) {
-    return inside(exportStart(lines));
+    if (isNil(focus)) {
+      return inside(exportStart(lines));
+    }
+    const spare = windowLength - (focus.to - focus.from + 1);
+    return spare > 0 ? inside(focus.from - Math.floor(spare / 2)) : focus;
   }
   return marked
     .map((line) => inside(line - lead))

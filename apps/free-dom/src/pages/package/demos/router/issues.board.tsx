@@ -141,6 +141,7 @@ export const IssuesBoard = (): Node => {
     );
   };
 
+  // #region focus
   const board = memoryHistory(issuesHref('open', 'all'));
   const routes = defineRoutes({
     [paths.issues]: (_params, query) => (): Node =>
@@ -156,6 +157,7 @@ export const IssuesBoard = (): Node => {
         ? (): Node => <IssueView id={id} />
         : undefined,
   });
+  // #endregion
 
   const app = (
     <div className={css.app}>

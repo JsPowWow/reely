@@ -100,7 +100,7 @@ export const DocsPage = ({ slug }: { slug?: string }): Node => {
                 <p className={guide.lead}>{() => docsText().topics[topic.slug].lead}</p>
               </header>,
               <section className={guide.panels} aria={{ ariaLabel: () => demoText().panelsLabel }}>
-                <DemoWithSource demo={topic.Demo} source={topic.source} caption={() => docsText().sourceCaption} />
+                <DemoWithSource demo={topic.Demo} source={topic.source} caption={topic.file} />
               </section>,
               <article className={css.details}>
                 <TopicDetails slug={topic.slug} />

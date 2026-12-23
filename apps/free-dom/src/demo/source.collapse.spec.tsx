@@ -98,6 +98,29 @@ describe('collapsedWindow', () => {
   });
 });
 
+describe('collapsedWindow with a focus region', () => {
+  const plain = Array.from({ length: 90 }, (_, index) => `const v${index} = 0;`);
+
+  it('shows a short region in the middle of 20 lines, whatever is exported', () => {
+    const lines = plain.toSpliced(9, 1, 'export const A = 1;');
+
+    expect(collapsedWindow(lines, [], { from: 50, to: 59 })).toEqual({ from: 45, to: 64 });
+  });
+
+  it('shows the whole of a longer region', () => {
+    expect(collapsedWindow(plain, [], { from: 30, to: 70 })).toEqual({ from: 30, to: 70 });
+  });
+
+  it('keeps the window inside the listing', () => {
+    expect(collapsedWindow(plain, [], { from: 2, to: 4 })).toEqual({ from: 1, to: 20 });
+    expect(collapsedWindow(plain, [], { from: 88, to: 90 })).toEqual({ from: 71, to: 90 });
+  });
+
+  it('gives way to the lines added since the previous step', () => {
+    expect(collapsedWindow(plain, [50], { from: 5, to: 8 })).toEqual({ from: 47, to: 66 });
+  });
+});
+
 describe('lineCollapsed', () => {
   const window = { from: 30, to: 49 };
 
@@ -130,14 +153,21 @@ describe('a long listing', () => {
   };
 
   it('has no disclosure when it is short', () => {
-    const host = render(() => <SourceView source={source(30)} caption='short' />);
+    const host = render(() => <SourceView source={source(30)} caption='short' fold />);
 
     expect(shownLines(host)).toEqual(span(1, 30));
     expect(host.querySelector('button')).toBeNull();
   });
 
-  it('shows 20 lines behind a disclosure that names how many there are, and folds back', () => {
+  it('is shown whole unless it is told to fold', () => {
     const host = render(() => <SourceView source={source(86)} caption='long' />);
+
+    expect(shownLines(host)).toEqual(span(1, 86));
+    expect(host.querySelector('button')).toBeNull();
+  });
+
+  it('shows 20 lines behind a disclosure that names how many there are, and folds back', () => {
+    const host = render(() => <SourceView source={source(86)} caption='long' fold />);
     const button = disclosure(host);
     const read = (): [string | null, string | null, number] => [
       button.textContent,
@@ -159,7 +189,7 @@ describe('a long listing', () => {
   it('shows the lines added since the previous step, and says how many are above', () => {
     const current = source(60);
     const previous = current.filter((_line, index) => index < 39 || index > 41);
-    const host = render(() => <SourceView source={current} previous={previous} caption='grown' />);
+    const host = render(() => <SourceView source={current} previous={previous} caption='grown' fold />);
     const above = (): string => host.querySelector('[data-above]')?.textContent ?? '';
 
     const folded = [shownLines(host), above()];
@@ -170,7 +200,7 @@ describe('a long listing', () => {
   });
 
   it('speaks Russian once it is chosen', async () => {
-    const host = render(() => <SourceView source={source(31)} caption='long' />);
+    const host = render(() => <SourceView source={source(31)} caption='long' fold />);
 
     chooseLocale('ru');
     await textsLoaded();
@@ -191,7 +221,8 @@ describe('a long listing', () => {
       }
       return found;
     };
-    const renderLit = (): HTMLElement => render(() => <SourceView source={long} caption='long' pointed={pointed} />);
+    const renderLit = (): HTMLElement =>
+      render(() => <SourceView source={long} caption='long' pointed={pointed} fold />);
 
     beforeEach(() => {
       vi.useFakeTimers();

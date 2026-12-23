@@ -3,7 +3,7 @@ import type { Computed, Signal } from '@reely/dommy';
 import type { Nullable } from '@reely/utils';
 import { hasSome, isNil, isSomeFunction } from '@reely/utils';
 
-import { lineText } from '../highlight/source.regions';
+import { lineText, listingOf } from '../highlight/source.regions';
 import { demoText } from './demo.text';
 import { watchBeyond } from './source.beyond';
 import { collapsedWindow } from './source.collapse';
@@ -69,6 +69,8 @@ interface SourceViewProps {
   previous?: Nullable<SourceLines>;
   /** Lights the lines it names, when they are lines of this very `source`. */
   pointed?: Pointed;
+  /** Folds a long listing to the part it is about: for a demo's module, not for a snippet quoted whole. */
+  fold?: boolean;
 }
 
 const renderToken = ({ content, color }: SourceToken): HTMLSpanElement =>
@@ -121,28 +123,33 @@ const disclosure = (expanded: Signal<boolean>, listingId: string, count: number)
 let sourceViews = 0;
 
 /**
- * Shows the source of a demo under its caption, marking the lines added since `previous`; a long one
- * is folded to its marked lines, or to what it exports.
+ * Shows a source under its caption, without its region markers, marking the lines added since
+ * `previous`; a long one that may `fold` does so to its marked lines, its focus region, or what it exports.
  */
-export const SourceView = ({ source, caption, previous, pointed }: SourceViewProps): HTMLElement => {
+export const SourceView = ({ source, caption, previous, pointed, fold = false }: SourceViewProps): HTMLElement => {
   // ids unique per view, for the listing's accessible name and its disclosure
   const titleId = `source-title-${++sourceViews}`;
   const captionId = `source-caption-${sourceViews}`;
   const listingId = `source-listing-${sourceViews}`;
-  const lines = source.map(lineText);
+  const listed = listingOf(source);
+  const lines = listed.lines.map(lineText);
   const inserted = isNil(previous)
     ? lines.map(() => false)
-    : markBlankLines(lines, markInsertedLines(previous.map(lineText), lines));
-  const fold = collapsedWindow(
-    lines,
-    inserted.flatMap((isNew, index) => (isNew ? [index + 1] : []))
-  );
+    : markBlankLines(lines, markInsertedLines(listingOf(previous).lines.map(lineText), lines));
+  const shut = fold
+    ? collapsedWindow(
+        lines,
+        inserted.flatMap((isNew, index) => (isNew ? [index + 1] : [])),
+        listed.focus
+      )
+    : null;
   const expanded = signal(false);
-  const folded: Computed<Nullable<LineWindow>> = computed(() => (expanded.value ? null : fold));
+  const folded: Computed<Nullable<LineWindow>> = computed(() => (expanded.value ? null : shut));
+  // origins name lines of the file; the listing numbers the lines it shows
   const litLines = computed(() => {
     const origins = (pointed?.value ?? []).filter((origin) => origin.source === source);
-    return source.flatMap((_line, index) =>
-      origins.some(({ from, to }) => from <= index + 1 && index + 1 <= to) ? [index + 1] : []
+    return listed.fileLines.flatMap((fileLine, index) =>
+      origins.some(({ from, to }) => from <= fileLine && fileLine <= to) ? [index + 1] : []
     );
   });
   // bound only when there is something to point from; a line is written when it turns lit or dark
@@ -153,14 +160,14 @@ export const SourceView = ({ source, caption, previous, pointed }: SourceViewPro
     line: number
   ): { className: string | undefined | (() => string); hidden?: () => boolean } => ({
     className: classOf(base, line),
-    ...(hasSome(fold) && (line < fold.from || line > fold.to) && { hidden: () => !expanded.value }),
+    ...(hasSome(shut) && (line < shut.from || line > shut.to) && { hidden: () => !expanded.value }),
   });
-  const rows = source.map((line, index) =>
+  const rows = listed.lines.map((line, index) =>
     inserted[index]
       ? ins(propsOf(css.added, index + 1), line.map(renderToken), '\n')
       : span(propsOf(css.line, index + 1), line.map(renderToken), '\n')
   );
-  const hiddenAbove = isNil(fold) ? 0 : fold.from - 1;
+  const hiddenAbove = isNil(shut) ? 0 : shut.from - 1;
   const listing = pre(
     // focusable, so a keyboard can scroll a long line into view
     { id: listingId, className: css.source, tabIndex: 0, aria: { ariaLabelledby: `${titleId} ${captionId}` } },
@@ -178,6 +185,6 @@ export const SourceView = ({ source, caption, previous, pointed }: SourceViewPro
       span({ id: captionId }, caption)
     ),
     isNil(pointed) ? listing : framed(listing, watchBeyond(rows, litLines, folded), () => (expanded.value = true)),
-    hasSome(fold) && disclosure(expanded, listingId, lines.length)
+    hasSome(shut) && disclosure(expanded, listingId, lines.length)
   );
 };

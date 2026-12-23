@@ -1,3 +1,5 @@
+import type { Nullable } from '@reely/utils';
+
 import type { SourceLines, SourceToken } from './source.types';
 
 /** The text of a source line, without its colors. */
@@ -45,5 +47,27 @@ export const sourceRegion = (source: SourceLines, name: string): SourceLines => 
   return region.map((line) => dedent(line, width));
 };
 
-/** A whole listing without its region markers, which only say where the snippets shown elsewhere begin and end. */
-export const withoutRegions = (source: SourceLines): SourceLines => source.filter((line) => !isMarker(line));
+/** A whole module as its demo's listing shows it. */
+export interface Listing {
+  /** The lines without the region markers, which only say where the parts shown apart begin and end. */
+  lines: SourceLines;
+  /** The line of the file, counted from 1, that each shown line is. */
+  fileLines: readonly number[];
+  /** The shown lines of the `focus` region, both ends included: what the listing is about. */
+  focus: Nullable<{ from: number; to: number }>;
+}
+
+export const listingOf = (source: SourceLines): Listing => {
+  const fileLines = source.flatMap((line, index) => (isMarker(line) ? [] : [index + 1]));
+  const lines = source.filter((line) => !isMarker(line));
+  const start = source.findIndex((line) => markerOf(line) === '#region focus');
+  if (start === -1) {
+    return { lines, fileLines, focus: null };
+  }
+  let depth = 1;
+  const length = source.slice(start + 1).findIndex((line) => (depth += depthChange(line)) === 0);
+  const end = length === -1 ? source.length : start + 1 + length;
+  const inside = fileLines.filter((line) => line > start + 1 && line <= end);
+  const from = fileLines.indexOf(inside[0] ?? 0) + 1;
+  return { lines, fileLines, focus: from > 0 ? { from, to: from + inside.length - 1 } : null };
+};

@@ -1,4 +1,4 @@
-import { lineText, sourceRegion, withoutRegions } from './source.regions';
+import { lineText, listingOf, sourceRegion } from './source.regions';
 
 import type { SourceLines } from './source.types';
 
@@ -28,7 +28,7 @@ describe('source regions', () => {
     const css = lines('.a {}', '/* #region flip */', '.turn {', '  transform: none;', '}', '/* #endregion */');
 
     expect(texts(sourceRegion(css, 'flip'))).toEqual(['.turn {', '  transform: none;', '}']);
-    expect(texts(withoutRegions(css))).toEqual(['.a {}', '.turn {', '  transform: none;', '}']);
+    expect(texts(listingOf(css).lines)).toEqual(['.a {}', '.turn {', '  transform: none;', '}']);
   });
 
   it('cuts a region around regions of its own, whole and without their markers', () => {
@@ -52,7 +52,19 @@ describe('source regions', () => {
     expect(sourceRegion(source, 'won')).toEqual([]);
   });
 
-  it('leaves the markers out of a whole listing', () => {
-    expect(texts(withoutRegions(lines('a', '// #region x', 'b', '  // #endregion', 'c')))).toEqual(['a', 'b', 'c']);
+  it('leaves the markers out of a whole listing, keeping the file line of each shown one', () => {
+    const listing = listingOf(lines('a', '// #region x', 'b', '  // #endregion', 'c'));
+
+    expect(texts(listing.lines)).toEqual(['a', 'b', 'c']);
+    expect(listing.fileLines).toEqual([1, 3, 5]);
+    expect(listing.focus).toBeNull();
+  });
+
+  it('names the shown lines of the `focus` region, regions inside it and all', () => {
+    const listing = listingOf(
+      lines('a', '// #region focus', 'b', '// #region in', 'c', '// #endregion', 'd', '// #endregion', 'e')
+    );
+
+    expect(listing.focus).toEqual({ from: 2, to: 4 });
   });
 });

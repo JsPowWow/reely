@@ -40,6 +40,7 @@ export const StartLights = (): Node => {
     lit.value = 0;
   };
 
+  // #region focus
   const start = createStateMachine<Start>({
     initial: 'grid',
     on: {
@@ -81,6 +82,7 @@ export const StartLights = (): Node => {
       jumped: {},
     },
   });
+  // #endregion
   start.on('stateChanged', ({ to }) => (phase.value = to));
 
   const calls: Record<Phase, () => string> = {

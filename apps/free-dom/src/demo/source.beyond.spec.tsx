@@ -59,7 +59,7 @@ describe('SourceView', () => {
   it('marks the pane edge nearest a lit line off the screen, until it is scrolled to', async () => {
     const host = document.createElement('div');
     const pointed = pointing();
-    dispose = mount(host, () => <SourceView source={source} caption='long' pointed={pointed} />);
+    dispose = mount(host, () => <SourceView source={source} caption='long' pointed={pointed} fold />);
     const cues = (): string[] =>
       Array.from(
         host.querySelectorAll('[data-beyond]'),
