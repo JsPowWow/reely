@@ -9,6 +9,12 @@ from = "/tutorial/*"
 to = "/evolution/:splat"
 status = 301
 
+# a chunk a later deploy removed is missing, not the app: a stale tab's import must fail, and reload
+[[redirects]]
+from = "/assets/*"
+to = "/index.html"
+status = 404
+
 [[redirects]]
 from = "/*"
 to = "/index.html"

@@ -14,6 +14,7 @@ const en = {
     lead: 'reely is a set of small packages, each with its own page; the list is on the home page.',
   },
   failed: 'This page failed to load.',
+  retry: 'Retry',
   reference: {
     title: 'What it exports',
     note: 'Everything you can import, as its published types declare it. The descriptions come from the source.',

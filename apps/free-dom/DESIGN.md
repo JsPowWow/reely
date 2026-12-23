@@ -367,6 +367,9 @@ The last section of a package page, and the whole of `/dommy/api`, where its tit
 
 Entries stand flat on asphalt, parted by hairlines, with no card: the name in bold mono at body size, beside it, in slate, the subpath it comes from and a "Deprecated" plate (3px, slate border), and at the far end a bold "Source" link to GitHub; under them the signature on a graphite plate (6px, code-text mono), which wraps and never scrolls sideways; then the first paragraph of its JSDoc at 68ch, its identifiers as inline code on panel white. An entry without JSDoc ends at its signature; nothing stands in for a missing description. The factories per tag are one entry, "Tag factories": for HTML and for SVG, what they do said once, then each name as a white mono chip (3px, hairline) that opens its source. Every name is an anchor: the entry an address names has a 4px signal-ink underline under its name, a named chip a signal fill. In Russian the headings and labels are Russian, and what comes from the source stays English, marked so.
 
+### Page Failed to Load
+The site header, then in the guide column the title "This page failed to load.", a solid Retry button (it reloads) and a link to the packages. A tab opened before a deploy reloads once by itself and never loops.
+
 ### Console Echo
 Under the logger's example, what reached the console is shown again as code on a graphite plate (6px), its last four lines in mono, under a small code-text title.
 
