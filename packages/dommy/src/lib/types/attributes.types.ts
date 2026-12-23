@@ -113,8 +113,13 @@ type SafeAttributes<T> = {
     ? MaybeReactive<string>
     : T[K] extends DOMTokenList
     ? MaybeReactive<string>
+    : K extends 'value'
+    ? InputValue<T, T[K]>
     : MaybeReactive<T[K]>;
 } & DataAttributes;
+
+// the DOM types `input.value` as a string, yet takes a number, as `type="number"` and `range` use it
+type InputValue<T, Value> = T extends HTMLInputElement ? MaybeReactive<Value | number> : MaybeReactive<Value>;
 
 type DataAttributes = {
   [K in `data-${string}`]?: MaybeReactive<string>;
