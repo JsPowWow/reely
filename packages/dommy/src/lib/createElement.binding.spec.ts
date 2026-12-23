@@ -122,13 +122,13 @@ describe('createElement: reactive bindings', () => {
     });
   });
 
-  // the pitfall the README warns of: a signal turns into its value without being subscribed to
-  it('freezes a signal interpolated in a template string, in a getter too', () => {
+  // a template string reads the signal: in a getter it binds, outside one it is the value once
+  it('follows a signal interpolated in a getter, not in a plain template string', () => {
     const laps = signal(5);
     const cell = createElement('td', null, `${laps} `, () => `${laps} `, () => `${laps.value} `, laps);
 
     laps.value = 6;
 
-    expect(cell.textContent).toBe('5 5 6 6');
+    expect(cell.textContent).toBe('5 6 6 6');
   });
 });

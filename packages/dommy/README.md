@@ -246,7 +246,7 @@ const progress = (
 );
 ```
 
-A template string does not bind: `` `${uploaded}%` `` turns the signal into its current value without subscribing to it, inside a function too, so it never updates. Read the value in a function, `` {() => `${uploaded.value}%`} ``, or keep the signal a child of its own, `{uploaded}%`.
+A template string is a plain string: `` {`${uploaded}%`} `` renders the value it had then and never updates. Put it in a function, `` {() => `${uploaded}%`} ``, or keep the signal a child of its own, `{uploaded}%`.
 
 A function child renders text; to switch between nodes, use `Show` or `Keyed`. To toggle one class among static ones, bind the whole `className`: `className={() => (flash.value ? 'cell flash' : 'cell')}`, still one attribute write per change. A bound `null` or `undefined` removes the attribute; the state above goes back to what a new element has: an empty value, `false`, `volume={1}`, `playbackRate={1}`, `currentTime={0}`, `selectedIndex={-1}`. A boolean prop (`hidden`, `disabled`, `autoplay`, `noValidate`) takes `true` and `false`: they are written to the element's property, or, where it has none, add or remove the attribute.
 

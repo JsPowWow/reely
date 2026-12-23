@@ -155,14 +155,15 @@ const computedProto: ThisType<ReactiveValue<unknown>> = {
   peek(): unknown {
     return reelx.untracked(this);
   },
+  // a read like `.value`, as in Preact: `${count}` inside an effect or a getter follows `count`
   toString(): string {
-    return String(reelx.untracked(this));
+    return String(this());
   },
   valueOf(): unknown {
-    return reelx.untracked(this);
+    return this();
   },
   toJSON(): unknown {
-    return reelx.untracked(this);
+    return this();
   },
 };
 

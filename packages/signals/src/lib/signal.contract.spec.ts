@@ -8,6 +8,17 @@ import { batch, computed, effect, signal, subscribe, untracked } from './signal'
 import type { Signal } from './signal';
 
 describe('the signal contract', () => {
+  it('subscribes an effect that turns a signal into a string, a number or JSON, as Preact does', () => {
+    const laps = signal(5);
+    const total = computed(() => laps.value * 2);
+    const seen: string[] = [];
+    effect(() => void seen.push(`${laps}/${+total}/${JSON.stringify({ laps })}`));
+
+    laps.value = 6;
+
+    expect(seen).toEqual(['5/10/{"laps":5}', '6/12/{"laps":6}']);
+  });
+
   it('runs the effects of a signal in the order they were created', () => {
     const lap = signal(0);
     const order: string[] = [];
