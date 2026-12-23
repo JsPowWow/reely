@@ -460,3 +460,51 @@ describe('Lifecycle hooks', () => {
     expect(seen).toEqual([1, 2, 0]);
   });
 });
+
+describe('Coming from Solid', () => {
+  it('reads `{count()}` once, as a value, and keeps `{count}` and `{() => count()}` bound', () => {
+    const count = signal(1);
+    const host = render(() => (
+      <p>
+        {count()} {count} {() => count() * 10}
+      </p>
+    ));
+    count.value = 2;
+
+    expect(host.textContent).toBe('1 2 20');
+  });
+
+  it('keeps a prop live when the component gets the signal, not its value', () => {
+    const laps = signal(3);
+    const Laps = ({ now, at }: { now: number; at: () => number }): Node => (
+      <span>
+        {now}/{at}
+      </span>
+    );
+    const host = render(() => <Laps now={laps.value} at={laps} />);
+    laps.value = 4;
+
+    expect(host.textContent).toBe('3/4');
+  });
+
+  it('renders into another parent with `mount`, released with the view that opened it', () => {
+    const layer = document.createElement('div');
+    const text = signal('Saved');
+    const Toast = (): Node => {
+      onCleanup(mount(layer, () => <output>{text}</output>));
+      return <i />;
+    };
+    const host = document.createElement('div');
+    const dispose = mount(host, () => (
+      <Show when={() => true}>
+        <Toast />
+      </Show>
+    ));
+    text.value = 'Synced';
+
+    expect(layer.textContent).toBe('Synced');
+    dispose();
+    expect(layer.childNodes).toHaveLength(0);
+    expect(subscriberCount(text)).toBe(0);
+  });
+});
