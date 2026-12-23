@@ -1,6 +1,7 @@
 import { onCleanup, signal } from '@reely/dommy';
 import { AsyncQueue } from '@reely/queue';
 
+import { say, t } from '../../../demo/demo.words';
 import css from '../../../demo/examples.module.css';
 
 import own from './demos.module.css';
@@ -24,7 +25,7 @@ export const PitCrews = (): Node => {
     ...car,
     status: signal<Status>('waiting'),
   }));
-  const served = signal('');
+  const served = signal(false);
   const busy = signal(false);
   const timers = new Set<ReturnType<typeof setTimeout>>();
   onCleanup(() => timers.forEach(clearTimeout));
@@ -38,12 +39,12 @@ export const PitCrews = (): Node => {
       timers.add(timer);
     });
   crews.on('drain', () => {
-    served.value = 'All cars served';
+    served.value = true;
     busy.value = false;
   });
 
   const boxAll = (): void => {
-    served.value = '';
+    served.value = false;
     busy.value = true;
     for (const car of pit) {
       car.status.value = 'waiting';
@@ -61,7 +62,7 @@ export const PitCrews = (): Node => {
         {pit.map(({ name, status }) => (
           <li data-status={status}>
             {name}
-            <output>{status}</output>
+            <output>{() => say(status.value)}</output>
           </li>
         ))}
       </ul>
@@ -71,9 +72,11 @@ export const PitCrews = (): Node => {
         disabled={busy}
         onClick={boxAll}
       >
-        Box all cars
+        {t('Box all cars')}
       </button>
-      <p className={css.note}>{served}</p>
+      <p className={css.note}>
+        {() => (served.value ? say('All cars served') : '')}
+      </p>
     </div>
   );
 };

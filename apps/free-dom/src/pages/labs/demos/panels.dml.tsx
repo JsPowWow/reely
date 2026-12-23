@@ -1,5 +1,6 @@
 import { div, li, ul } from '@reely/dommy';
 
+import { t, word, type DemoWord } from '../../../demo/demo.words';
 import css from '../../docs/demos/demos.module.css';
 
 // van-dml's `begin`/`end` again: one current parent for the whole module.
@@ -12,7 +13,7 @@ const begin = <T extends Element>(parent: T): T => {
 const end = (): void => {
   parents.pop();
 };
-const row = (text: string): void => {
+const row = (text: Node): void => {
   parents.at(-1)?.append(li(null, text));
 };
 
@@ -20,11 +21,11 @@ const row = (text: string): void => {
 // Inbox waits, the Calendar begins inside it, and each awaited line lands in
 // whichever parent is current by then.
 const panel = async (
-  title: string,
-  load: () => Promise<string>
+  title: DemoWord,
+  load: () => Promise<Node>
 ): Promise<HTMLUListElement> => {
-  const list = begin(ul({ aria: { ariaLabel: title } }));
-  row(title);
+  const list = begin(ul({ aria: { ariaLabel: t(title) } }));
+  row(word(title));
   row(await load());
   end();
   return list;
@@ -37,12 +38,12 @@ export const PanelsDml = (): Node => {
       <button
         onClick={() => {
           void Promise.all([
-            panel('Inbox', async () => '3 unread'),
-            panel('Calendar', async () => 'Stand-up at 10:00'),
+            panel('Inbox', async () => word('3 unread')),
+            panel('Calendar', async () => word('Stand-up at 10:00')),
           ]).then(([inbox]) => shown.replaceChildren(inbox));
         }}
       >
-        Load both panels
+        {t('Load both panels')}
       </button>
       {shown}
     </div>

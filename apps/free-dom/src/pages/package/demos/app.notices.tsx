@@ -2,12 +2,13 @@ import { messageOf } from '@reely/basics';
 import { For, signal } from '@reely/dommy';
 import { EventEmitter } from '@reely/emitter';
 
+import { say, t, type DemoWord } from '../../../demo/demo.words';
 import css from '../../../demo/examples.module.css';
 
 import own from './demos.module.css';
 
 interface Notices {
-  notice: { id: number; text: string };
+  notice: { id: number; text: DemoWord };
 }
 
 // Any part of the app can announce a notice on one typed
@@ -24,19 +25,21 @@ export const AppNotices = (): Node => {
     toasts.value = [notice, ...toasts.value].slice(0, 3);
   });
   notices.on('notice', () => {
-    throw new Error('The chat widget threw');
+    throw new Error(say('The chat widget threw'));
   });
   notices.on('notice', () => {
     unread.value += 1;
   });
 
-  const announce = (text: string): void => {
+  const announce = (text: DemoWord): void => {
     try {
       sent += 1;
       notices.emit('notice', { id: sent, text });
       problem.value = '';
     } catch (error) {
-      problem.value = `${messageOf(error)}: the others heard it`;
+      problem.value = say('{message}: the others heard it', {
+        message: messageOf(error),
+      });
     }
   };
 
@@ -44,13 +47,13 @@ export const AppNotices = (): Node => {
     <div className={css.stack}>
       <div className={css.row}>
         <button type='button' onClick={() => announce('Profile saved')}>
-          Save the profile
+          {t('Save the profile')}
         </button>
         <button
           type='button'
           onClick={() => announce('Connection lost, retrying')}
         >
-          Lose the connection
+          {t('Lose the connection')}
         </button>
         <span className={own.unread} data-unread=''>
           {() => String(unread.value)}
@@ -58,7 +61,7 @@ export const AppNotices = (): Node => {
       </div>
       <ul className={own.ticker}>
         <For each={toasts} by={(toast) => toast.id}>
-          {(toast) => <li>{() => toast().text}</li>}
+          {(toast) => <li>{() => say(toast().text)}</li>}
         </For>
       </ul>
       <p className={css.note}>{problem}</p>

@@ -106,8 +106,8 @@ describe('memory page', () => {
     chooseLocale('ru');
     await textsLoaded();
 
-    expect(document.title).toBe('Memory game, шаг за шагом | reely');
-    expect(page.host.querySelector('h1')?.textContent).toBe('Memory game');
+    expect(document.title).toBe('Мемори, шаг за шагом | reely');
+    expect(page.host.querySelector('h1')?.textContent).toBe('Мемори');
     expect(page.host.querySelector('figure ul button')).toBe(first);
     expect(first?.dataset['side']).toBe('up');
     expect(page.host.querySelector('article h2')?.textContent).toBe('Как устроена игра');

@@ -43,7 +43,7 @@ const point = (element: Element, type: string): void => {
   element.dispatchEvent(new Event(type, { bubbles: type !== 'pointerleave' }));
 };
 
-const likeButton = '<button onClick={() => (likes.value += 1)}>Like</button>';
+const likeButton = "<button onClick={() => (likes.value += 1)}>{t('Like')}</button>";
 const likeOutput = '<output className={css.value}>{likes}</output>';
 
 let dispose: VoidFunction = noop;

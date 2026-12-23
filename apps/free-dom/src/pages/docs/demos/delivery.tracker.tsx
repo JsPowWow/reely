@@ -1,5 +1,7 @@
 import { Show, signal } from '@reely/dommy';
 
+import { say, t } from '../../../demo/demo.words';
+
 import css from './demos.module.css';
 
 // `Show` swaps the branch only when the truthiness of `when` changes; the stops update inside it.
@@ -13,17 +15,20 @@ export const DeliveryTracker = (): Node => {
         when={deliveredAt}
         fallback={
           <p className={css.pending}>
-            Out for delivery, {stopsAway} stops away
+            {t('Out for delivery,')}{' '}
+            {() => say('{count} stops away', { count: stopsAway.value })}
           </p>
         }
       >
-        <p className={css.plate}>Delivered at {deliveredAt}</p>
+        <p className={css.plate}>
+          {t('Delivered at')} {deliveredAt}
+        </p>
       </Show>
       <button
         onClick={() => (stopsAway.value -= 1)}
         disabled={() => deliveredAt.value !== null || stopsAway.value === 2}
       >
-        Next stop
+        {t('Next stop')}
       </button>
       <button
         onClick={() => {
@@ -36,7 +41,7 @@ export const DeliveryTracker = (): Node => {
           }
         }}
       >
-        {() => (deliveredAt.value === null ? 'Deliver' : 'Send another')}
+        {() => say(deliveredAt.value === null ? 'Deliver' : 'Send another')}
       </button>
     </div>
   );

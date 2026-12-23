@@ -244,7 +244,7 @@ A cool graphite-and-asphalt neutral scale with two race signals: a yellow for st
 
 **Character:** a condensed, heavy timing-tower face for headings and numbers against a highly legible humanist sans for explanation; mono appears only where the reader is looking at code that runs.
 
-**In Russian** (`:root:lang(ru)`), where neither face has Cyrillic: Fira Sans Extra Condensed 800 takes the display role and Golos Text 400/700 the body; mono stays. The site switches as a whole, except that a demo keeps its English labels by design (its stage is `lang: 'en'`); the demo takes the page's faces, so a page never mixes two body faces.
+**In Russian** (`:root:lang(ru)`), where neither face has Cyrillic: Fira Sans Extra Condensed 800 takes the display role and Golos Text 400/700 the body; mono stays. The site switches as a whole, live demos and games included: a demo's labels are words of `demo.words` (`say`, `t`, `word`), so its listing reads in English while its screen follows the language. Names that stay as they are (packages, identifiers) are code or marked `translate="no"`; `russian.pages.spec.tsx` fails on any other English on a Russian page.
 
 ### Hierarchy
 - **Display** (800, clamp(3.25rem, 6.6vw, 5.5rem), 0.92): the dommy page's thesis, max 11ch, balanced. The figures band title runs clamp(3rem, 7vw, 5rem) at 0.95.

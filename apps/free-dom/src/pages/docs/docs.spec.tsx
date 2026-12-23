@@ -141,7 +141,7 @@ describe('docs', () => {
       expect(host.querySelector('a[rel="prev"]')?.textContent).toBe('Назад: Списки с ключами');
       expect(document.title).toBe('Условный показ | документация reely');
       expect(host.querySelector('figure p')).toBe(branch);
-      expect(branch?.textContent).toBe('Out for delivery, 4 stops away');
+      expect(branch?.textContent).toBe('Заказ в пути, осталось 4 остановки');
 
       chooseLocale('en');
       expect(host.querySelector('h1')?.textContent).toBe('Conditions');
@@ -230,7 +230,7 @@ describe('docs', () => {
 
       expect(host.querySelector('article h2:last-of-type')?.textContent).toBe('Новый объект под тем же ключом');
       expect(host.querySelector('[data-part="keyed"]')).toBe(keyed);
-      expect(keyed?.textContent).toContain('deploy passed');
+      expect(keyed?.textContent).toContain('выкатка прошла');
       dispose();
     });
   });

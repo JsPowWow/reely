@@ -6,6 +6,7 @@ import {
   startRouter,
 } from '@reely/router';
 
+import { follow, say, word, type DemoWord } from '../../../../demo/demo.words';
 import { addressOf, frame } from './frame';
 import { el } from './vanilla.dom';
 
@@ -20,7 +21,14 @@ const paths = {
   product: '/products/:slug',
 } as const;
 
-const catalogue = [
+interface Item {
+  slug: string;
+  name: DemoWord;
+  kind: 'lamp' | 'chair';
+  price: number;
+}
+
+const catalogue: readonly Item[] = [
   { slug: 'oak-desk-lamp', name: 'Oak desk lamp', kind: 'lamp', price: 59 },
   {
     slug: 'brass-floor-lamp',
@@ -43,13 +51,13 @@ const catalogue = [
   },
 ];
 
-type Product = (typeof catalogue)[number];
+type Product = Item;
 
 const sorts = ['relevance', 'price', 'name'] as const;
 
 const orders: Readonly<Record<string, (a: Product, b: Product) => number>> = {
   price: (a, b) => a.price - b.price,
-  name: (a, b) => a.name.localeCompare(b.name),
+  name: (a, b) => say(a.name).localeCompare(say(b.name)),
 };
 
 // the search lives in the address: a link to it is the search itself
@@ -58,9 +66,9 @@ const searchHref = (words: string, sort = 'relevance'): string =>
 
 export const ShopSearch = (): Node => {
   const menu = [
-    el('a', { href: href(paths.home) }, 'Shop'),
-    el('a', { href: searchHref('lamp') }, 'Lamps'),
-    el('a', { href: searchHref('chair', 'price') }, 'Chairs by price'),
+    el('a', { href: href(paths.home) }, word('Shop')),
+    el('a', { href: searchHref('lamp') }, word('Lamps')),
+    el('a', { href: searchHref('chair', 'price') }, word('Chairs by price')),
   ];
   const { app, address, page } = frame(menu);
   const history = memoryHistory(href(paths.home));
@@ -72,22 +80,24 @@ export const ShopSearch = (): Node => {
       type: 'search',
       name: 'q',
       value: words,
-      placeholder: 'lamp, chair…',
     });
-    input.setAttribute('aria-label', 'Search the shop');
+    follow(input, () => {
+      input.placeholder = say('lamp, chair…');
+      input.setAttribute('aria-label', say('Search the shop'));
+    });
     const order = el(
       'select',
       { name: 'sort' },
-      ...sorts.map((each) => el('option', { value: each }, each))
+      ...sorts.map((each) => el('option', { value: each }, word(each)))
     );
     order.value = sort;
-    order.setAttribute('aria-label', 'Sort by');
+    follow(order, () => order.setAttribute('aria-label', say('Sort by')));
     const form = el(
       'form',
       { className: css.search },
       input,
       order,
-      el('button', { type: 'submit' }, 'Search')
+      el('button', { type: 'submit' }, word('Search'))
     );
     form.addEventListener('submit', (event) => {
       event.preventDefault();
@@ -99,27 +109,37 @@ export const ShopSearch = (): Node => {
   // #region focus
   const routes = defineRoutes({
     [paths.home]: (): Page =>
-      el('div', {}, el('h2', {}, 'Find something for your home'), searchForm()),
+      el(
+        'div',
+        {},
+        el('h2', {}, word('Find something for your home')),
+        searchForm()
+      ),
     [paths.search]: (_params, query): Page => {
       const words = query.get('q') ?? '';
       const sort = query.get('sort') ?? 'relevance';
+      // a product is found by its name on screen, or by its kind
       const found = catalogue
         .filter(({ name, kind }) =>
-          `${name} ${kind}`.toLowerCase().includes(words.toLowerCase())
+          `${say(name)} ${kind}`.toLowerCase().includes(words.toLowerCase())
         )
         .sort(orders[sort] ?? ((): number => 0));
       // #endregion
       return el(
         'div',
         {},
-        el('h2', {}, `${found.length} found for “${words}”`),
+        el(
+          'h2',
+          {},
+          word('{count} found for “{words}”', { count: found.length, words })
+        ),
         searchForm(words, sort),
         el(
           'p',
           { className: css.sorts },
-          'Sort:',
+          word('Sort:'),
           ...sorts.map((each) =>
-            el('a', { href: searchHref(words, each) }, each)
+            el('a', { href: searchHref(words, each) }, word(each))
           )
         ),
         el(
@@ -132,7 +152,7 @@ export const ShopSearch = (): Node => {
               el(
                 'a',
                 { href: href(paths.product, { slug }) },
-                name,
+                word(name),
                 el('small', {}, `€${price}`)
               )
             )
@@ -147,9 +167,17 @@ export const ShopSearch = (): Node => {
         el(
           'div',
           {},
-          el('h2', {}, product.name),
-          el('p', {}, `€${product.price}, ships in 2 days.`),
-          el('a', { href: searchHref(product.kind) }, `More ${product.kind}s`)
+          el('h2', {}, word(product.name)),
+          el(
+            'p',
+            {},
+            word('€{price}, ships in 2 days.', { price: product.price })
+          ),
+          el(
+            'a',
+            { href: searchHref(product.kind) },
+            word(product.kind === 'lamp' ? 'More lamps' : 'More chairs')
+          )
         )
       );
     },

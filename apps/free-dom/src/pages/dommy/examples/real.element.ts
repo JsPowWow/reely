@@ -1,6 +1,7 @@
 import { button } from '@reely/dommy';
 import { media } from '@reely/dommy-kit';
 
+import { t } from '../../../demo/demo.words';
 import css from '../../../demo/examples.module.css';
 
 const popFrames = [1, 1.12, 0.96, 1].map((scale) => ({
@@ -21,7 +22,7 @@ export const AddToCart = (): HTMLButtonElement => {
           easing: 'ease-out',
         }),
     },
-    'Add to cart'
+    t('Add to cart')
   );
   return addButton;
 };

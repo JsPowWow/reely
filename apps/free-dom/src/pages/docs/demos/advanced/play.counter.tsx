@@ -1,5 +1,7 @@
 import { effect, signal } from '@reely/dommy';
 
+import { t } from '../../../../demo/demo.words';
+
 import css from '../demos.module.css';
 
 // `update` reads `plays` untracked, so the reset does not run the effect again.
@@ -20,11 +22,11 @@ export const PlayCounter = (): Node => {
           checked={playing}
           onChange={(event) => (playing.value = event.currentTarget.checked)}
         />
-        Playing
+        {t('Playing')}
       </label>
       <output className={css.value}>{plays}</output>
-      <span>play(s)</span>
-      <button onClick={() => (plays.value = 0)}>Reset</button>
+      <span>{t('play(s)')}</span>
+      <button onClick={() => (plays.value = 0)}>{t('Reset')}</button>
     </div>
   );
 };

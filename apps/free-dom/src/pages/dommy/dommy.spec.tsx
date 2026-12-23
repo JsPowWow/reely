@@ -49,7 +49,7 @@ describe('DommyPage', () => {
     expect(host.querySelector('section#api')).toBeNull();
   });
 
-  it('speaks Russian once it is chosen, with every demo left as it was', async () => {
+  it('speaks Russian once it is chosen, with every demo left as it was built', async () => {
     const keyed = section(host, 'lists').querySelector('ol');
 
     chooseLocale('ru');

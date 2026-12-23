@@ -1,5 +1,7 @@
 import { Await, Show, signal } from '@reely/dommy';
 
+import { say, t } from '../../../demo/demo.words';
+
 import css from './demos.module.css';
 
 /** How long the bank takes to answer, in milliseconds of the page; the rates are made up. */
@@ -12,7 +14,7 @@ const askBank = (request: number): Promise<number> =>
   new Promise((resolve, reject) => {
     setTimeout(() => {
       if (request === 3) {
-        reject(new Error('The bank timed out. Refresh again.'));
+        reject(new Error(say('The bank timed out. Refresh again.')));
       } else {
         resolve(rates[(request - 1) % rates.length] ?? 0);
       }
@@ -28,13 +30,15 @@ export const ExchangeRate = (): Node => {
       <Show
         when={() => request.value > 0}
         fallback={() => (
-          <p className={css.pending}>EUR to USD: not loaded yet</p>
+          <p className={css.pending}>{t('EUR to USD: not loaded yet')}</p>
         )}
       >
         {() => (
           <Await
             promise={() => askBank(request.value)}
-            fallback={() => <p className={css.pending}>Asking the bank…</p>}
+            fallback={() => (
+              <p className={css.pending}>{t('Asking the bank…')}</p>
+            )}
             catch={(error) => <p className={css.failed}>{error.message}</p>}
           >
             {(rate) => (
@@ -43,7 +47,9 @@ export const ExchangeRate = (): Node => {
           </Await>
         )}
       </Show>
-      <button onClick={() => (request.value += 1)}>Refresh the rate</button>
+      <button onClick={() => (request.value += 1)}>
+        {t('Refresh the rate')}
+      </button>
     </div>
   );
 };

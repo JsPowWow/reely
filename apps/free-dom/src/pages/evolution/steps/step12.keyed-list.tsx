@@ -1,5 +1,7 @@
 import { batch, For, signal } from '@reely/dommy';
 
+import { t } from '../../../demo/demo.words';
+
 import css from './board.module.css';
 
 interface Stock {
@@ -68,8 +70,10 @@ export const Board = (): Node => {
         </For>
       </ol>
       <div className={css.controls}>
-        <button onClick={updatePrices}>Update prices</button>
-        <p className={css.status}>Update {tick}</p>
+        <button onClick={updatePrices}>{t('Update prices')}</button>
+        <p className={css.status}>
+          {t('Update')} {tick}
+        </p>
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 import { onCleanup, signal } from '@reely/dommy';
 import { scopedLogger } from '@reely/logger';
 
+import { say, t } from '../../../demo/demo.words';
 import css from '../../../demo/examples.module.css';
 
 import own from './demos.module.css';
@@ -23,7 +24,7 @@ export const CheckoutLog = (): Node => {
       .then((prices) => prices.reduce((sum, price) => sum + price, 0))
       .then(checkout.logWith('info', 'total'))
       .then((sum) => {
-        total.value = `Total: ${sum.toFixed(2)}`;
+        total.value = sum.toFixed(2);
       });
   // #endregion
 
@@ -34,26 +35,28 @@ export const CheckoutLog = (): Node => {
           type='checkbox'
           onChange={(event) => checkout.setEnabled(event.currentTarget.checked)}
         />
-        Log the checkout scope
+        {t('Log the checkout scope')}
       </label>
       <div className={css.row}>
         <button
           type='button'
           onClick={() => checkout.info('cart restored', { items: 2 })}
         >
-          Restore the cart
+          {t('Restore the cart')}
         </button>
         <button type='button' onClick={() => void workOutTotal()}>
-          Work out the total
+          {t('Work out the total')}
         </button>
         <button
           type='button'
           onClick={() => scopedLogger().error('payment service is down')}
         >
-          Fail the payment
+          {t('Fail the payment')}
         </button>
       </div>
-      <p className={css.note}>{total}</p>
+      <p className={css.note}>
+        {() => total.value && say('Total: {sum}', { sum: total.value })}
+      </p>
     </div>
   );
 };

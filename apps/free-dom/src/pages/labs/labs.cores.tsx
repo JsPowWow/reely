@@ -30,7 +30,9 @@ export const CoresTable = ({ caption, labels }: CoresTableProps): Node => (
         <tr>
           <td />
           {cores.map((core) => (
-            <th scope='col'>{core}</th>
+            <th scope='col' translate='no'>
+              {core}
+            </th>
           ))}
         </tr>
       </thead>

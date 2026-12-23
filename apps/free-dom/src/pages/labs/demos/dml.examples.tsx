@@ -14,7 +14,17 @@ export interface DmlExamples {
 }
 
 export const dmlExamples = (): DmlExamples => ({
-  ordersDml: <Live Demo={OrdersDml} caption='orders.dml.tsx' source={ordersDmlSource} />,
-  panelsDml: <Live Demo={PanelsDml} caption='panels.dml.tsx' source={panelsDmlSource} />,
-  panelsInto: <Live Demo={PanelsInto} caption='panels.into.tsx' source={panelsIntoSource} />,
+  ordersDml: (
+    <Live Demo={OrdersDml} caption='orders.dml.tsx' source={ordersDmlSource} />
+  ),
+  panelsDml: (
+    <Live Demo={PanelsDml} caption='panels.dml.tsx' source={panelsDmlSource} />
+  ),
+  panelsInto: (
+    <Live
+      Demo={PanelsInto}
+      caption='panels.into.tsx'
+      source={panelsIntoSource}
+    />
+  ),
 });

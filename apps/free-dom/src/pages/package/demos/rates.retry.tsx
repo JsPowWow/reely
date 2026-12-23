@@ -1,6 +1,7 @@
 import { retry } from '@reely/async';
 import { For, onCleanup, signal } from '@reely/dommy';
 
+import { say, t } from '../../../demo/demo.words';
 import css from '../../../demo/examples.module.css';
 
 import own from './demos.module.css';
@@ -31,8 +32,10 @@ const fetchRates = async (
 // `retry` waits longer before each next attempt, cuts one
 // that runs past `timeout`, and stops when the page is left.
 export const RatesRetry = (): Node => {
-  const retries = signal<readonly { attempt: number; text: string }[]>([]);
-  const rates = signal('');
+  const retries = signal<
+    readonly { attempt: number; message: string; next: number }[]
+  >([]);
+  const rates = signal<() => string>(() => '');
   const loading = signal(false);
   const leaving = new AbortController();
   onCleanup(() => leaving.abort());
@@ -40,23 +43,22 @@ export const RatesRetry = (): Node => {
   const load = async (): Promise<void> => {
     loading.value = true;
     retries.value = [];
-    rates.value = 'Loading…';
+    rates.value = t('Loading…');
     try {
       const { USD, GBP } = await retry(fetchRates, {
         delay: 500,
         timeout: 1500,
         signal: leaving.signal,
         onRetry: (error, attempt, next) => {
-          const text = `Attempt ${attempt + 1}: ${error.message}`;
           retries.value = [
             ...retries.value,
-            { attempt, text: `${text}, retrying in ${next} ms` },
+            { attempt, message: error.message, next },
           ];
         },
       });
-      rates.value = `1 EUR = ${USD} USD = ${GBP} GBP`;
+      rates.value = (): string => `1 EUR = ${USD} USD = ${GBP} GBP`;
     } catch {
-      rates.value = 'No rates today';
+      rates.value = t('No rates today');
     } finally {
       loading.value = false;
     }
@@ -70,14 +72,24 @@ export const RatesRetry = (): Node => {
         disabled={loading}
         onClick={() => void load()}
       >
-        Load the rates
+        {t('Load the rates')}
       </button>
       <ul className={own.ticker}>
         <For each={retries} by={(line) => line.attempt}>
-          {(line) => <li>{() => line().text}</li>}
+          {(line) => (
+            <li>
+              {() =>
+                say('Attempt {attempt}: {message}, retrying in {next} ms', {
+                  attempt: line().attempt + 1,
+                  message: line().message,
+                  next: line().next,
+                })
+              }
+            </li>
+          )}
         </For>
       </ul>
-      <p className={css.note}>{rates}</p>
+      <p className={css.note}>{() => rates.value()}</p>
     </div>
   );
 };

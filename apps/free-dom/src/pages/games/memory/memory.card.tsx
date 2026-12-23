@@ -2,17 +2,12 @@ import { computed } from '@reely/dommy';
 import { mapNullable } from '@reely/utils';
 
 import { sitePackages } from '../../../site/site.packages';
+import { gamesText } from '../games.text';
 import { packageGlyph } from './package.glyphs';
 
 import css from './memory.module.css';
 
 import type { CardSide } from './memory.rules';
-
-const sideLabels: Record<CardSide, (place: number, face: string) => string> = {
-  down: (place) => `Card ${place + 1}, face down`,
-  up: (place, face) => `Card ${place + 1}, ${face}`,
-  found: (place, face) => `Card ${place + 1}, ${face}, found`,
-};
 
 interface MemoryCardProps {
   place: number;
@@ -41,7 +36,7 @@ export const MemoryCard = ({
         className={css.card}
         data-side={lies}
         aria={{
-          ariaLabel: () => sideLabels[lies()](place, face),
+          ariaLabel: () => gamesText().game.card[lies()](place + 1, face),
         }}
         onClick={() => onTurn(place)}
       >
@@ -52,7 +47,9 @@ export const MemoryCard = ({
           <span className={css.face} aria={{ ariaHidden: 'true' }}>
             {mapNullable(packageGlyph, name)}
             <span className={css.scope}>@reely/</span>
-            <span className={css.name}>{face}</span>
+            <span className={css.name} translate='no'>
+              {face}
+            </span>
           </span>
         </span>
       </button>

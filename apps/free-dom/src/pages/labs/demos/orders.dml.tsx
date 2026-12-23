@@ -1,5 +1,7 @@
 import { li, ul } from '@reely/dommy';
 
+import { word } from '../../../demo/demo.words';
+
 // van-dml's `begin`/`end`, trimmed: one current parent for the whole module,
 // and tags that land in it on their own.
 const parents: Element[] = [];
@@ -36,16 +38,16 @@ export const OrdersDml = (): Node => {
     }
     switch (status) {
       case 'shipped':
-        row(`${id}: on its way`);
+        row(word('{id}: on its way', { id }));
         break;
       case 'packing':
-        row(`${id}: being packed`);
+        row(word('{id}: being packed', { id }));
         break;
     }
   }
   const cancelled = orders.filter(({ status }) => status === 'cancelled');
   if (cancelled.length > 0) {
-    row(`${cancelled.length} cancelled, not shown`);
+    row(word('{count} cancelled, not shown', { count: cancelled.length }));
   }
   end();
   return list;

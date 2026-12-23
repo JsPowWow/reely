@@ -1,15 +1,17 @@
 import { For, Keyed, signal } from '@reely/dommy';
 
+import { t, type DemoWord } from '../../../demo/demo.words';
+
 import css from './demos.module.css';
 
 interface Run {
   id: string;
   attempt: number;
-  steps: readonly string[];
+  steps: readonly DemoWord[];
 }
 
-const stepChips = (steps: readonly string[]): Node[] =>
-  steps.map((step) => <span className={css.chip}>{step}</span>);
+const stepChips = (steps: readonly DemoWord[]): Node[] =>
+  steps.map((step) => <span className={css.chip}>{t(step)}</span>);
 
 // `For` keeps the row of a key; `Keyed` rebuilds the part of it that was made from the item object.
 export const PipelineRuns = (): Node => {
@@ -38,12 +40,14 @@ export const PipelineRuns = (): Node => {
             // #region focus
             <li className={css.run}>
               <b>{() => run().id}</b>
-              <span>attempt {() => run().attempt}</span>
+              <span>
+                {t('attempt')} {() => run().attempt}
+              </span>
               <p className={css.steps} data-part='once'>
-                Built once: {stepChips(run().steps)}
+                {t('Built once:')} {stepChips(run().steps)}
               </p>
               <p className={css.steps} data-part='keyed'>
-                Keyed:{' '}
+                {t('Keyed:')}{' '}
                 <Keyed value={run}>{(now) => stepChips(now.steps)}</Keyed>
               </p>
             </li>
@@ -51,7 +55,7 @@ export const PipelineRuns = (): Node => {
           )}
         </For>
       </ul>
-      <button onClick={rerun}>Re-run web</button>
+      <button onClick={rerun}>{t('Re-run web')}</button>
     </div>
   );
 };

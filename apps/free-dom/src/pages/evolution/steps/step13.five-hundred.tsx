@@ -1,5 +1,7 @@
 import { batch, computed, For, onCleanup, signal } from '@reely/dommy';
 
+import { say, t } from '../../../demo/demo.words';
+
 import css from './board.module.css';
 
 interface Stock {
@@ -131,7 +133,7 @@ export const Board = (): Node => {
       <ol
         className={`${css.tower} ${css.scroller}`}
         tabIndex={0}
-        aria={{ ariaLabel: 'Top movers' }}
+        aria={{ ariaLabel: t('Top movers') }}
         elementRef={(element) => {
           tower = element;
         }}
@@ -151,11 +153,13 @@ export const Board = (): Node => {
       </ol>
       <div className={css.controls}>
         <button onClick={startOrStop}>
-          {() => (running.value ? 'Stop' : 'Start')}
+          {() => say(running.value ? 'Stop' : 'Start')}
         </button>
-        <p className={css.status}>Update {tick}</p>
+        <p className={css.status}>
+          {t('Update')} {tick}
+        </p>
         <fieldset className={css.sizes}>
-          <legend>Stocks</legend>
+          <legend>{t('Stocks')}</legend>
           {marketSizes.map((option) => (
             <label>
               <input
@@ -173,20 +177,20 @@ export const Board = (): Node => {
             type='checkbox'
             onChange={(event) => switchKeys(event.currentTarget.checked)}
           />
-          New keys every update
+          {t('New keys every update')}
         </label>
       </div>
       <dl className={css.timing}>
         <div>
-          <dt>Last update</dt>
+          <dt>{t('Last update')}</dt>
           <dd>{last}</dd>
         </div>
         <div>
-          <dt>Median</dt>
+          <dt>{t('Median')}</dt>
           <dd>{median}</dd>
         </div>
         <div>
-          <dt>95th percentile</dt>
+          <dt>{t('95th percentile')}</dt>
           <dd>{p95}</dd>
         </div>
       </dl>

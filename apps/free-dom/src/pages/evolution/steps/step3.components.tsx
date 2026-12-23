@@ -2,12 +2,13 @@ import arrowIcon from '../../../assets/arrow.svg';
 import codeIcon from '../../../assets/code.svg';
 import docIcon from '../../../assets/doc.svg';
 import flagIcon from '../../../assets/flag.svg';
+import { t, type DemoWord } from '../../../demo/demo.words';
 
 import css from './links.module.css';
 
 interface ReelyLink {
-  title: string;
-  hint: string;
+  title: DemoWord;
+  hint: DemoWord;
   href: string;
   icon: string;
 }
@@ -38,8 +39,8 @@ const LinkItem = ({ title, hint, href, icon }: ReelyLink): Node => (
   <a className={css.link} href={href}>
     <img src={icon} alt='' />
     <span className={css.text}>
-      {title}
-      <span className={css.hint}>{hint}</span>
+      {t(title)}
+      <span className={css.hint}>{t(hint)}</span>
     </span>
     <img src={arrowIcon} alt='' />
   </a>
@@ -47,7 +48,7 @@ const LinkItem = ({ title, hint, href, icon }: ReelyLink): Node => (
 
 export const ReelyLinks = (): Node => (
   <section className={css.card}>
-    <h2>Where reely lives</h2>
+    <h2>{t('Where reely lives')}</h2>
     {links.map((link) => (
       <LinkItem {...link} />
     ))}

@@ -6,6 +6,7 @@ import {
   startRouter,
 } from '@reely/router';
 
+import { follow, say, word, type DemoWord } from '../../../../demo/demo.words';
 import { addressOf, frame } from './frame';
 import { el } from './vanilla.dom';
 
@@ -15,7 +16,14 @@ type Page = () => Node;
 
 const paths = { album: '/', photo: '/photos/:id' } as const;
 
-const photos = [
+interface Photo {
+  id: string;
+  title: DemoWord;
+  light: string;
+  dark: string;
+}
+
+const photos: readonly Photo[] = [
   {
     id: 'harbour',
     title: 'Harbour at dawn',
@@ -43,7 +51,7 @@ const tinted = <E extends HTMLElement>(
 
 export const PhotoGallery = (): Node => {
   const { app, address, page } = frame([
-    el('a', { href: href(paths.album) }, 'Album'),
+    el('a', { href: href(paths.album) }, word('Album')),
   ]);
   const history = memoryHistory(href(paths.album));
   followLinks(app, history.navigate);
@@ -53,7 +61,7 @@ export const PhotoGallery = (): Node => {
       el(
         'div',
         {},
-        el('h2', {}, 'Summer, 5 photos'),
+        el('h2', {}, word('Summer, 5 photos')),
         el(
           'ul',
           { className: css.tiles },
@@ -65,7 +73,7 @@ export const PhotoGallery = (): Node => {
                 el(
                   'a',
                   { href: href(paths.photo, { id: photo.id }) },
-                  photo.title
+                  word(photo.title)
                 ),
                 photo
               )
@@ -84,13 +92,23 @@ export const PhotoGallery = (): Node => {
         el(
           'div',
           {},
-          el('h2', {}, `${index + 1} of ${photos.length}: ${photo.title}`),
-          tinted(el('div', { className: css.photo }, photo.title), photo),
+          el(
+            'h2',
+            {},
+            follow(document.createTextNode(''), (node) => {
+              node.data = say('{number} of {total}: {title}', {
+                number: index + 1,
+                total: photos.length,
+                title: say(photo.title),
+              });
+            })
+          ),
+          tinted(el('div', { className: css.photo }, word(photo.title)), photo),
           el(
             'p',
             { className: css.pager },
-            el('a', { href: photoHref(index - 1) }, 'Previous'),
-            el('a', { href: photoHref(index + 1) }, 'Next')
+            el('a', { href: photoHref(index - 1) }, word('Previous')),
+            el('a', { href: photoHref(index + 1) }, word('Next'))
           )
         );
     },
@@ -109,7 +127,7 @@ export const PhotoGallery = (): Node => {
         el(
           'div',
           {},
-          el('h2', {}, 'No such photo'),
+          el('h2', {}, word('No such photo')),
           el('p', { className: css.failed }, error.message)
         ),
   });

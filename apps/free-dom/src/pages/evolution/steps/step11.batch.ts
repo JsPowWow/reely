@@ -1,5 +1,7 @@
 import { batch, button, computed, div, output, p, signal } from '@reely/dommy';
 
+import { say } from '../../../demo/demo.words';
+
 import css from './tickets.module.css';
 
 // `batch` applies both writes first, then runs each binding once: the summary is written once.
@@ -12,9 +14,11 @@ export const Tickets = (): HTMLElement => {
     }
     return tickets.value === 1 ? 'single' : 'group';
   });
-  const summary = computed(
-    () =>
-      `Tickets in your cart: ${tickets.value}, seats left: ${seatsLeft.value}`
+  const summary = computed(() =>
+    say('Tickets in your cart: {tickets}, seats left: {seats}', {
+      tickets: tickets.value,
+      seats: seatsLeft.value,
+    })
   );
 
   const press = (step: number): void => {

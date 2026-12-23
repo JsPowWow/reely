@@ -1,6 +1,7 @@
 import { darken, getContrastRatio, lighten } from '@reely/colors';
 import { signal } from '@reely/dommy';
 
+import { say, t } from '../../../demo/demo.words';
 import css from '../../../demo/examples.module.css';
 
 import own from './demos.module.css';
@@ -14,13 +15,13 @@ export const BrandButton = (): Node => {
   const onWhite = (): number => getContrastRatio('#ffffff', brand.value);
   const text = (): 'black' | 'white' =>
     onBlack() > onWhite() ? 'black' : 'white';
-  const label = (): string => (text() === 'black' ? 'Black' : 'White');
+  const label = (): string => say(text() === 'black' ? 'Black' : 'White');
   const ratio = (): number => Math.max(onBlack(), onWhite());
 
   return (
     <div className={css.stack}>
       <label className={css.field}>
-        Brand colour
+        {t('Brand colour')}
         <input
           type='color'
           className={own.swatch}
@@ -41,11 +42,16 @@ export const BrandButton = (): Node => {
           // #endregion
         }}
       >
-        Start free trial
+        {t('Start free trial')}
       </button>
       <p className={css.note}>
-        {() => `${label()} text, ${ratio().toFixed(2)}:1, `}
-        {() => (ratio() >= 4.5 ? 'passes WCAG AA' : 'fails WCAG AA')}
+        {() =>
+          say('{colour} text, {ratio}:1, ', {
+            colour: label(),
+            ratio: ratio().toFixed(2),
+          })
+        }
+        {() => say(ratio() >= 4.5 ? 'passes WCAG AA' : 'fails WCAG AA')}
       </p>
     </div>
   );

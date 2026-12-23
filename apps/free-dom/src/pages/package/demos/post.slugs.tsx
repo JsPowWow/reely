@@ -1,7 +1,9 @@
 import { computed, signal } from '@reely/dommy';
 import { capitalize, plural, slugify } from '@reely/strings';
 
+import { say, t } from '../../../demo/demo.words';
 import css from '../../../demo/examples.module.css';
+import { locale } from '../../../i18n/locale';
 
 import own from './demos.module.css';
 
@@ -10,7 +12,7 @@ import own from './demos.module.css';
 // hyphens only; a Latin letter loses its accent on the way.
 // The count of its words takes the right English form.
 export const PostSlugs = (): Node => {
-  const title = signal('10 tips for remote work in 2026!');
+  const title = signal(say('10 tips for remote work in 2026!'));
 
   const slug = computed(() => slugify(title.value));
   const words = computed(() => slug.value.split('-').filter(Boolean).length);
@@ -18,7 +20,7 @@ export const PostSlugs = (): Node => {
   return (
     <div className={css.stack}>
       <label className={css.field}>
-        Post title
+        {t('Post title')}
         <input
           value={title}
           onInput={(event) => (title.value = event.currentTarget.value)}
@@ -30,11 +32,19 @@ export const PostSlugs = (): Node => {
       </p>
       <p className={css.note}>
         {() =>
-          `${words.value} ${plural(
-            words.value,
-            { one: 'word', other: 'words' },
-            'en'
-          )} in the address`
+          say('{count} {words} in the address', {
+            count: words.value,
+            words: plural(
+              words.value,
+              {
+                one: say('word'),
+                few: say('words (few)'),
+                many: say('words (many)'),
+                other: say('words'),
+              },
+              locale.value
+            ),
+          })
         }
       </p>
     </div>

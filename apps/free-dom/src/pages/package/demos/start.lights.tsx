@@ -1,6 +1,7 @@
 import { onCleanup, signal } from '@reely/dommy';
 import { createStateMachine } from '@reely/state-machine';
 
+import { say, t } from '../../../demo/demo.words';
 import css from '../../../demo/examples.module.css';
 
 import own from './demos.module.css';
@@ -86,11 +87,14 @@ export const StartLights = (): Node => {
   start.on('stateChanged', ({ to }) => (phase.value = to));
 
   const calls: Record<Phase, () => string> = {
-    grid: () => 'Arm the lights, launch when they go out',
-    lights: () => 'Hold it…',
-    out: () => 'Go!',
-    away: () => `Away in ${(reaction.value / 1000).toFixed(3)} s`,
-    jumped: () => 'Jump start: a drive-through penalty',
+    grid: () => say('Arm the lights, launch when they go out'),
+    lights: () => say('Hold it…'),
+    out: () => say('Go!'),
+    away: () =>
+      say('Away in {seconds} s', {
+        seconds: (reaction.value / 1000).toFixed(3),
+      }),
+    jumped: () => say('Jump start: a drive-through penalty'),
   };
 
   return (
@@ -103,17 +107,17 @@ export const StartLights = (): Node => {
       <p className={css.badge}>{() => calls[phase.value]()}</p>
       <div className={css.row}>
         <button type='button' onClick={() => start.send('arm')}>
-          Arm the lights
+          {t('Arm the lights')}
         </button>
         <button
           type='button'
           className={css.solid}
           onClick={() => start.send('launch')}
         >
-          Launch
+          {t('Launch')}
         </button>
         <button type='button' onClick={() => start.send('reset')}>
-          Reset
+          {t('Reset')}
         </button>
       </div>
     </div>

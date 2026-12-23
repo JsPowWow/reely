@@ -7,6 +7,7 @@ import {
 } from '@reely/router';
 import { effect } from '@reely/signals';
 
+import { follow, say, word, type DemoWord } from '../../../../demo/demo.words';
 import examples from '../../../../demo/examples.module.css';
 import { addressOf, frame, markCurrent } from './frame';
 import { el } from './vanilla.dom';
@@ -25,21 +26,25 @@ const chunk = <T>(ms: number, page: T): Promise<T> =>
   new Promise((loaded) => setTimeout(loaded, ms, page));
 
 const tabPage =
-  (title: string, text: string): Page =>
+  (title: DemoWord, text: DemoWord): Page =>
   () =>
-    el('div', {}, el('h2', {}, title), el('p', {}, text));
+    el('div', {}, el('h2', {}, word(title)), el('p', {}, word(text)));
 
 export const LazySettings = (): Node => {
   const menu = tabs.map((tab) =>
-    el('a', { href: href(paths.tab, { tab }) }, tab)
+    el('a', { href: href(paths.tab, { tab }) }, word(tab))
   );
   const { app, address, page } = frame(menu);
   const log = el('ol', { className: css.log });
-  const note = (line: string): void => void log.append(el('li', {}, line));
+  const note = (line: Node): void => void log.append(el('li', {}, line));
   const loaded =
-    (tab: string) =>
+    (tab: DemoWord) =>
     (view: Page): Page => {
-      note(`${tab} loaded`);
+      note(
+        follow(document.createTextNode(''), (node) => {
+          node.data = say('{tab} loaded', { tab: say(tab) });
+        })
+      );
       return view;
     };
   const history = memoryHistory(href(paths.tab, { tab: 'profile' }));
@@ -64,7 +69,7 @@ export const LazySettings = (): Node => {
           ).then(loaded(tab));
         case 'reports':
           return chunk(700, undefined).then(() =>
-            Promise.reject(new Error('The reports chunk did not load.'))
+            Promise.reject(new Error(say('The reports chunk did not load.')))
           );
         default:
           return undefined;
@@ -76,7 +81,7 @@ export const LazySettings = (): Node => {
     history,
     show: (view) => {
       address.textContent = addressOf(history.url());
-      note(`${address.textContent} shown`);
+      note(word('{address} shown', { address: address.textContent }));
       page.replaceChildren(view());
       return page;
     },
@@ -86,7 +91,7 @@ export const LazySettings = (): Node => {
         el(
           'div',
           {},
-          el('h2', {}, 'Could not open the page'),
+          el('h2', {}, word('Could not open the page')),
           el('p', { className: css.failed }, error.message)
         ),
   });

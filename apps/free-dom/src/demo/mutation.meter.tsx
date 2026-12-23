@@ -151,10 +151,10 @@ interface MutationMeterProps {
 export const MutationMeter = ({ children, pointed, beside = false }: MutationMeterProps): HTMLElement => {
   const totals = countSignals();
   const deltas = countSignals();
-  const announcement = signal('');
+  // kept as figures, so it is said in the language the site is in now
+  const lastChange = signal({ delta: { text: 0, attribute: 0, move: 0, node: 0 }, total: 0 });
 
-  // a demo keeps its English labels in any language of the site, so a screen reader reads it in English
-  const stage = div({ className: css.stage, lang: 'en' }, children);
+  const stage = div({ className: css.stage }, children);
   const lightLines = isNil(pointed) ? noop : pointFrom(stage, pointed);
 
   const observer = new MutationObserver((all) => {
@@ -169,10 +169,7 @@ export const MutationMeter = ({ children, pointed, beside = false }: MutationMet
         totals[kind].value += delta[kind];
         deltas[kind].value = delta[kind];
       }
-      announcement.value = describeChange(
-        delta,
-        writeKinds.reduce((sum, kind) => sum + totals[kind].value, 0)
-      );
+      lastChange.value = { delta, total: writeKinds.reduce((sum, kind) => sum + totals[kind].value, 0) };
     });
     if (records.length <= flashLimit) {
       const { removed, added } = toChildListChange(records);
@@ -211,7 +208,9 @@ export const MutationMeter = ({ children, pointed, beside = false }: MutationMet
         ),
         writeKinds.map(readout)
       ),
-      p({ className: 'visually-hidden', aria: { ariaLive: 'polite' } }, announcement)
+      p({ className: 'visually-hidden', aria: { ariaLive: 'polite' } }, () =>
+        describeChange(lastChange.value.delta, lastChange.value.total)
+      )
     )
   );
 };

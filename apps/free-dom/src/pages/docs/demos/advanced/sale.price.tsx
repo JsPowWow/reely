@@ -1,5 +1,7 @@
 import { Show, signal } from '@reely/dommy';
 
+import { say, t } from '../../../../demo/demo.words';
+
 import css from '../demos.module.css';
 
 // A signal of a node would put one node in two places. `Show` builds a node for each place.
@@ -14,10 +16,11 @@ export const SalePrice = (): Node => {
   return (
     <div className={css.row}>
       <button onClick={() => (onSale.value = !onSale.value)}>
-        {() => (onSale.value ? 'End the sale' : 'Start the sale')}
+        {() => say(onSale.value ? 'End the sale' : 'Start the sale')}
       </button>
       <p className={css.status}>
-        Rain jacket, <Price />. Pay <Price /> at checkout.
+        {t('Rain jacket,')} <Price />
+        {t('. Pay')} <Price /> {t('at checkout.')}
       </p>
     </div>
   );

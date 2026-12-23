@@ -1,35 +1,36 @@
 import { forEachSettled, messageOf } from '@reely/basics';
 import { signal } from '@reely/dommy';
-import type { Signal } from '@reely/dommy';
 
+import { say, t, type DemoWord } from '../../../demo/demo.words';
 import css from '../../../demo/examples.module.css';
 
 import own from './demos.module.css';
 
 interface Tracker {
-  name: string;
-  shows: Signal<string>;
+  name: DemoWord;
+  shows: () => string;
   track: VoidFunction;
 }
 
-const counting = (name: string): Tracker => {
-  const shows = signal('0 events');
-  let events = 0;
+const counting = (name: DemoWord): Tracker => {
+  const events = signal(0);
   return {
     name,
-    shows,
+    shows: () =>
+      say(events.value === 1 ? '{count} event' : '{count} events', {
+        count: events.value,
+      }),
     track: (): void => {
-      events += 1;
-      shows.value = `${events} ${events === 1 ? 'event' : 'events'}`;
+      events.value += 1;
     },
   };
 };
 
-const blocked = (name: string): Tracker => ({
+const blocked = (name: DemoWord): Tracker => ({
   name,
-  shows: signal('blocked'),
+  shows: t('blocked'),
   track: (): never => {
-    throw new Error('Blocked by an ad blocker');
+    throw new Error(say('Blocked by an ad blocker'));
   },
 });
 
@@ -49,7 +50,9 @@ export const AnalyticsTrackers = (): Node => {
       forEachSettled(trackers, ({ track }) => track());
       problem.value = '';
     } catch (error) {
-      problem.value = `Reported to the rest. ${messageOf(error)}.`;
+      problem.value = say('Reported to the rest. {message}.', {
+        message: messageOf(error),
+      });
     }
   };
 
@@ -58,13 +61,13 @@ export const AnalyticsTrackers = (): Node => {
       <ul className={own.screens}>
         {trackers.map(({ name, shows }) => (
           <li>
-            {name}
+            {t(name)}
             <output>{shows}</output>
           </li>
         ))}
       </ul>
       <button type='button' className={css.solid} onClick={placeOrder}>
-        Place the order
+        {t('Place the order')}
       </button>
       <p className={css.note}>{problem}</p>
     </div>

@@ -1,4 +1,7 @@
 import { signal } from '@reely/dommy';
+import type { Signal } from '@reely/dommy';
+
+import { t, type DemoWord } from '../../../../demo/demo.words';
 
 import css from '../demos.module.css';
 
@@ -14,7 +17,7 @@ export const DeliveryCost = (): Node => {
   const evening = signal(2);
   const locker = signal(1);
   const storage = signal(3);
-  const fees = [
+  const fees: readonly { label: DemoWord; fee: Signal<number> }[] = [
     { label: 'Courier fee', fee: courier },
     { label: 'Evening slot', fee: evening },
     { label: 'Locker fee', fee: locker },
@@ -32,7 +35,7 @@ export const DeliveryCost = (): Node => {
   return (
     <div className={css.row}>
       <label className={css.field}>
-        Delivery
+        {t('Delivery')}
         <select
           onInput={(event) => {
             const { value } = event.currentTarget;
@@ -41,13 +44,13 @@ export const DeliveryCost = (): Node => {
             }
           }}
         >
-          <option>Courier</option>
-          <option>Pickup</option>
+          <option value='Courier'>{t('Courier')}</option>
+          <option value='Pickup'>{t('Pickup')}</option>
         </select>
       </label>
       {fees.map(({ label, fee }) => (
         <label className={css.field}>
-          {label}
+          {t(label)}
           <input
             type='number'
             min='0'
@@ -59,7 +62,7 @@ export const DeliveryCost = (): Node => {
       ))}
       <output className={css.value}>€{cost}</output>
       <p className={css.status}>
-        The cost ran <span data-runs>{runs}</span> time(s)
+        {t('The cost ran')} <span data-runs>{runs}</span> {t('time(s)')}
       </p>
     </div>
   );

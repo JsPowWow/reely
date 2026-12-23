@@ -8,11 +8,19 @@ import {
 } from '@reely/dommy/router';
 import type { RouterHistory } from '@reely/dommy/router';
 
+import { t, type DemoWord } from '../../../../demo/demo.words';
+
 import css from './router.module.css';
 
 const paths = { topics: '/help', topic: '/help/:slug' } as const;
 
-const topics = [
+interface Topic {
+  slug: string;
+  title: DemoWord;
+  answer: DemoWord;
+}
+
+const topics: readonly Topic[] = [
   {
     slug: 'returns',
     title: 'Returns',
@@ -30,8 +38,6 @@ const topics = [
   },
 ];
 
-type Topic = (typeof topics)[number];
-
 // stands in for `fetch('/api/help/' + slug)`: the help desk answers after 400 ms
 const askHelpDesk = (slug: string): Promise<Topic | undefined> => {
   const topic = topics.find((each) => each.slug === slug);
@@ -44,7 +50,7 @@ const NavLink = ({
   help,
 }: {
   to: string;
-  label: string;
+  label: () => string;
   help: RouterHistory;
 }): Node => (
   <a
@@ -60,17 +66,17 @@ const TopicPage = ({ title, answer }: Topic): Node => {
   const voted = signal(false);
   return (
     <div>
-      <h2>{title}</h2>
-      <p>{answer}</p>
+      <h2>{t(title)}</h2>
+      <p>{t(answer)}</p>
       <Show
         when={voted}
         fallback={() => (
           <button type='button' onClick={() => (voted.value = true)}>
-            This helped
+            {t('This helped')}
           </button>
         )}
       >
-        {() => <p>Thanks for telling us.</p>}
+        {() => <p>{t('Thanks for telling us.')}</p>}
       </Show>
     </div>
   );
@@ -80,10 +86,13 @@ const helpRoutes = defineRoutes({
   [paths.topics]: () => (): Node =>
     (
       <div>
-        <h2>How can we help?</h2>
+        <h2>{t('How can we help?')}</h2>
         <p>
-          Pick a topic. Not there? Ask about{' '}
-          <a href={href(paths.topic, { slug: 'gift-cards' })}>gift cards</a>.
+          {t('Pick a topic. Not there? Ask about')}{' '}
+          <a href={href(paths.topic, { slug: 'gift-cards' })}>
+            {t('gift cards')}
+          </a>
+          .
         </p>
       </div>
     ),
@@ -101,11 +110,11 @@ export const HelpWidget = (): Node => {
       <p className={css.address}>{() => help.path()}</p>
       <div className={css.body}>
         <nav className={css.menu}>
-          <NavLink to={paths.topics} label='All topics' help={help} />
+          <NavLink to={paths.topics} label={t('All topics')} help={help} />
           {topics.map(({ slug, title }) => (
             <NavLink
               to={href(paths.topic, { slug })}
-              label={title}
+              label={t(title)}
               help={help}
             />
           ))}
@@ -116,7 +125,7 @@ export const HelpWidget = (): Node => {
             history={help}
             catch={(error) => (
               <div>
-                <h2>No answer yet</h2>
+                <h2>{t('No answer yet')}</h2>
                 <p className={css.failed}>{error.message}</p>
               </div>
             )}
