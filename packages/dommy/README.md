@@ -50,7 +50,7 @@ Each keystroke changes the text of one text node inside `<output>`; nothing else
 }
 ```
 
-TypeScript 6 has the first four by default, 5.x does not: without them it cannot find `@reely/dommy/jsx-runtime`. A project that runs in Node without a bundler takes `"module": "nodenext"` in place of the two module options.
+TypeScript 6 defaults to settings like the first four, 5.x does not: without the two module options it cannot find `@reely/dommy/jsx-runtime`. A project that runs in Node without a bundler takes `"module": "nodenext"` in place of the two module options.
 
 esbuild: `--jsx=automatic --jsx-import-source=@reely/dommy`. Vite takes the same two options from `tsconfig.json`.
 
@@ -96,7 +96,7 @@ const form = (
 );
 ```
 
-- Props are DOM property names: `className`, `htmlFor`, `tabIndex`, and lowercase where the DOM has them so: `autocomplete`, `autofocus`. `value`, `checked` and other live state, and their defaults (`defaultValue`, `defaultChecked`), are set as properties, after the children, so `<select value="b">` selects its option `b`; attributes go before them.
+- Props are named as DOM properties: `className`, `htmlFor`, `tabIndex`, and in lowercase where the DOM writes them so: `autocomplete`, `autofocus`. Attributes are set before the children. State that the user changes (`value`, `checked`) and its defaults (`defaultValue`, `defaultChecked`) are set as properties after the children, so `<select value="b">` selects its option `b`.
 - `list` and `form`, which the DOM types as elements, take an id: `<input list="cities" />`.
 - `styles={{ marginTop: '1rem', '--accent': 'red' }}` sets inline styles, custom properties included.
 - `aria={{ role: 'status', ariaLabel: 'Cart total' }}` sets `role` and `aria-*` attributes. A true/false state, such as `ariaPressed` or `ariaExpanded`, also takes a boolean: `ariaPressed: on` renders `aria-pressed="true"` or `"false"`.
@@ -174,7 +174,7 @@ A fragment, whether from such a component, `<>…</>`, `Show`, `Keyed`, `Await` 
 
 ## Signals
 
-The signals are [`@reely/signals`](https://www.npmjs.com/package/@reely/signals), re-exported; its README tells about owners and the testing entry.
+The signals are [`@reely/signals`](https://www.npmjs.com/package/@reely/signals), re-exported; its README covers owners and the testing entry. In short, an owner collects what has to be released (effects, `onCleanup` callbacks), and disposing it releases all of them; every `mount`, flow branch (of `Show`, `For` and the like) and effect run has its own.
 
 ```ts
 import { batch, computed, effect, signal, untracked } from '@reely/dommy';
@@ -232,7 +232,7 @@ effect(() => {
 
 ## Bindings
 
-A signal, or any function, in a child or a prop (other than `on*`) is bound: when the signals it reads change, dommy writes the new value to that one node or attribute.
+A signal, or any function, in a child or a prop (other than `on*` and `elementRef`) is bound: when the signals it reads change, dommy writes the new value to that one node or attribute.
 
 ```tsx
 import { signal } from '@reely/dommy';
@@ -246,7 +246,7 @@ const progress = (
 );
 ```
 
-A function child renders text; to switch between nodes, use `Show` or `Keyed`. To toggle one class among static ones, bind the whole `className`: `className={() => (flash.value ? 'cell flash' : 'cell')}`, still one attribute write per change. A bound `null` or `undefined` removes the attribute, and clears live state and its defaults: an empty `value` or `defaultValue`, `checked` false; every boolean prop (`hidden`, `disabled`, `autoplay`, `noValidate`) takes `true` and `false`, set through the element's property, or as an attribute present or absent where the element has no such property.
+A function child renders text; to switch between nodes, use `Show` or `Keyed`. To toggle one class among static ones, bind the whole `className`: `className={() => (flash.value ? 'cell flash' : 'cell')}`, still one attribute write per change. A bound `null` or `undefined` removes the attribute; for `value`, `checked` and the other state above it sets an empty string or `false`. A boolean prop (`hidden`, `disabled`, `autoplay`, `noValidate`) takes `true` and `false`: they are written to the element's property, or, where it has none, add or remove the attribute.
 
 ## Coming from React or Solid
 
@@ -261,7 +261,7 @@ A function child renders text; to switch between nodes, use `Show` or `Keyed`. T
 | `style={{ color: 'red' }}` | `styles={{ color: 'red' }}`, an object only |
 | `ref` | `elementRef` |
 | `strokeWidth` on SVG | `stroke-width`, as SVG writes it |
-| `onChange` on each keystroke (React) | `onInput`; `onChange` is the DOM's `change`, and compiles |
+| `onChange` on each keystroke (React) | `onInput`. `onChange` also compiles, but is the DOM's `change` event |
 | `onDoubleClick` | `onDblClick` |
 | `autoFocus`, `autoComplete` | `autofocus`, `autocomplete` |
 | `dangerouslySetInnerHTML`, `innerHTML` | No prop: children are the content, `elementRef` reaches the element |
@@ -298,10 +298,10 @@ const tracks = (
 playlist.value = [...playlist.value].sort((one, other) => other.plays - one.plays); // most played first: moves rows, rewrites changed text
 ```
 
-`track()` and `index()` follow later updates of that key. `each` is a list that changes: a signal or `computed` kept in a variable, or a getter (`each={() => race.value.laps}`). A list that never changes is a `.map()`. Written in place inside JSX, `signal(...)` or `computed(...)` leaves the item `unknown`, a limit of TypeScript. If `by` or a row throws during an update, the error is rethrown and the list stays as it was.
+`track()` and `index()` follow later updates of that key. `each` is a list that changes: a signal or `computed` kept in a variable, or a getter (`each={() => race.value.laps}`). For a list that never changes, use `.map()`. If `signal(...)` or `computed(...)` is called directly in the `each` attribute, TypeScript types the item as `unknown`: keep it in a variable. If `by` or a row throws during an update, the error is rethrown and the list stays as it was.
 
 - Keys must differ. Of the items with one key, only the first gets a row; the rest are left out, with no error. The only report is a warning through the [dommy logger](#development-warnings), when one is set: `defineDommyConfig({ useLogger: true, logger })`.
-- Items are compared by `Object.is`, so an item changed in place is not a change: its row can move, but it keeps showing what it showed (until a binding in it runs again for another signal, `index()` included). Give a changed item a new object.
+- Items are compared by `Object.is`, so an item changed in place does not count as changed: its row can move, but it keeps showing the old content until a binding in it reruns for another reason, such as a new `index()`. Give a changed item a new object.
 
 A row is built once, so what it makes from the item while it is built, such as `track().tags.map(…)`, stays when the item of that key is replaced by a new object. Wrap that part in `Keyed`, or read the getter inside each binding:
 
@@ -356,7 +356,7 @@ const status = (
 );
 ```
 
-A function `children` gets `when` back as a getter narrowed to its truthy value, so the branch reads it without `?.`; it follows `when` while the branch is shown.
+A function passed as `children` receives a getter of `when`, narrowed to its truthy value, so the branch reads it without `?.`; it follows `when` while the branch is shown.
 
 ```tsx
 import { Show, signal } from '@reely/dommy';
@@ -408,7 +408,7 @@ const today = (
 );
 ```
 
-`promise` can also be a getter, and that makes a resource: the getter is tracked, so a change of a signal it reads loads again. Only the latest promise renders; the one it replaced is dropped, its result and its rejection alike, and so is everything that settles after the view is disposed.
+`promise` can also be a getter. The getter is tracked: when a signal it reads changes, it runs again and loads anew. Only the latest promise renders; the one it replaced is dropped, its result and its rejection alike, and so is everything that settles after the view is disposed.
 
 ```tsx
 import { Await, signal } from '@reely/dommy';
@@ -437,7 +437,7 @@ const orders = (
 page.value = 2; // the fallback again, then page 2; a late answer for page 1 is dropped
 ```
 
-`promise={loadForecast}` starts the load when the view renders. A getter that throws counts as a rejection (`Await` calls it through `Promise.try`, in every browser since 2025). To retry, read a signal in the getter and change it. To wait for several promises under one fallback, give `Await` their `Promise.all`.
+`promise={loadForecast}` starts the load when the view renders. A getter that throws counts as a rejection. To retry, read a signal in the getter and change it. To wait for several promises under one fallback, give `Await` their `Promise.all`.
 
 ## Mount and clean up
 
@@ -459,11 +459,11 @@ unmount(); // the timer stops, the bindings are released, the view is gone
 
 A row of `For` and a function branch of `Show`, `Keyed` or `Await` run their cleanups when they go away.
 
-Bindings are released by their owner, not collected as garbage when their nodes leave the document. A node built outside any owner (at module level, or in an event handler and appended by hand) keeps its bindings as long as their signals live: build views inside `mount`, show nodes that come and go through `Show`, `Keyed`, `For` or `Await`, and put a node that must live at module level under `withOwner(fn)`. There is no mount hook either: a component runs before its nodes are in the document. [Releasing bindings and lifecycle hooks](https://reely-free-dom.netlify.app/dommy/docs/advanced).
+Bindings are released by their owner, not collected as garbage when their nodes leave the document. A node built outside any owner (at module level, or in an event handler and appended by hand) keeps its bindings as long as their signals live: build views inside `mount`, show nodes that come and go through `Show`, `Keyed`, `For` or `Await`, and build a node that must live at module level inside `withOwner(fn)`. There is no mount hook either: a component runs before its nodes are in the document. More on [releasing bindings and lifecycle hooks](https://reely-free-dom.netlify.app/dommy/docs/advanced).
 
 ## Errors
 
-A view is built once, so what throws while it is built is thrown by `mount`, which appends nothing and releases what it had subscribed. Later, a binding or an effect runs inside the write that triggers it, so what it throws is thrown by that write: `count.value = 2`, `set`, `update`, or the end of the `batch` around them. A write in an event handler throws in that handler, which the browser reports as uncaught.
+A view is built once, so an error thrown while it is built comes out of `mount`, which appends nothing and releases what it had subscribed. Later, a binding or an effect runs inside the write that triggers it, so its error is thrown by that write: `count.value = 2`, `set`, `update`, or the end of the `batch` around them. A write in an event handler throws in that handler, which the browser reports as uncaught.
 
 There is no error boundary. `Show`, `Keyed` and `For` catch nothing:
 
@@ -474,9 +474,9 @@ There is no error boundary. `Show`, `Keyed` and `For` catch nothing:
 | A branch of `Keyed` | An empty place, until the next value. |
 | `by` or a new row of `For` | The list as it was. |
 
-The other bindings and effects of the same write still run, and the first error is rethrown after them. [`@reely/signals`](https://www.npmjs.com/package/@reely/signals) tells the rest: what an effect keeps after a throw, and computeds.
+The other bindings and effects of the same write still run, and the first error is rethrown after them. The [`@reely/signals`](https://www.npmjs.com/package/@reely/signals) README covers the rest: what an effect keeps after a throw, and how computeds behave.
 
-Two places take a view for an error, `catch`:
+Two components take a `catch` prop, the view shown for an error:
 
 - [`Await`](#async): a rejected promise, or a `children` that throws.
 - [`Router`](#router): a route that throws or fails to load, a path no route answers, and a page that throws while it is shown. What its bindings throw later goes to the write, as anywhere.
@@ -496,7 +496,7 @@ effect(() => {
 
 ## Development warnings
 
-dommy is silent by default. In development, give it a logger, and it warns of what it would pass over: a repeated key in `For`, a bound child that is a node, a prop it cannot set, and, with `warnUnowned`, [a binding nothing will release](#mount-and-clean-up). `npm i @reely/logger`, then once, before the first view:
+dommy is silent by default. In development, give it a logger, and it warns about what it would otherwise skip silently: a repeated key in `For`, a bound child that is a node, a prop it cannot set, and, with `warnUnowned`, [a binding nothing will release](#mount-and-clean-up). `npm i @reely/logger`, then once, before the first view:
 
 ```ts
 import { defineDommyConfig } from '@reely/dommy';
@@ -505,11 +505,11 @@ import { scopedLogger } from '@reely/logger';
 defineDommyConfig({ useLogger: true, logger: scopedLogger(), warnUnowned: true });
 ```
 
-`warnUnowned` is off by default, since a view built at module level and mounted later is a fair case.
+`warnUnowned` is off by default, since building a view at module level and mounting it later can be intentional.
 
 ## Testing a view
 
-A test needs no browser and no helper library: mount the view on an element, write a signal, read the DOM. Bindings run synchronously, so there is nothing to await. `subscriberCount` of `@reely/signals/testing` says who still reads a signal: after `dispose()` it is 0, or the view left something behind. The setup with Vitest and jsdom, and a test that counts the DOM writes: [Testing a view](https://reely-free-dom.netlify.app/dommy/docs/testing).
+A test needs no browser and no helper library: mount the view on an element, write a signal, read the DOM. Bindings run synchronously, so there is nothing to await. `subscriberCount` of `@reely/signals/testing` counts the effects and computeds still reading a signal: after unmounting it is 0, or the view left something behind. The setup with Vitest and jsdom, and a test that counts the DOM writes: [Testing a view](https://reely-free-dom.netlify.app/dommy/docs/testing).
 
 ## SVG
 
@@ -573,11 +573,11 @@ const link = <a href={safeHref(profile.site)}>Website</a>;
 
 ## Kit
 
-Helpers for the browser, each stopping with the render that created it, live in [`@reely/dommy-kit`](https://www.npmjs.com/package/@reely/dommy-kit): `media` follows a media query, `size` an element's box, `throttled` passes at most one change per interval, `persisted` keeps a signal in storage, `listen` adds a typed listener, `later` delays a call, `flip` animates moved children. Its README has recipes: a debounce from `later`, and a storage that reports a failed save.
+Browser helpers live in [`@reely/dommy-kit`](https://www.npmjs.com/package/@reely/dommy-kit), and what they start stops with the render that created it: `media` follows a media query, `size` an element's box, `canvasFit` keeps a canvas sharp, `throttled` passes at most one change per interval, `debounced` waits until calls stop, `persisted` keeps a signal in storage, `listen` adds a typed listener, `hold` follows a pressed pointer, `later` delays a call, `flip` animates moved children. Its README has recipes: a debounce from `later`, and a storage that reports a failed save.
 
 ## State machines
 
-A machine of [`@reely/state-machine`](https://github.com/JsPowWow/reely/tree/main/packages/state-machine#readme) has no signals of its own; a signal that follows its `stateChanged` makes the view follow it. Create it while rendering, so `onCleanup` unsubscribes with the view:
+A machine of [`@reely/state-machine`](https://github.com/JsPowWow/reely/tree/main/packages/state-machine#readme) has no signals of its own. To make a view follow it, copy its state into a signal on each `stateChanged` event. Create it while rendering, so `onCleanup` unsubscribes with the view:
 
 ```tsx
 import { Keyed, onCleanup, signal } from '@reely/dommy';
@@ -608,11 +608,11 @@ const Player = ({ player }: { player: Followed<Playback> & { send(type: 'toggle'
 };
 ```
 
-A transition to the same state leaves the signal as it is. What the view shows of the context is best kept in signals inside the context itself: actions write them, and the view reads them as any other signal.
+A transition to the same state leaves the signal as it is. For data the view shows from the machine's context, keep signals inside the context itself: actions write them, and the view reads them like any other signal.
 
 ## Router
 
-`@reely/dommy/router` is a separate entry: an app without routes ships none of it. It puts [`@reely/router`](https://www.npmjs.com/package/@reely/router) in a component: `defineRoutes` turns path patterns into the app's routes, `Router` shows the page of the current URL and follows the site's links, back and forward without loading the document, `navigate` moves from code, `href` fills a pattern in for a link, and `currentPath` tells bindings the path shown. The rest of the router (a router inside part of the page, the loading state) is in its README.
+`@reely/dommy/router` is a separate entry: an app without routes ships none of it. It puts [`@reely/router`](https://www.npmjs.com/package/@reely/router) in a component: `defineRoutes` turns path patterns into the app's routes, `Router` shows the page of the current URL and follows the site's links, back and forward without loading the document, `navigate` goes to a URL from code, `href` fills a pattern in for a link, and `currentPath` gives bindings the path shown. Its README covers the router in full.
 
 ```tsx
 import { mount } from '@reely/dommy';
@@ -648,14 +648,14 @@ navigate(href('/messages/:id', { id: '42' }));
 - A route answers with a page, a component without props. `:id` takes one segment and `*rest` the rest of the path; the params reach the route decoded and typed from the pattern.
 - Routes are tried in order; one that answers `undefined` passes the path to the next.
 - A route may answer with a promise of its page, so a page behind `import()` ships in its own chunk: `'/settings': () => import('./settings.page').then(({ SettingsPage }) => SettingsPage)`.
-- The page shown stays until the next one has loaded, and only the latest move counts. A new page starts at the top, or at the place its URL names, with focus on its heading; back, forward and a reload return to where the reader had scrolled.
+- The page shown stays until the next one has loaded, and only the latest move (a link click, back, forward or `navigate`) counts. A new page starts at the top, or at the place its URL names, with focus on its heading; back, forward and a reload return to where the reader had scrolled.
 - `catch` is required, as on `Await`: a page that fails to load or to render, and a path no route answers, still have a view.
 - A route's pattern is its name: `href` fills it in, typed from it, and a plain `<a href>` is all a link needs, since the router takes over every link of the site.
 - A route gets the query after its params, `(params, query)`; a new query (`?sort=price`) shows the page again, a new `#place` only scrolls to it.
-- `navigate(to, { replace: true })` takes the place of the current history entry: a redirect from a guard.
+- `navigate(to, { replace: true })` takes the place of the current history entry, as a redirect does.
 - `keep={['lang']}` names the query params that are settings, not pages: routes never see them, every move keeps them in the address, and switching one (`navigate(sameUrlWithNewLang, { replace: true })`) shows no new page, so the reader's language or currency stays as they move and a copied link opens the same way.
-- `history={memoryHistory('/help')}` gives a widget pages of its own without touching the address bar; `followLinks(widget, history.navigate)` hands it the widget's links, `history.path()` is the path it shows and `history.loading()` says its next page is loading.
-- `pageLoading()` says the next page is loading, from anywhere in the app: `<progress hidden={() => !pageLoading()} />` in the header; the page shown stays until it has loaded.
+- With `const help = memoryHistory('/help')`, `history={help}` gives a widget pages of its own without touching the address bar. `followLinks(widget, help.navigate)` hands it the widget's links, `help.path()` is the path it shows and `help.loading()` says whether its next page is loading.
+- `pageLoading()` says, anywhere in the app, whether the browser's router is loading the next page: `<progress hidden={() => !pageLoading()} />` in the header.
 
 ## Advanced topics
 
