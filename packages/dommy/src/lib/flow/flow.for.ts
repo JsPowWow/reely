@@ -1,4 +1,4 @@
-import { forEachSettled } from '@reely/basics';
+import { forEachSettled, hasSome } from '@reely/basics';
 import { getOwner, signal, subscribe, withOwner } from '@reely/signals';
 import type { Signal } from '@reely/signals';
 import { hasProperty, isInstanceOf, isNil } from '@reely/utils';
@@ -89,7 +89,30 @@ export const For = <T>({ each, by, children }: ForProps<T>): DocumentFragment =>
       return { first, last: rest.at(-1) ?? first, item, index, dispose };
     }, owner);
 
-  const update = (items: readonly T[]): void => {
+  // The common update, rows changed but none added, gone or moved: only the items are written.
+  // `false`, with nothing written, when the keys differ.
+  const updateInPlace = (items: readonly T[]): boolean => {
+    if (items.length !== rows.size) {
+      return false;
+    }
+    // every key is read before any item is written, so a `by` that throws changes nothing
+    const keys = rows.keys();
+    for (const value of items) {
+      if (keys.next().value !== by(value)) {
+        return false;
+      }
+    }
+    const kept = rows.values();
+    for (const value of items) {
+      const row = kept.next().value;
+      if (hasSome(row)) {
+        row.item.value = value;
+      }
+    }
+    return true;
+  };
+
+  const rebuild = (items: readonly T[]): void => {
     const oldPositions = new Map(Array.from(rows.keys(), (itemKey, position) => [itemKey, position]));
     const next = new Map<PropertyKey, Row<T>>();
     const built: Row<T>[] = [];
@@ -140,6 +163,12 @@ export const For = <T>({ each, by, children }: ForProps<T>): DocumentFragment =>
       }
     });
     rows = next;
+  };
+
+  const update = (items: readonly T[]): void => {
+    if (!updateInPlace(items)) {
+      rebuild(items);
+    }
   };
 
   reportIfUnowned();
