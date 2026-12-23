@@ -54,6 +54,36 @@ describe('A signal cannot hold a DOM node', () => {
 
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('Show'), expect.any(HTMLElement));
   });
+
+  it('reports a list of nodes from a getter, pointing at `For`', () => {
+    const warn = vi.fn();
+    const logger = { info: vi.fn(), warn, error: vi.fn(), log: vi.fn(), logWith: vi.fn() } as unknown as ILogger;
+    const laps = signal(['a', 'b']);
+    defineDommyConfig({ useLogger: true, logger });
+    try {
+      // @ts-expect-error a getter child is text: a list of nodes does not type-check
+      render(() => <ul>{() => laps.value.map((lap) => <li>{lap}</li>)}</ul>);
+    } finally {
+      defineDommyConfig({ useLogger: false });
+    }
+
+    expect(warn).toHaveBeenCalledOnce();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('`For`'), expect.any(Array));
+  });
+
+  it('stays silent for a list of strings, which renders as its text', () => {
+    const warn = vi.fn();
+    const logger = { info: vi.fn(), warn, error: vi.fn(), log: vi.fn(), logWith: vi.fn() } as unknown as ILogger;
+    defineDommyConfig({ useLogger: true, logger });
+    try {
+      // @ts-expect-error a getter child is a primitive value
+      render(() => <p>{() => ['a', 'b']}</p>);
+    } finally {
+      defineDommyConfig({ useLogger: false });
+    }
+
+    expect(warn).not.toHaveBeenCalled();
+  });
 });
 
 describe('Signal granularity', () => {

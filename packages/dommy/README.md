@@ -520,7 +520,7 @@ effect(() => {
 
 ## Development warnings
 
-dommy is silent by default. In development, give it a logger, and it warns about what it would otherwise skip silently: a repeated key in `For`, a bound child that is a node, a prop it cannot set, and, with `warnUnowned`, [a binding nothing will release](#mount-and-clean-up). `npm i @reely/logger`, then once, before the first view:
+dommy is silent by default. In development, give it a logger, and it warns about what it would otherwise skip silently: a repeated key in `For`, a bound child that is a node or a list of nodes, a prop it cannot set, and, with `warnUnowned`, [a binding nothing will release](#mount-and-clean-up). `npm i @reely/logger`, then once, before the first view:
 
 ```ts
 import { defineDommyConfig } from '@reely/dommy';

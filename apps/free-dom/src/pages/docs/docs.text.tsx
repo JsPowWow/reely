@@ -536,7 +536,8 @@ const en = {
             first one empty. A signal of nodes does not type-check as a child, and from JavaScript it renders as text
             and the dommy logger reports it. To switch nodes, use <code>Show</code> or <code>Keyed</code>: each place
             builds its own node. Press Start the sale: both prices turn to €32, and the write counter shows four nodes
-            added or removed, two for each place.
+            added or removed, two for each place. A getter that returns a list of nodes renders text too, and the logger
+            reports it: render a list with <code>For</code>.
           </p>
           {salePrice}
           <h2>Signal granularity</h2>
