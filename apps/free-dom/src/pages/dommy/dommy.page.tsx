@@ -25,7 +25,7 @@ export const DommyPage = (): Node => {
   return (
     <>
       <DommyHeader current='overview' />
-      <main className={css.page}>
+      <main id='main' className={css.page}>
         <section className={`${band.start} ${band.startTop} ${band.split}`} aria={{ ariaLabelledby: 'start-title' }}>
           <div className={band.startCopy}>
             <h1 id='start-title' className={band.title}>

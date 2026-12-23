@@ -23,7 +23,7 @@ export const MemoryPage = (): Node => {
   return (
     <>
       <SiteHeader current='games' />
-      <main>
+      <main id='main'>
         <section className={`${band.start} ${css.start}`} aria={{ ariaLabelledby: 'memory-title' }}>
           <div className={`${band.startCopy} ${css.intro}`}>
             <h1 id='memory-title' className={css.title}>

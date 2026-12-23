@@ -73,7 +73,7 @@ export const EvolutionPage = ({ slug }: { slug?: string }): Node => {
             <Localized view={() => evolutionText().Keys} />
           </p>
         </nav>
-        <main className={css.main}>
+        <main id='main' className={css.main}>
           {isNil(step) ? (
             <header className={css.missing}>
               <h1 className={css.title}>{() => evolutionText().missing.title(String(slug))}</h1>

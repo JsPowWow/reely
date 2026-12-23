@@ -22,7 +22,7 @@ export const LabsPage = (): Node => {
   return (
     <>
       <SiteHeader current='labs' />
-      <main className={css.labs}>
+      <main id='main' className={css.labs}>
         <header>
           <h1 className={guide.title}>{() => labsText().title}</h1>
           <p className={guide.lead}>{() => labsText().lead}</p>

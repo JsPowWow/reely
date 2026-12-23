@@ -59,7 +59,7 @@ export const PackagePage = ({ name }: { name: PagedPackage }): Node => {
   return (
     <>
       <SiteHeader current='packages' />
-      <main>
+      <main id='main'>
         <section className={band.start} aria={{ ariaLabelledby: 'start-title' }}>
           <div className={band.startCopy}>
             <h1 id='start-title' className={css.name}>
