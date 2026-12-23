@@ -3,8 +3,8 @@ import { resolve } from 'node:path';
 
 import { homeHead } from '../pages/home/home.page';
 import { siteRoutes } from '../routing/routes';
+import { siteOrigin as origin } from './site.origin';
 import { sitePages } from './site.pages';
-import { siteOrigin as origin } from './site.paths';
 
 const app = resolve(import.meta.dirname, '../..');
 const read = (file: string): string => readFileSync(resolve(app, file), 'utf8');

@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { createServer } from 'vite';
 
 import { headFiles } from './head.html';
-import { siteOrigin } from './site.paths';
+import { siteOrigin } from './site.origin';
 
 import type { Plugin } from 'vite';
 
