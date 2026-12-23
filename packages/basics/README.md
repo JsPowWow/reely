@@ -31,11 +31,11 @@ if (isBoolean(saved.muted)) player.muted = saved.muted; // `true` or `false`, no
 if (isPlainObject(saved.theme)) Object.assign(theme, saved.theme); // made by `{}`, `new Object()` or `Object.create(null)`, not an array, a class instance or a built-in: narrows to `Record<PropertyKey, unknown>`
 ```
 
-An `unknown` value that passes `isSomeFunction` is a function that cannot be called until it is typed: check what it is before calling it.
+`isSomeFunction` narrows an `unknown` value to a function type that TypeScript does not let you call, since its parameters are not known.
 
 ## Errors
 
-`forEachSettled(items, callback, message?)` calls `callback` for every item even when some calls throw, then throws their error: one as is, several as an `AggregateError` with `message`. An error of the iteration itself ends the calls and comes last.
+`forEachSettled(items, callback, message?)` calls `callback` for every item even when some calls throw, then throws what they threw: a single error as is, several as an `AggregateError` with `message`. If iterating over `items` itself throws, the calls stop there and that error is included, after the others.
 
 ```ts
 import { forEachSettled, reportUncaught } from '@reely/basics';
@@ -49,9 +49,9 @@ forEachSettled(trackers, (tracker) => tracker.track('checkout', order), 'Analyti
 void navigator.clipboard.writeText(inviteLink).catch(reportUncaught); // nobody awaits this promise
 ```
 
-`reportUncaught(error)` reports an error nobody can catch as an uncaught one: through the platform `reportError`, or thrown from a microtask where there is none. It reaches `window.onerror` in a browser and `uncaughtException` in Node.
+`reportUncaught(error)` reports an error that no caller can catch as an uncaught one: through the platform's `reportError`, or, where there is none, by throwing from a microtask. It reaches `window.onerror` in a browser and `uncaughtException` in Node.
 
-`messageOf(error)` is the message of whatever was thrown, and `toErrorWithMessage(error)` the thrown value as an `Error`: an `Error` as it is; an object's string `message` or a thrown string as the message of a new one; any other value as its JSON.
+`toErrorWithMessage(error)` turns any thrown value into an `Error`, and `messageOf(error)` returns its message. An `Error` is returned as it is. Otherwise the new `Error` gets the object's string `message`, the thrown string, or the value as JSON.
 
 ```ts
 import { messageOf } from '@reely/basics';
@@ -69,7 +69,7 @@ try {
 
 ## References
 
-`createObjectReference()` is a box for a value that arrives later: `current` is `null` until something puts a value in, such as a view library handing over an element once it is created. `ReferenceCallback<T>` is the other kind, a function that gets the value (or `null` when it goes away), and `Ref<T>` is either of them or `null`, for an API that takes a ref of any kind.
+A reference ("ref") receives a value that arrives later, such as an element once a view library has created it. `createObjectReference()` returns the object kind, a box whose `current` is `null` until a value is put in. The other kind, `ReferenceCallback<T>`, is a function that gets the value (or `null` when it goes away). `Ref<T>` is either of them or `null`, for an API that takes any kind of ref.
 
 ```ts
 import { createObjectReference } from '@reely/basics';
