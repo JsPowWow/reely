@@ -1,7 +1,7 @@
 import { flip } from '../index';
 
 const place = (element: Element, top: number): void => {
-  element.getBoundingClientRect = () => ({ left: 0, top }) as DOMRect;
+  element.getBoundingClientRect = () => ({ left: 0, top } as DOMRect);
 };
 
 describe('flip', () => {
@@ -27,7 +27,31 @@ describe('flip', () => {
       [{ transform: 'translate(0px, -40px)' }, { transform: 'none' }],
       expect.objectContaining({ duration: 250 })
     );
-    expect(animations[1]).toHaveBeenCalledWith([{ transform: 'translate(0px, 40px)' }, { transform: 'none' }], expect.anything());
+    expect(animations[1]).toHaveBeenCalledWith(
+      [{ transform: 'translate(0px, 40px)' }, { transform: 'none' }],
+      expect.anything()
+    );
+  });
+
+  it('starts a move from where a moving row is, not from where its last animation would put it', () => {
+    const list = document.createElement('ol');
+    const row = document.createElement('li');
+    list.append(row);
+    let layout = 40;
+    let offset = -30; // what a running animation still adds
+    row.getBoundingClientRect = () => ({ left: 0, top: layout + offset } as DOMRect);
+    const running = { cancel: vi.fn(() => (offset = 0)) } as unknown as Animation;
+    row.animate = vi.fn(() => running);
+    flip(list, () => (layout = 80));
+    offset = -30;
+
+    flip(list, () => (layout = 120));
+
+    expect(running.cancel).toHaveBeenCalledOnce();
+    expect(row.animate).toHaveBeenLastCalledWith(
+      [{ transform: 'translate(0px, -70px)' }, { transform: 'none' }],
+      expect.anything()
+    );
   });
 
   it('leaves new and unmoved children still, and moves nothing under reduced motion', () => {
