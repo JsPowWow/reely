@@ -36,3 +36,26 @@
 .panels {
   composes: panels from './guide.module.css';
 }
+
+/* Phones: the demo comes right under its title, and what it shows is told below it, above its source. */
+@media (max-width: 45em) {
+  .demoFirst {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    padding-top: 1.5rem;
+  }
+
+  .demoFirst > header,
+  .demoFirst > .panels {
+    display: contents;
+  }
+
+  .demoFirst .claim,
+  .demoFirst header > a {
+    order: 1;
+  }
+
+  .demoFirst > .panels > :last-child {
+    order: 2;
+  }
+}
