@@ -1,3 +1,4 @@
+import { forEachSettled } from '@reely/basics';
 import { getOwner, signal, subscribe, withOwner } from '@reely/signals';
 import type { Signal } from '@reely/signals';
 import { isInstanceOf, isNil } from '@reely/utils';
@@ -66,7 +67,8 @@ const keepFocus = (move: VoidFunction): void => {
 
 /**
  * Renders a keyed list: one row per key, created once and moved, never recreated, so focus and
- * state inside rows survive; a row of a gone key is removed with its subscriptions.
+ * state inside rows survive; a row of a gone key is removed with its subscriptions. An update in
+ * which `by` or a row throws leaves the list as it was.
  */
 export const For = <T>({ each, by, children }: ForProps<T>): DocumentFragment => {
   const owner = getOwner();
@@ -87,20 +89,32 @@ export const For = <T>({ each, by, children }: ForProps<T>): DocumentFragment =>
   const update = (items: readonly T[]): void => {
     const oldPositions = new Map(Array.from(rows.keys(), (itemKey, position) => [itemKey, position]));
     const next = new Map<PropertyKey, Row<T>>();
-    for (const value of items) {
-      const itemKey = by(value);
-      if (next.has(itemKey)) {
-        getDommyLogger()?.warn(`For: duplicate key ${String(itemKey)}; the item is not rendered`);
-        continue;
-      }
-      const row = rows.get(itemKey);
-      if (isNil(row)) {
-        next.set(itemKey, createRow(value, next.size));
-      } else {
-        row.item.value = value;
-        row.index.value = next.size;
+    const built: Row<T>[] = [];
+    const kept: { row: Row<T>; value: T; position: number }[] = [];
+    try {
+      for (const value of items) {
+        const itemKey = by(value);
+        if (next.has(itemKey)) {
+          getDommyLogger()?.warn(`For: duplicate key ${String(itemKey)}; the item is not rendered`);
+          continue;
+        }
+        let row = rows.get(itemKey);
+        if (isNil(row)) {
+          row = createRow(value, next.size);
+          built.push(row);
+        } else {
+          kept.push({ row, value, position: next.size });
+        }
         next.set(itemKey, row);
       }
+    } catch (error) {
+      forEachSettled(built, (row) => row.dispose());
+      throw error;
+    }
+    // written only once every new row exists, so an update that throws changes nothing
+    for (const { row, value, position } of kept) {
+      row.item.value = value;
+      row.index.value = position;
     }
 
     for (const [itemKey, row] of rows) {
