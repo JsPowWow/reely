@@ -71,6 +71,27 @@ describe('FlapText', () => {
     dispose();
   });
 
+  it('listens to the reduced-motion query once for all the words, until the last one is disposed', () => {
+    let listening = 0;
+    const list = Object.assign(new EventTarget(), {
+      matches: false,
+      addEventListener: (_type: string, _listener: unknown, options?: AddEventListenerOptions) => {
+        listening += 1;
+        options?.signal?.addEventListener('abort', () => (listening -= 1));
+      },
+    });
+    vi.stubGlobal('matchMedia', () => list);
+
+    const first = mount(document.createElement('div'), () => <FlapText text={() => 'Lynx'} width={4} />);
+    const second = mount(document.createElement('div'), () => <FlapText text={() => 'Orca'} width={4} />);
+    const both = listening;
+    first();
+    const one = listening;
+    second();
+
+    expect([both, one, listening]).toEqual([1, 1, 0]);
+  });
+
   it('leaves no turn pending once its render is disposed', () => {
     const name = signal('Lynx');
     const dispose = mount(document.createElement('div'), () => <FlapText text={name} width={4} />);
