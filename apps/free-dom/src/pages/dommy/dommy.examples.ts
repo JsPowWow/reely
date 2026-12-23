@@ -19,6 +19,8 @@ export interface DommyExample {
   file: string;
   Demo: () => Node;
   source: SourceLines;
+  /** `wide`: the demo spans the full measure with its source below; for a demo about rows or columns. */
+  layout?: 'wide';
 }
 
 export const dommyExamples: readonly DommyExample[] = [
@@ -39,6 +41,7 @@ export const dommyExamples: readonly DommyExample[] = [
     file: 'keyed.notes.tsx',
     Demo: KeyedNotes,
     source: notesSource,
+    layout: 'wide',
   },
   {
     id: 'async',

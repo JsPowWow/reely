@@ -1,8 +1,12 @@
-import { effect, signal } from '@reely/dommy';
+import { effect, onCleanup, signal } from '@reely/dommy';
 import type { Computed, Signal } from '@reely/dommy';
-import { listen } from '@reely/dommy-kit';
-import { hasSome, isNil } from '@reely/utils';
+import { later, listen } from '@reely/dommy-kit';
+import { hasSome, isNil, noop } from '@reely/utils';
 import type { Nullable } from '@reely/utils';
+
+import { lineCollapsed } from './source.collapse';
+
+import type { LineWindow } from './source.collapse';
 
 /** A listing line and where it is on the screen. */
 export interface LineBox {
@@ -15,7 +19,12 @@ export interface LineBox {
 export interface Beyond {
   readonly edge: 'above' | 'below';
   readonly line: number;
+  /** The line is folded away, not only off the screen. */
+  readonly collapsed?: true;
 }
+
+/** How long the name of a folded line outlives its light: a pointer leaving the demo has to reach it. */
+const holdMs = 2000;
 
 /** The nearest of the lit `boxes` off a screen `height` tall; `null` while one is on it. */
 export const lineBeyond = (boxes: readonly LineBox[], height: number): Nullable<Beyond> => {
@@ -36,24 +45,34 @@ export const lineBeyond = (boxes: readonly LineBox[], height: number): Nullable<
 
 /**
  * Follows the lit lines of a listing as they change and the page scrolls; `rows` are its lines,
- * `lit` their numbers, counted from 1.
+ * `lit` their numbers, counted from 1, and `folded` what a folded listing shows of them.
  */
-export const watchBeyond = (rows: readonly Element[], lit: Computed<readonly number[]>): Signal<Nullable<Beyond>> => {
+export const watchBeyond = (
+  rows: readonly Element[],
+  lit: Computed<readonly number[]>,
+  folded: Computed<Nullable<LineWindow>>
+): Signal<Nullable<Beyond>> => {
   const beyond = signal<Nullable<Beyond>>(null);
-  const measure = (numbers: readonly number[]): void => {
+  let cancelRelease: VoidFunction = noop;
+  onCleanup(() => cancelRelease());
+  const measure = (numbers: readonly number[], shown: Nullable<LineWindow>): void => {
     const boxes = numbers.flatMap((line) => {
       const box = rows[line - 1]?.getBoundingClientRect();
       return isNil(box) ? [] : [{ line, top: box.top, bottom: box.bottom }];
     });
-    const next = lineBeyond(boxes, window.innerHeight);
+    const next = (isNil(shown) ? null : lineCollapsed(numbers, shown)) ?? lineBeyond(boxes, window.innerHeight);
     const last = beyond.peek();
-    if (next?.edge !== last?.edge || next?.line !== last?.line) {
+    cancelRelease();
+    if (numbers.length === 0 && hasSome(shown) && last?.collapsed) {
+      cancelRelease = later(holdMs, () => (beyond.value = null));
+    } else if (next?.edge !== last?.edge || next?.line !== last?.line || next?.collapsed !== last?.collapsed) {
       beyond.value = next;
     }
   };
-  effect(() => measure(lit.value));
+  effect(() => measure(lit.value, folded.value));
+  const remeasure = (): void => measure(lit.peek(), folded.peek());
   // captured, so a scroll of any box around the listing counts
-  listen(window, 'scroll', () => measure(lit.peek()), { capture: true, passive: true });
-  listen(window, 'resize', () => measure(lit.peek()), { passive: true });
+  listen(window, 'scroll', remeasure, { capture: true, passive: true });
+  listen(window, 'resize', remeasure, { passive: true });
   return beyond;
 };

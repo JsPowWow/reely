@@ -222,6 +222,41 @@
   background: rgb(245 197 24 / 0.14);
 }
 
+.line[hidden],
+.added[hidden] {
+  display: none;
+}
+
+/* where a folded listing starts past its first line */
+.above {
+  padding: 0 1.25rem 0.5rem calc(1.25rem + 4px);
+  color: var(--code-text);
+  font-style: italic;
+}
+
+.above:empty {
+  display: none;
+}
+
+/* opens a long listing and folds it again: the quiet disclosure */
+.disclosure {
+  justify-self: start;
+  padding: 0.25rem 0;
+  border: 0;
+  border-bottom: 2px solid var(--line);
+  background: transparent;
+  color: var(--slate);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.disclosure:hover,
+.disclosure[aria-expanded='true'] {
+  border-bottom-color: var(--signal-ink);
+  color: var(--graphite);
+}
+
 /* the lines that made the element pointed at, or just changed */
 .lit {
   border-left-color: var(--slate);
@@ -279,9 +314,29 @@
   border-top: 3px solid var(--code-text);
 }
 
+/* a folded line's name is a shortcut to open the listing */
+.beyondAbove span.beyondFolded,
+.beyondBelow span.beyondFolded {
+  cursor: pointer;
+  pointer-events: auto;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .beyondAbove span:empty,
 .beyondBelow span:empty {
   display: none;
+}
+
+/* A demo given the full measure posts its write board in one row. */
+@media (min-width: 60em) {
+  [data-layout='wide'] .board {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  [data-layout='wide'] .readoutBuilt {
+    grid-column: auto;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -306,6 +361,10 @@
 
   .source {
     font-size: 0.75rem;
+  }
+
+  .above {
+    padding-left: calc(0.75rem + 4px);
   }
 
   .line,
