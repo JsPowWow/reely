@@ -62,7 +62,13 @@
         },
         "dependsOn": [
           "build",
-          "^build"
+          "^build",
+          {
+            "projects": [
+              "@reely/dommy"
+            ],
+            "target": "build"
+          }
         ]
       }
     }
