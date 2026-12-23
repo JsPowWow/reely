@@ -17,7 +17,7 @@ From each `packages/*/package.json`:
 - **@reely/basics** (published): Small general helpers for TypeScript: typed, total over their inputs, tree-shakeable, no dependencies.
 - **@reely/colors** (published): Convert, mix, lighten and darken colours (hex or CSS rgb()), give them an alpha, and check the contrast between two.
 - **@reely/dommy** (published): DOM elements from tag factories and JSX, bound to signals: no virtual DOM, one DOM node updated per change.
-- **@reely/dommy-kit** (published): Browser helpers over @reely/signals: media queries, element size, throttling, storage, listeners, timers and FLIP moves, each stopping with the render that created it.
+- **@reely/dommy-kit** (published): Browser helpers over @reely/signals: media queries, element size, canvas fitting, throttling, debouncing, storage, listeners, pointer holds, timers and FLIP moves, each stopping with the render that created it.
 - **@reely/emitter** (published): A typed publish-subscribe channel: events by name, listeners that unsubscribe, errors that do not stop the others.
 - **@reely/logger** (published): Scoped console loggers that stay silent until enabled, with a pass-through `logWith` for pipelines.
 - **@reely/queue** (published): Task queues: a sync one that runs tasks to completion, and an async one with a concurrency limit.
@@ -25,7 +25,7 @@ From each `packages/*/package.json`:
 - **@reely/signals** (published): Signals, computed values and effects: a push-pull graph with owners that release what a piece of work subscribed. No DOM.
 - **@reely/simple-store** (published): Two tiny stores you subscribe to explicitly: a value, and a plain object changed a few fields at a time, with selections of their parts.
 - **@reely/state-machine** (published): A finite state machine with a config that reads like XState's: sync by default, async on request, one transition at a time.
-- **@reely/strings** (published): Capitalize words and make URL slugs.
+- **@reely/strings** (published): Capitalize words, make URL slugs and pick plural forms, in any script.
 - **@reely/utils** (private, not published): The monorepo's own helpers: type guards, `pipe` and `flow`, `Either` and `Maybe`, nullable helpers, errors and shared types.
 
 ## 🛠️ Tech Stack & Architecture

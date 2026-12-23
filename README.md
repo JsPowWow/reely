@@ -10,7 +10,7 @@ Small TypeScript packages with no third-party runtime dependencies, built around
 | [`@reely/basics`](packages/basics) | published | Small general helpers for TypeScript: typed, total over their inputs, tree-shakeable, no dependencies. |
 | [`@reely/colors`](packages/colors) | published | Convert, mix, lighten and darken colours (hex or CSS rgb()), give them an alpha, and check the contrast between two. |
 | [`@reely/dommy`](packages/dommy) | published | DOM elements from tag factories and JSX, bound to signals: no virtual DOM, one DOM node updated per change. |
-| [`@reely/dommy-kit`](packages/dommy-kit) | published | Browser helpers over @reely/signals: media queries, element size, throttling, storage, listeners, timers and FLIP moves, each stopping with the render that created it. |
+| [`@reely/dommy-kit`](packages/dommy-kit) | published | Browser helpers over @reely/signals: media queries, element size, canvas fitting, throttling, debouncing, storage, listeners, pointer holds, timers and FLIP moves, each stopping with the render that created it. |
 | [`@reely/emitter`](packages/emitter) | published | A typed publish-subscribe channel: events by name, listeners that unsubscribe, errors that do not stop the others. |
 | [`@reely/logger`](packages/logger) | published | Scoped console loggers that stay silent until enabled, with a pass-through `logWith` for pipelines. |
 | [`@reely/queue`](packages/queue) | published | Task queues: a sync one that runs tasks to completion, and an async one with a concurrency limit. |
@@ -18,7 +18,7 @@ Small TypeScript packages with no third-party runtime dependencies, built around
 | [`@reely/signals`](packages/signals) | published | Signals, computed values and effects: a push-pull graph with owners that release what a piece of work subscribed. No DOM. |
 | [`@reely/simple-store`](packages/simple-store) | published | Two tiny stores you subscribe to explicitly: a value, and a plain object changed a few fields at a time, with selections of their parts. |
 | [`@reely/state-machine`](packages/state-machine) | published | A finite state machine with a config that reads like XState's: sync by default, async on request, one transition at a time. |
-| [`@reely/strings`](packages/strings) | published | Capitalize words, make URL slugs and pick plural forms. |
+| [`@reely/strings`](packages/strings) | published | Capitalize words, make URL slugs and pick plural forms, in any script. |
 | [`@reely/utils`](packages/utils) | private | The monorepo's own helpers: type guards, `pipe` and `flow`, `Either` and `Maybe`, nullable helpers, errors and shared types. |
 
 The descriptions are those of each `packages/*/package.json`. Apps, none of them published: `apps/free-dom` (the docs site and dommy playground), `apps/star-battle` (a canvas game), `apps/rss-async-race`.
