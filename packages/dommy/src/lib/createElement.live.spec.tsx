@@ -1,4 +1,4 @@
-import { audio, createElement, select, signal, video } from '../index';
+import { audio, createElement, input, select, signal, video } from '../index';
 
 const laps = () => [<option value='a'>a</option>, <option value='b'>b</option>];
 
@@ -58,5 +58,27 @@ describe('createElement: state no attribute holds', () => {
 
     expect((shape as Element).getAttribute('value')).toBe('3');
     expect((shape as Element).hasAttribute('muted')).toBe(true);
+  });
+});
+
+describe('createElement: a number as the `value` of an input', () => {
+  it.each(['number', 'range'])('shows and follows a bound number in `<input type="%s">`', (type) => {
+    const laps = signal(5);
+    const element = (<input type={type} value={laps} />) as HTMLInputElement;
+
+    expect(element.value).toBe('5');
+    laps.value = 7;
+    expect(element.value).toBe('7');
+  });
+
+  it('takes a static number and a getter of one', () => {
+    expect((<input type='number' value={3} />) as HTMLInputElement).toHaveProperty('value', '3');
+    expect(input({ type: 'number', value: () => 4 }).value).toBe('4');
+  });
+
+  it('takes no number where the DOM types a string alone', () => {
+    const count = signal(1);
+    // @ts-expect-error the `value` of a button is a string
+    createElement('button', { value: count });
   });
 });
