@@ -12,8 +12,7 @@ export default defineConfig(() => ({
       entryRoot: 'src',
       tsconfigPath: './tsconfig.lib.json',
       // one declaration file, with the private @reely/utils inlined
-      rollupTypes: true,
-      bundledPackages: ['@reely/utils'],
+      bundleTypes: { bundledPackages: ['@reely/utils'] },
     }),
   ],
   build: {

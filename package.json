@@ -7,13 +7,14 @@
     "release": "npx nx release --skip-publish"
   },
   "devDependencies": {
-    "@commitlint/cli": "^20.5.3",
-    "@commitlint/config-angular": "^20.5.3",
-    "@commitlint/config-conventional": "^20.5.3",
-    "@commitlint/config-nx-scopes": "^20.5.0",
-    "@commitlint/cz-commitlint": "^20.5.3",
-    "@commitlint/prompt-cli": "^20.5.3",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-angular": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@commitlint/config-nx-scopes": "^21.3.0",
+    "@commitlint/cz-commitlint": "^21.3.0",
+    "@commitlint/prompt-cli": "^21.3.0",
     "@eslint/js": "10.0.1",
+    "@microsoft/api-extractor": "7.61.2",
     "@nx/eslint": "24.1.1",
     "@nx/eslint-plugin": "24.1.1",
     "@nx/js": "24.1.1",
@@ -33,7 +34,7 @@
     "husky": "^9.1.7",
     "jiti": "2.7.0",
     "jsdom": "~31.3.0",
-    "jsonc-eslint-parser": "^2.1.0",
+    "jsonc-eslint-parser": "^3.3.2",
     "magic-string": "^0.30.21",
     "nx": "24.1.1",
     "prettier": "^2.6.2",
@@ -44,11 +45,8 @@
     "typescript-eslint": "8.77.0",
     "verdaccio": "6.11.5",
     "vite": "8.4.5",
-    "vite-plugin-dts": "^4.5.4",
+    "vite-plugin-dts": "^5.1.2",
     "vitest": "5.1.2"
-  },
-  "optionalDependencies": {
-    "@rollup/rollup-linux-x64-gnu": "4.71.1"
   },
   "workspaces": [
     "packages/*",

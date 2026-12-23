@@ -14,7 +14,7 @@ export default defineConfig(() => ({
     dts({
       entryRoot: 'src',
       tsconfigPath: './tsconfig.lib.json',
-      rollupTypes: true,
+      bundleTypes: true,
     }),
   ],
   build: {
