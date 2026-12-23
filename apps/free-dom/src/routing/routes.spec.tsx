@@ -32,6 +32,15 @@ describe('routes', () => {
     expect(await headingAt('/dommy/docs/signals')).toBe('Signals');
   });
 
+  it('opens the API reference of dommy, both entries of it, at its own path', async () => {
+    const api = await renderAt('/dommy/api');
+
+    expect(api.querySelector('h1')?.textContent).toBe('@reely/dommy API');
+    expect(api.querySelector('[id="mount"]')).not.toBeNull();
+    expect(api.querySelector('[id="Router"]')?.textContent).toContain('@reely/dommy/router');
+    expect(api.querySelector('nav[aria-label="@reely/dommy"] [aria-current="true"]')?.textContent).toBe('API');
+  });
+
   it('opens reely evolution at its first step and at a step', async () => {
     expect(await headingAt('/dommy/evolution')).toMatch(/^Step 1\. /);
     expect(await headingAt('/dommy/evolution/jsx')).toMatch(/^Step 2\. /);

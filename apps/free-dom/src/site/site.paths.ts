@@ -7,6 +7,7 @@ export const sitePaths = {
   home: '/',
   packages: '/#packages',
   dommy: '/dommy',
+  dommyApi: '/dommy/api',
   docs: '/dommy/docs',
   docsTopic: '/dommy/docs/:topic',
   evolution: '/dommy/evolution',

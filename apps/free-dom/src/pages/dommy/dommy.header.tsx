@@ -5,12 +5,13 @@ import { siteText } from '../../site/site.text';
 import css from './dommy.header.module.css';
 
 /** The pages of `@reely/dommy`, which has more than one. */
-export type DommyPart = 'overview' | 'docs' | 'evolution';
+export type DommyPart = 'overview' | 'docs' | 'evolution' | 'api';
 
 const parts = [
   { part: 'overview', href: sitePaths.dommy },
   { part: 'docs', href: sitePaths.docs },
   { part: 'evolution', href: sitePaths.evolution },
+  { part: 'api', href: sitePaths.dommyApi },
 ] as const satisfies readonly { part: DommyPart; href: string }[];
 
 /** The site header on dommy's pages, with a strip under it that names them and marks the one shown. */
