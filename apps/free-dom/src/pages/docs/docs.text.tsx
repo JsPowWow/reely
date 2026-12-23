@@ -118,7 +118,19 @@ const en = {
             </li>
           </ul>
           <h2>Text stays text</h2>
-          <p>Strings and numbers become text nodes, so user input can never turn into markup.</p>
+          <p>
+            Strings and numbers become text nodes, so user input can never turn into markup; keep it out of{' '}
+            <code>script</code> and <code>style</code>, whose text runs or applies. A string under an <code>on*</code>{' '}
+            name is dropped. URLs and <code>srcdoc</code> are written as given: check the protocol of a user’s{' '}
+            <code>href</code> or <code>src</code>, or a <code>javascript:</code> URL runs. Do not spread an object from
+            a server into props, since it chooses the names too.
+          </p>
+          <h2>An SVG title</h2>
+          <p>
+            <code>title</code> is an HTML tag too, so inside <code>svg</code> it is created as one and names nothing.
+            Name a drawing with <code>aria</code>; give a shape an SVG <code>title</code> by appending one, made with{' '}
+            <code>document.createElementNS</code>, in its <code>elementRef</code>.
+          </p>
           <h2>Factories or JSX</h2>
           <p>
             A factory returns its exact type: <code>canvas()</code> is an <code>HTMLCanvasElement</code>. A JSX
@@ -242,6 +254,13 @@ const en = {
               follow later updates of that key, so the row updates through its bindings instead of being built again.
             </li>
           </ul>
+          <h2>Keys and items</h2>
+          <p>
+            Keys must differ: of the items with one key, only the first gets a row, and the only report is a warning
+            through the dommy logger, when one is set. Items are compared by <code>Object.is</code>, so an item changed
+            in place is not a change: its row can move, but it keeps showing what it showed. Give a changed item a new
+            object.
+          </p>
           <h2>What survives a reorder</h2>
           <p>
             A row that keeps its key keeps its nodes, so focus, text selection and input state inside it survive. New
