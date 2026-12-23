@@ -35,7 +35,7 @@ describe('a page in Russian', () => {
     if (isNil(view)) {
       throw new Error(`No page at ${address}`);
     }
-    const page = mounted(view);
+    const page = mounted(() => <>{view()}</>);
     document.body.append(page.host);
     await textsLoaded();
     await vi.dynamicImportSettled();

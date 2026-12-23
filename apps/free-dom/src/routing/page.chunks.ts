@@ -3,7 +3,6 @@ import type { Page } from '@reely/dommy/router';
 import { textsLoaded } from '../i18n/localized';
 import { reloadOnStaleChunk } from './stale.chunk';
 
-
 // `sessionStorage` is read inside the listener's guard: where it is blocked, the getter itself throws
 reloadOnStaleChunk(window, {
   storage: {
