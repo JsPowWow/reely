@@ -141,6 +141,11 @@
   text-wrap: balance;
 }
 
+/* The Cyrillic display face has deeper descenders and taller accents: at 0.92 the р of one line touched the й below it. */
+.title:lang(ru) {
+  line-height: 1.08;
+}
+
 /* A thesis of a whole sentence: wider and a step smaller. */
 .titleLong {
   max-width: 17ch;
