@@ -4,6 +4,8 @@ import { HomePage } from './home.page';
 import { chooseLocale } from '../../i18n/locale';
 import { textsLoaded } from '../../i18n/localized';
 
+import css from './home.module.css';
+
 describe('HomePage', () => {
   let host: HTMLElement;
   let dispose: VoidFunction;
@@ -41,27 +43,48 @@ describe('HomePage', () => {
     expect(credits.every((href) => host.querySelector(href ?? '') !== null)).toBe(true);
   });
 
-  it('lists every package on the same plate, in the order they stack, each opening its page', () => {
-    const plates = Array.from(host.querySelectorAll<HTMLAnchorElement>('#packages li > a'));
+  const plate = (name: string): HTMLElement => {
+    const found = host.querySelector<HTMLElement>(`#package-${name}`);
+    if (!found) {
+      throw new Error(`No plate of ${name}`);
+    }
+    return found;
+  };
 
-    expect(plates.map((plate) => plate.getAttribute('href'))).toEqual([
-      '/basics',
-      '/signals',
-      '/router',
-      '/dommy',
-      '/dommy-kit',
-      '/emitter',
-      '/queue',
-      '/state-machine',
-      '/simple-store',
-      '/logger',
-      '/async',
-      '/colors',
-      '/strings',
+  const namesWith = (mark: string | undefined): string[] =>
+    Array.from(host.querySelectorAll(`#packages a.${mark}`), (link) => link.id.replace('package-', ''));
+
+  it('draws a row per layer, every package on one plate, each opening its page', () => {
+    const layers = Array.from(host.querySelectorAll('#packages ol > li'), (layer) => [
+      layer.querySelector('h3')?.textContent,
+      Array.from(layer.querySelectorAll('li > a'), (link) => link.getAttribute('href')),
     ]);
-    expect(plates.every((plate) => (plate.textContent ?? '').includes(' kB'))).toBe(true);
-    expect(plates[0]?.textContent).toContain('Stands on its own');
-    expect(plates[3]?.textContent).toContain('Built on @reely/basics, @reely/router, @reely/signals');
+
+    expect(layers).toEqual([
+      ['Layer 1', ['/basics']],
+      ['Layer 2', ['/signals', '/emitter', '/logger', '/async', '/colors', '/strings']],
+      ['Layer 3', ['/router', '/dommy-kit', '/queue', '/simple-store']],
+      ['Layer 4', ['/dommy', '/state-machine']],
+    ]);
+    expect(host.querySelectorAll('#packages li > a')).toHaveLength(13);
+    expect(plate('basics').textContent).toContain('Stands on its own');
+    expect(plate('dommy').textContent).toContain('Built on @reely/basics, @reely/router, @reely/signals');
+    expect(plate('dommy').textContent).toContain(' kB');
+  });
+
+  it.each([
+    ['pointing', 'pointerenter', 'pointerleave'],
+    ['focus', 'focus', 'blur'],
+  ])('marks what a package stands on and dims the rest, on %s', (_, enter, leave) => {
+    plate('dommy').dispatchEvent(new Event(enter));
+
+    expect(namesWith(css.below)).toEqual(['basics', 'signals', 'router']);
+    expect(namesWith(css.pointed)).toEqual(['dommy']);
+    expect(namesWith(css.dimmed)).toHaveLength(9);
+
+    plate('dommy').dispatchEvent(new Event(leave));
+
+    expect([css.below, css.pointed, css.dimmed].flatMap(namesWith)).toEqual([]);
   });
 
   it('speaks Russian once it is chosen', async () => {
@@ -70,5 +93,6 @@ describe('HomePage', () => {
 
     expect(host.querySelector('h1')?.textContent).toBe('reely — небольшие пакеты на TypeScript без зависимостей');
     expect(host.querySelector('#packages h2')?.textContent).toBe('Пакеты');
+    expect(host.querySelector('#packages h3')?.textContent).toBe('Слой 1');
   });
 });
