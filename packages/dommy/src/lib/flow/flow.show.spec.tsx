@@ -1,6 +1,6 @@
 import { subscriberCount } from '@reely/signals/testing';
 
-import { effect, mount, Show, signal } from '../../index';
+import { effect, For, mount, Show, signal } from '../../index';
 
 describe('Show', () => {
   it('gives the children the truthy value of `when`, kept current while the branch is shown', () => {
@@ -178,5 +178,112 @@ describe('Show', () => {
 
     expect(renders).toHaveBeenCalledOnce();
     expect(subscriberCount(lap)).toBe(0);
+  });
+
+  it('shows a plain child while `when` is truthy, and the same node again after hiding it', () => {
+    const open = signal(false);
+    const details = <p>Details</p>;
+    const panel = document.createElement('section');
+    mount(panel, () => <Show when={open}>{details}</Show>);
+    const closed = panel.textContent;
+
+    open.value = true;
+    const first = panel.querySelector('p');
+    open.value = false;
+    const closedAgain = panel.textContent;
+    open.value = true;
+
+    expect([closed, closedAgain]).toEqual(['', '']);
+    expect(first).toBe(details);
+    expect(panel.querySelector('p')).toBe(details);
+  });
+
+  it('keeps several plain children and a plain fallback, in order', () => {
+    const open = signal(true);
+    const panel = document.createElement('section');
+    mount(panel, () => (
+      <Show
+        when={open}
+        fallback={
+          <>
+            <i>Closed</i>, come back
+          </>
+        }
+      >
+        <b>Open</b> until <b>six</b>
+      </Show>
+    ));
+    const opened = panel.textContent;
+    const nodes = [...panel.querySelectorAll('b')];
+
+    open.value = false;
+    const closed = panel.textContent;
+    open.value = true;
+
+    expect([opened, closed, panel.textContent]).toEqual(['Open until six', 'Closed, come back', 'Open until six']);
+    expect([...panel.querySelectorAll('b')]).toEqual(nodes);
+  });
+
+  it('keeps the bindings of a plain child subscribed while hidden, and releases them when disposed', () => {
+    const open = signal(true);
+    const lap = signal(1);
+    const best = signal(9);
+    const panel = document.createElement('section');
+    const dispose = mount(panel, () => (
+      <Show when={open} fallback={<p>{best}</p>}>
+        <p>{lap}</p>
+      </Show>
+    ));
+
+    open.value = false;
+    lap.value = 2;
+    const subscribedWhileHidden = subscriberCount(lap);
+    open.value = true;
+    const shownAgain = panel.textContent;
+    dispose();
+
+    expect(subscribedWhileHidden).toBe(1);
+    expect(shownAgain).toBe('2');
+    expect([subscriberCount(lap), subscriberCount(best), subscriberCount(open)]).toEqual([0, 0, 0]);
+  });
+
+  it('lets the flows inside a hidden plain child follow their signals', () => {
+    const open = signal(true);
+    const racers = signal<readonly string[]>(['Bolt']);
+    const finished = signal(false);
+    const panel = document.createElement('ol');
+    mount(panel, () => (
+      <Show when={open}>
+        <For each={racers} by={(racer) => racer}>
+          {(racer) => <li>{racer}</li>}
+        </For>
+        <Show when={finished}>
+          <li>Finish</li>
+        </Show>
+      </Show>
+    ));
+
+    open.value = false;
+    racers.value = ['Flash', 'Bolt'];
+    finished.value = true;
+    const hidden = panel.textContent;
+    open.value = true;
+
+    expect(hidden).toBe('');
+    expect(Array.from(panel.querySelectorAll('li'), (item) => item.textContent)).toEqual(['Flash', 'Bolt', 'Finish']);
+  });
+
+  it('reads a lone signal child as a branch function: its value, once per show', () => {
+    const open = signal(true);
+    const lap = signal(1);
+    const panel = document.createElement('section');
+    mount(panel, () => <Show when={open}>{lap}</Show>);
+
+    lap.value = 2;
+    const stillShown = panel.textContent;
+    open.value = false;
+    open.value = true;
+
+    expect([stillShown, panel.textContent]).toEqual(['1', '2']);
   });
 });
