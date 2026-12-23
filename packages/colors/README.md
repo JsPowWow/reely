@@ -45,7 +45,7 @@ declare const board: HTMLElement;
 declare const canvas: HTMLCanvasElement;
 declare const seeded: () => number;
 
-// a palette read from CSS comes back as `rgb(r g b)`, not hex; every function takes either
+// a palette read from CSS comes back as `rgb(r g b)`, not hex; `mix`, `lighten` and the other colour functions take either
 const cold = getComputedStyle(board).getPropertyValue('--cold'); // 'rgb(37 99 235)'
 const heat = mix(cold, '#d64545', 0.3); // 30% of the way from cold to hot, as '#rrggbb'
 board.style.color = getContrastRatio('#000000', heat) > getContrastRatio('#ffffff', heat) ? 'black' : 'white';
