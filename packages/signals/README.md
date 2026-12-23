@@ -94,6 +94,36 @@ laps.value = 2; // "2 laps to go, was 3"
 stop();
 ```
 
+## Errors
+
+An effect runs inside the write that triggers it, so what it throws is thrown by that write: `lap.value = 2`, `set`, `update`, or the end of the `batch` around them.
+
+```ts
+import { effect, signal } from '@reely/signals';
+
+const speed = signal(80);
+
+effect(() => {
+  if (speed.value > 300) throw new RangeError(`no car does ${speed.value} km/h`);
+});
+
+try {
+  speed.value = 900; // the signal holds 900: a write is not undone
+} catch (error) {
+  console.warn(error);
+}
+speed.value = 120; // the effect runs again
+```
+
+After a throw:
+
+- The other effects of that write still run. The first error is rethrown once all have run; the later ones are dropped.
+- The effect stays subscribed, to what that run had read before it threw, and runs again when one of those changes. What the run had registered (`onCleanup`, effects) is released at once.
+- An effect whose first run throws is disposed, and `withOwner(fn)` releases all it holds when `fn` throws.
+- A `computed` rethrows what it threw on every read, until something it read changes.
+
+For React and Preact users: what an effect returns is ignored, and TypeScript does not object. A cleanup is registered with `onCleanup`.
+
 ## Testing
 
 `@reely/signals/testing` counts what still listens to a signal, so a test can check that `dispose` released everything:
