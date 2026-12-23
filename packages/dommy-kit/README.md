@@ -41,7 +41,7 @@ hold(board, () => {
 effect(() => console.log(phone.value, theme.value, width.value));
 ```
 
-- `media(query)`, `size(element)` and `throttled(source, ms)` give computeds. `size` measures the element at once, or, for one a render has yet to insert, once the render is in, so a canvas has its size in the first frame.
+- `media(query)`, `size(element)` and `throttled(source, ms)` give computeds. `size` measures the element at once, or, for one a render has yet to insert, once the render is in, so a canvas has its size in the first frame. Without `ResizeObserver` (jsdom, an old browser), `size` keeps that measured size and follows nothing.
 - `canvasFit(canvas)` keeps a canvas sharp, as below.
 - `persisted(key, initial, { storage, is, onSaveError })` gives a signal, written to the storage only when it changes; what is read back must be of the kind of `initial`, or pass `is` to check it, which a nullable value (`persisted<string | null>('user', null, { is })`) must name; a storage that throws leaves it working in memory, and `onSaveError` hears the error. Signals on one key and storage object in a tab stay in step. It follows writes from other tabs, and resets to `initial` when one clears the storage, only for a real storage area (`localStorage` by default, `sessionStorage`). A wrapper of your own that takes an optional `is` can pass it on as `{ is }`; it then answers for a nullable value itself.
 - `debounced(fn, ms)` calls `fn` with the latest arguments once the calls stop for `ms`; `.flush()` makes the waiting call now, `.cancel()` drops it, and so does disposing the view that made it, after which calls are ignored; to save on the way out instead, `onCleanup(save.flush)` after it.
@@ -72,6 +72,7 @@ effect(() => {
 
 - Give the canvas its size in CSS. One without it takes its box from the bitmap, so `canvasFit` sets `style.width` and `style.height` to the box it had, and it no longer follows anything.
 - `width` and `height` are 0 until the canvas has a box, such as one a render has yet to insert. A box that goes (`display: none`) keeps the last fit and the drawing.
+- Without `ResizeObserver`, the canvas is fitted once, to the box it has then.
 - Without `matchMedia`, `dpr` stays as it was on creation. A canvas that gives no 2d context makes `canvasFit` throw, so a canvas already used for WebGL is not for it.
 
 ## Recipes

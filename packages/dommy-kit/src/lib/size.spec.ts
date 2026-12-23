@@ -82,4 +82,16 @@ describe('size', () => {
     expect(box?.value).toEqual({ width: 320, height: 180 });
     host.remove();
   });
+
+  it('keeps the size it measured where there is no `ResizeObserver`, as in jsdom', () => {
+    vi.stubGlobal('ResizeObserver', undefined);
+    const canvas = document.createElement('canvas');
+    document.body.append(canvas);
+    layOut(canvas, 340, 200);
+
+    const box = size(canvas);
+
+    expect(box.value).toEqual({ width: 340, height: 200 });
+    canvas.remove();
+  });
 });
