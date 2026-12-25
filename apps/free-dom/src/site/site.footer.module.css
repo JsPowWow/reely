@@ -59,7 +59,6 @@
 
 .links {
   display: grid;
-  gap: 0.15rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -72,8 +71,10 @@
 
 .links a,
 .colophon a {
-  display: inline-block;
-  padding-block: 0.2rem;
+  display: inline-flex;
+  align-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
   color: var(--asphalt);
   font-weight: 700;
   text-decoration: underline;

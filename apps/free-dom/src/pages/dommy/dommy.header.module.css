@@ -19,6 +19,10 @@
 .link {
   display: flex;
   align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
   padding: 0.5rem 0 calc(0.5rem - 3px);
   border-bottom: 3px solid transparent;
   color: var(--code-text);

@@ -39,6 +39,17 @@
   text-transform: uppercase;
 }
 
+/* One line of type, pressed over 44px: the room around it answers too, and nothing moves. */
+.home {
+  position: relative;
+}
+
+.home::after {
+  content: '';
+  position: absolute;
+  inset: min(0px, (100% - 2.75rem) / 2);
+}
+
 .steps {
   display: grid;
   gap: 0.25rem;
@@ -175,9 +186,10 @@ button.start {
 .pager {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
-  padding-top: 1.25rem;
+  padding-top: 0.75rem;
   border-top: 1px solid var(--line);
 }
 
@@ -230,6 +242,9 @@ button.start {
 }
 
 .pager a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   color: var(--ink);
   font-weight: 700;
   text-decoration: underline;
