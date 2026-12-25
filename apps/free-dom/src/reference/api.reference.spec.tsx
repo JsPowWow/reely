@@ -148,6 +148,18 @@ describe('ApiReference', () => {
       expect(host.querySelector('nav')?.hidden).toBe(true);
     });
 
+    it('tells a reader who looks for context in dommy what to use instead, and only when nothing matches', () => {
+      open('dommy');
+      const absent = (): string => host.querySelector('[data-absent]')?.textContent ?? '';
+
+      type('Context');
+      const said = absent();
+      type('signal');
+
+      expect(said).toMatch(/^dommy has no context/);
+      expect(absent()).toBe('');
+    });
+
     it('unfolds the types a match is among, and folds them again', () => {
       open('signals');
 
