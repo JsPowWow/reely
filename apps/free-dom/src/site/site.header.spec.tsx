@@ -36,6 +36,19 @@ describe('SiteHeader', () => {
     page.remove();
   });
 
+  it('posts the wordmark on tiles, and names the link to the home page once', () => {
+    const host = document.createElement('div');
+    const unmount = mount(host, () => <SiteHeader current='home' />);
+    const home = host.querySelector('a[href="/"]');
+
+    expect(home?.getAttribute('aria-label')).toBe('reely');
+    expect(home?.getAttribute('aria-current')).toBe('page');
+    expect(Array.from(home?.children ?? [], (tile) => tile.getAttribute('aria-hidden'))).toEqual(
+      Array.from('reely', () => 'true')
+    );
+    unmount();
+  });
+
   it('switches the site to Russian and back in place, and keeps the choice', async () => {
     const host = document.createElement('div');
     const unmount = mount(host, () => <SiteHeader current='packages' />);

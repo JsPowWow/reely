@@ -24,6 +24,8 @@ const languages = [
   { code: 'ru', name: 'Русский' },
 ] as const satisfies readonly { code: Locale; name: string }[];
 
+const wordmarkLetters = ['r', 'e', 'e', 'l', 'y'] as const;
+
 // the page's heading, where the router puts the focus after a move too
 const skipToContent = (event: MouseEvent): void => {
   const heading = document.querySelector('main h1');
@@ -40,8 +42,16 @@ export const SiteHeader = ({ current }: { current?: SiteSection }): Node => (
     <a className={css.skip} href='#main' onClick={skipToContent}>
       {() => siteText().skip}
     </a>
-    <a className={css.wordmark} href={sitePaths.home} aria={current === 'home' ? { ariaCurrent: 'page' } : {}}>
-      reely
+    <a
+      className={css.wordmark}
+      href={sitePaths.home}
+      aria={{ ariaLabel: 'reely', ...(current === 'home' ? { ariaCurrent: 'page' } : {}) }}
+    >
+      {wordmarkLetters.map((letter) => (
+        <span className={css.letter} aria={{ ariaHidden: 'true' }}>
+          {letter}
+        </span>
+      ))}
     </a>
     <nav className={css.nav} aria={{ ariaLabel: () => siteText().nav.label }}>
       {sections.map(({ section, href }) => (
