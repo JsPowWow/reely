@@ -73,6 +73,17 @@ describe('CopyButton', () => {
     page.dispose();
   });
 
+  it.each([
+    ['en', 'Copy the code: a.ts'],
+    ['ru', 'Копировать код: a.ts'],
+  ] as const)('names the copy button of a listing after it, in %s', async (language, button) => {
+    chooseLocale(language);
+    await textsLoaded();
+    const page = mounted(() => <SourceView source={[[{ content: 'const a = 1;' }]]} caption='a.ts' />);
+    expect(page.host.querySelector('button')?.getAttribute('aria-label')).toBe(button);
+    page.dispose();
+  });
+
   it('copies a whole listing, without its region markers', async () => {
     const page = mounted(() => (
       <SourceView

@@ -22,7 +22,12 @@ export const ru: SiteText = {
   pager: { previous: 'Назад', next: 'Дальше' },
   openDocs: 'Открыть документацию',
   seePackages: 'Посмотреть пакеты',
-  copy: { copy: 'Копировать', done: 'Скопировано', code: 'Копировать код', command: 'Копировать команду установки' },
+  copy: {
+    copy: 'Копировать',
+    done: 'Скопировано',
+    code: (name) => `Копировать код: ${name}`,
+    command: 'Копировать команду установки',
+  },
   notFound: {
     documentTitle: 'Страница не найдена | reely',
     title: (pathname) => `Страницы ${pathname} нет`,

@@ -26,7 +26,7 @@ export const MemoryStory = ({ sources }: { sources: Promise<typeof Sources> }): 
     >
       {({ snippet }) => (
         <div className={css.snippet}>
-          <SourceView source={snippet(file, region)} caption={file} />
+          <SourceView source={snippet(file, region)} caption={`${file}#${region}`} />
         </div>
       )}
     </Await>

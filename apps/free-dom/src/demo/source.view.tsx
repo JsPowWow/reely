@@ -1,3 +1,4 @@
+import { isString } from '@reely/basics';
 import { button, code, computed, div, ins, p, pre, signal, span } from '@reely/dommy';
 import type { Computed, Signal } from '@reely/dommy';
 import type { Nullable } from '@reely/utils';
@@ -138,6 +139,7 @@ export const SourceView = ({ source, caption, previous, pointed, fold = false }:
   const inserted = isNil(previous)
     ? lines.map(() => false)
     : markBlankLines(lines, markInsertedLines(listingOf(previous).lines.map(lineText), lines));
+  const captioned = (): string => (isString(caption) ? caption : caption());
   const shut = fold
     ? collapsedWindow(
         lines,
@@ -194,7 +196,7 @@ export const SourceView = ({ source, caption, previous, pointed, fold = false }:
         span({ id: titleId, className: 'visually-hidden' }, () => demoText().source.title),
         span({ id: captionId }, caption)
       ),
-      CopyButton({ text: () => lines.join('\n'), label: () => siteText().copy.code })
+      CopyButton({ text: () => lines.join('\n'), label: () => siteText().copy.code(captioned()) })
     ),
     isNil(pointed) ? listing : framed(listing, watchBeyond(rows, litLines, folded), () => (expanded.value = true)),
     hasSome(shut) && disclosure(expanded, listingId, lines.length)
