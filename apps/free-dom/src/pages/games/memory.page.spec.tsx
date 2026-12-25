@@ -63,6 +63,23 @@ describe('memory page', () => {
     expect(writes().some((count) => count !== '0')).toBe(true);
   });
 
+  it('counts nothing for the focus moving over the board', async () => {
+    const page = open();
+    document.body.append(page.host);
+    const writes = (): string[] => readWrites(page.host.querySelector('figure') ?? page.host).slice(1);
+    const card = page.host.querySelector<HTMLButtonElement>('figure [role="grid"] button');
+    await flushMutations();
+
+    card?.focus();
+    card?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+    await flushMutations();
+
+    expect(document.activeElement?.getAttribute('tabindex')).toBe('0');
+    expect(document.activeElement).not.toBe(card);
+    expect(writes()).toEqual(['0', '0', '0', '0']);
+    page.host.remove();
+  });
+
   it('lists its chapters above them, each a link to its section', async () => {
     const page = open();
     const links = (): HTMLAnchorElement[] => Array.from(page.host.querySelectorAll('article nav a'));
