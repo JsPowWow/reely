@@ -543,3 +543,22 @@ describe('the signal contract', () => {
     });
   });
 });
+
+describe('an effect that returns a cleanup', () => {
+  it('does not type-check, since the cleanup belongs to `onCleanup`', () => {
+    const laps = signal(1);
+    const runs: number[] = [];
+    // @ts-expect-error an effect ignores a returned function; `onCleanup` registers it
+    const stop = effect(() => () => runs.push(laps.value));
+    const stopWithOnCleanup = effect(() => {
+      const seen = laps.value;
+      onCleanup(() => runs.push(-seen));
+    });
+
+    laps.value = 2;
+    stop();
+    stopWithOnCleanup();
+
+    expect(runs).toEqual([-1, -2]);
+  });
+});

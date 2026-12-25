@@ -257,7 +257,7 @@ A function child renders text; to switch between nodes, use `Show` or `Keyed`. T
 | A component runs again (React) | It runs once. `{count}` and `{() => count.value * 2}` stay bound; `{count.value}` is read once |
 | `useState`, `createSignal` | `signal` |
 | `useMemo`, `createMemo` | `computed` |
-| An effect returns its cleanup (React) | `onCleanup` inside `effect`; what an effect returns is [ignored](#errors) |
+| An effect returns its cleanup (React) | `onCleanup` inside `effect`; an effect that returns a function is a type error |
 | A ref or a JSX variable typed as its element | A JSX tag is a `Node`: take the element from [its factory or `elementRef`](#elements) |
 | `class`, `for`, `classList` | `className`, `htmlFor`, a bound `className` |
 | `style={{ color: 'red' }}` | `styles={{ color: 'red' }}`, an object only |
@@ -517,7 +517,7 @@ Two components take a `catch` prop, the view shown for an error:
 - [`Await`](#async): a rejected promise, or a `children` that throws.
 - [`Router`](#router): a route that throws or fails to load, a path no route answers, and a page that throws while it is shown. What its bindings throw later goes to the write, as anywhere.
 
-For React and Preact users: an effect returns no cleanup. What it returns is ignored, and TypeScript does not object; register the cleanup with `onCleanup`:
+For React and Preact users: an effect that returns a function is a type error, since that cleanup would never run; register it with `onCleanup`:
 
 ```ts
 import { effect, onCleanup, signal } from '@reely/dommy';
