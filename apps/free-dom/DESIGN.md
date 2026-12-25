@@ -320,7 +320,7 @@ The signature component. A white panel (6px, hairline) with the live demo on a s
 
 **The Fill Is A Write Rule.** A write is marked by a fill, focus by a 3px graphite ring outside the box: the flash never draws an outline or a border, so a reader on the keyboard always knows where they are.
 
-**The Phone Board Rule.** Below 45em the write board is a strip, under every demo and game: the first render's figure and its label on one line, then the four kinds of write in two pairs, figures at 1.5rem and labels at 0.75rem. All five counters stay. At any width a write count too long for its column shrinks to fit it, never running into its neighbour.
+**The Phone Board Rule.** Below 45em the write board is a strip, under every demo and game: the first render's figure and its label on one line, then the four kinds of write, figures at 1.5rem and labels at 0.75rem: in one row from 22.5em, each pip hanging in the gap beside its label, and in two pairs below that. All five counters stay. At any width a write count too long for its column shrinks to fit it, never running into its neighbour.
 
 A game's board is the page's point, so it stays compact beside it: one column of the same figures (2.25rem) left of a hairline from 68.75em, under the game one wrapping row of them, "Built at first render" taking a cell like the rest.
 
