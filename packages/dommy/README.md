@@ -399,7 +399,7 @@ contact.value = 'Kenji Watanabe'; // a new, empty textarea
 
 ## Async
 
-`Await` renders `fallback` while a promise is pending, then `children` with its value, or `catch` with the reason as an `Error`. `catch` is required, so a failure always has a view (JavaScript that leaves it out shows the error as text). A `children` that throws shows `catch` too; a throw from `catch` is reported as uncaught and leaves the place empty. Each branch is a function, built when it is shown and released when it is hidden.
+`Await` renders `fallback` while a promise is pending, then `children` with its value, or `catch` with the reason as an `Error`. `catch` is required, so a failure always has a view (JavaScript that leaves it out shows the error as text). A `children` that throws shows `catch` too; a throw from `catch` is reported as uncaught and leaves the place empty. `children` and `catch` are functions, built when they are shown and released when they are hidden; `fallback` takes a plain child too (`fallback="Loading…"`), built once and shown again on every reload, as in `Show`.
 
 ```tsx
 import { Await } from '@reely/dommy';

@@ -2,6 +2,7 @@ import { isSomeFunction, reportUncaught, toErrorWithMessage } from '@reely/basic
 import { onCleanup, subscribe } from '@reely/signals';
 import { toErrorString } from '@reely/utils';
 
+import { toNodes } from '../utils/element.children';
 import { reportIfUnowned } from '../utils/element.unowned';
 import { createFlowSlot } from './flow.slot';
 
@@ -15,8 +16,11 @@ export interface AwaitProps<T> {
    */
   promise: PromiseLike<T> | ReactiveValue<PromiseLike<T>>;
   children: (value: T) => ReelyNode;
-  /** Shown while the promise is pending; nothing by default. */
-  fallback?: () => ReelyNode;
+  /**
+   * Shown while the promise is pending; nothing by default. A plain child is built once and shown
+   * again on every reload; a function builds it each time.
+   */
+  fallback?: ReelyNode | (() => ReelyNode);
   /** Required, so a failure always has a view; a JavaScript caller without it gets the error as text. */
   catch: (error: Error) => ReelyNode;
 }
@@ -31,6 +35,12 @@ function attempt<T>(get: () => PromiseLike<T>): Promise<T> {
   }
 }
 
+// a plain fallback is the same nodes on every reload: taken out with the slot, put back when pending
+const keep = (content: ReelyNode): (() => ReelyNode) => {
+  const nodes = toNodes(content);
+  return () => nodes;
+};
+
 /**
  * Shows the fallback while a promise is pending, then its result or its error, a result view that
  * throws included. Only the latest promise counts: an earlier one, or one settling after disposal,
@@ -39,6 +49,7 @@ function attempt<T>(get: () => PromiseLike<T>): Promise<T> {
 export const Await = <T>({ promise, children, fallback, catch: renderError }: AwaitProps<T>): DocumentFragment => {
   const slot = createFlowSlot('Await');
   let latest = 0;
+  const renderFallback = isSomeFunction(fallback) ? fallback : keep(fallback);
 
   const showError = (reason: unknown): void => {
     try {
@@ -50,7 +61,7 @@ export const Await = <T>({ promise, children, fallback, catch: renderError }: Aw
 
   const wait = (pending: PromiseLike<T>): void => {
     const turn = ++latest;
-    slot.show(fallback);
+    slot.show(renderFallback);
     pending.then(
       (value) => {
         if (turn !== latest) {
