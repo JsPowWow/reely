@@ -19,7 +19,7 @@ export const memoryHead = (): PageHead => ({
 
 /** The memory game, played on a live write board, then the story of how it is built. */
 export const MemoryPage = (): Node => {
-  // the game plays at once; its highlighted sources, most of the page's weight, follow in a chunk of their own
+  // highlighted sources, most of the page's weight, in a chunk of their own; the route loads it with the page
   const sources = import('./memory/memory.sources');
 
   showHead(memoryHead);

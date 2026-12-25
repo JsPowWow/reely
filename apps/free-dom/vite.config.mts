@@ -14,9 +14,20 @@ import { fontPreload } from './src/site/font.preload.ts';
 import { pageHeads } from './src/site/page.heads.plugin.ts';
 import { sitePackages } from './src/site/site.packages.ts';
 
-// each language's headline face
-const headlineFace = 'big-shoulders-display-latin-800-normal';
-const russianHeadlineFace = 'fira-sans-extra-condensed-cyrillic-800-normal';
+// the faces a page's first screen is set in, per language: its headline, its text in both weights and its code.
+// A page painted before they arrive is set in other faces, and moves when they do
+const faces = [
+  'big-shoulders-display-latin-800-normal',
+  'atkinson-hyperlegible-latin-400-normal',
+  'atkinson-hyperlegible-latin-700-normal',
+  'jetbrains-mono-latin-400-normal',
+];
+const russianFaces = [
+  'fira-sans-extra-condensed-cyrillic-800-normal',
+  'golos-text-cyrillic-400-normal',
+  'golos-text-cyrillic-700-normal',
+  'golos-text-latin-400-normal',
+];
 
 export default defineConfig(() => ({
   root: import.meta.dirname,
@@ -37,8 +48,7 @@ export default defineConfig(() => ({
         this.emitFile({ type: 'asset', fileName: 'netlify.toml', source });
       },
     },
-    // the first screen's headline face, one preload a page: a second one moved nothing
-    fontPreload(headlineFace),
+    fontPreload(...faces),
     sourceHighlight(),
     sourceOrigins(),
     measures({
@@ -47,7 +57,7 @@ export default defineConfig(() => ({
       bundles: dommyBundles,
     }),
     reference({ packagesDir: resolve(import.meta.dirname, '../../packages'), packages: sitePackages }),
-    pageHeads({ face: headlineFace, russianFace: russianHeadlineFace }),
+    pageHeads({ faces, russianFaces }),
     nxReadySignal(),
   ],
   build: {

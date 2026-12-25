@@ -14,15 +14,17 @@ export const fontFile = (bundle: Record<string, unknown>, face: string): string 
 };
 
 /**
- * Vite plugin: preloads the one font file of the build whose name holds `face`, under its hashed name.
+ * Vite plugin: preloads the font file of the build whose name holds each of `faces`, under its hashed name.
  * The development server has no bundle and preloads nothing.
  */
-export const fontPreload = (face: string): FontPreload => ({
+export const fontPreload = (...faces: readonly string[]): FontPreload => ({
   name: 'free-dom:font-preload',
   transformIndexHtml: (_html, { bundle }): HtmlTagDescriptor[] => {
     if (!bundle) return [];
-    const href = `/${fontFile(bundle, face)}`;
-    const attrs = { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: true, href };
-    return [{ tag: 'link', attrs, injectTo: 'head' }];
+    return faces.map((face) => {
+      const href = `/${fontFile(bundle, face)}`;
+      const attrs = { rel: 'preload', as: 'font', type: 'font/woff2', crossorigin: true, href };
+      return { tag: 'link', attrs, injectTo: 'head' };
+    });
   },
 });

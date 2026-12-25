@@ -77,6 +77,25 @@ body {
   color: var(--graphite);
 }
 
+/* A prerendered page waits for its faces (`head.html.ts`), and one written in another language than the reader's
+   for the app (`index.html`). */
+:root[data-fonts] body,
+:root[data-pending] body {
+  visibility: hidden;
+}
+
+/* The note for a reader without script, above the page: in the page's own language alone. */
+noscript p {
+  margin: 0;
+  padding: 0.25rem 1rem;
+  font-size: 0.875rem;
+}
+
+:root:lang(en) noscript [lang='ru'],
+:root:lang(ru) noscript [lang='en'] {
+  display: none;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

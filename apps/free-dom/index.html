@@ -17,6 +17,26 @@
         // no storage, or nothing readable in it: the system's theme
       }
     </script>
+    <script>
+      // the page's file holds its words in one language; a reader of the other waits for the app rather than see
+      // them change (`src/i18n/locale.ts` chooses the same way). Should the app never arrive, they are shown
+      {
+        const root = document.documentElement;
+        const isLocale = (language) => language === 'en' || language === 'ru';
+        const named = new URLSearchParams(location.search).get('lang');
+        let kept = null;
+        try {
+          kept = JSON.parse(localStorage.getItem('reely.locale'));
+        } catch {
+          // no storage, or nothing readable in it
+        }
+        const browser = navigator.language.startsWith('ru') ? 'ru' : 'en';
+        if ((isLocale(named) ? named : isLocale(kept) ? kept : browser) !== root.lang) {
+          root.dataset.pending = '';
+          setTimeout(() => delete root.dataset.pending, 5000);
+        }
+      }
+    </script>
     <meta
       name="description"
       content="Small TypeScript packages with no third-party dependencies, built around @reely/dommy: real DOM bound to signals, one write per change."
@@ -39,13 +59,13 @@
   </head>
   <body>
     <noscript>
-      <p>
-        reely: small TypeScript packages with no third-party dependencies. This site runs on JavaScript; the sources and
-        READMEs are on <a href="https://github.com/JsPowWow/reely">GitHub</a>.
+      <p lang="en">
+        reely: small TypeScript packages with no third-party dependencies. The live demos and switches need JavaScript; the
+        sources and READMEs are on <a href="https://github.com/JsPowWow/reely">GitHub</a>.
       </p>
       <p lang="ru">
-        reely: небольшие TypeScript-пакеты без сторонних зависимостей. Сайту нужен JavaScript; исходники и README — на
-        <a href="https://github.com/JsPowWow/reely">GitHub</a>.
+        reely: небольшие TypeScript-пакеты без сторонних зависимостей. Живым примерам и переключателям нужен JavaScript;
+        исходники и README — на <a href="https://github.com/JsPowWow/reely">GitHub</a>.
       </p>
     </noscript>
     <script type="module" src="/src/main.tsx"></script>

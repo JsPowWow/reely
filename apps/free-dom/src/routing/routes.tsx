@@ -4,7 +4,8 @@ import { HomePage } from '../pages/home/home.page';
 import { NotFoundPage } from '../site/not-found.page';
 import { pagedPackageOf } from '../site/site.packages';
 import { sitePaths } from '../site/site.paths';
-import { apiChunk, docsChunk, dommyChunk, evolutionChunk, labsChunk, memoryChunk, packageChunk } from './page.chunks';
+import { memoryChunk } from './memory.chunk';
+import { apiChunk, docsChunk, dommyChunk, evolutionChunk, labsChunk, packageChunk } from './page.chunks';
 
 // the home page comes with the site; every other page is its own chunk, loaded when first opened
 export const siteRoutes = defineRoutes({

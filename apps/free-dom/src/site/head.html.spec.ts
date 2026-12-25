@@ -123,6 +123,20 @@ describe('headFiles', () => {
     expect(made['404.html']).not.toContain('/cyrillic.woff2');
   });
 
+  it("puts each page's words in its file, between marks the app finds, with the styles they wear", () => {
+    const rendered = {
+      ...heads('en'),
+      pages: heads('en').pages.map((each) => ({ ...each, body: '<main>$& words</main>', styles: ['/a.css'] })),
+    };
+    const made = headFiles(template, { en: rendered, ru: heads('ru') }, 'https://site.test').pages;
+
+    expect(made['index.html']).toContain('<!--page--><main>$& words</main><!--/page-->');
+    expect(headOf(made['index.html'] ?? '').querySelector('link[rel="stylesheet"]')?.getAttribute('href')).toBe(
+      '/a.css'
+    );
+    expect(made['404.html']).not.toContain('<!--page-->');
+  });
+
   it('has Netlify answer `?lang=ru` with the Russian file, over the English one at the same path', () => {
     expect(files.redirects).toBe('/  lang=ru  /ru/index.html  200!\n/dommy/docs  lang=ru  /ru/dommy/docs.html  200!\n');
   });

@@ -73,9 +73,37 @@ export const withHead = (html: string, { title, description, lang, canonical }: 
   return filled.replace('</head>', () => `  ${links.join('\n    ')}\n  </head>`);
 };
 
+/** The comments a prerendered page stands between in its HTML file. */
+export const pageStart = 'page';
+export const pageEnd = '/page';
+
+/** What a page's file holds past the built template's own: its markup and the style sheets that markup wears. */
+export interface PageBody {
+  readonly body?: string;
+  readonly styles?: readonly string[];
+}
+
+// Text painted before its faces arrive moves when they do, so a page is held until the faces its own layout asks
+// for are in, or three seconds have passed. Both scripts or neither: with no script, nothing is held
+export const holdForFonts = "document.documentElement.dataset.fonts=''";
+export const showWithFonts =
+  '{const show=()=>delete document.documentElement.dataset.fonts;' +
+  'document.body.offsetHeight;document.fonts.ready.then(show);setTimeout(show,3000)}';
+
+// a function as the replacement, so `$` in the page is only text
+const withBody = (html: string, { body, styles = [] }: PageBody): string => {
+  if (body === undefined) {
+    return html;
+  }
+  const links = styles.map((href) => `  <link rel="stylesheet" crossorigin href="${escaped(href)}" />\n  `);
+  return html
+    .replace('</head>', () => `${links.join('')}  <script>${holdForFonts}</script>\n  </head>`)
+    .replace('</body>', () => `<!--${pageStart}-->${body}<!--${pageEnd}-->\n<script>${showWithFonts}</script>\n  </body>`);
+};
+
 /** The heads of every page and of the not-found page, in one language. */
 export interface SiteHeads {
-  readonly pages: readonly (PageHead & { readonly path: string })[];
+  readonly pages: readonly (PageHead & PageBody & { readonly path: string })[];
   readonly notFound: PageHead;
 }
 
@@ -92,13 +120,13 @@ export const headFiles = (
   origin: string,
   russianTemplate: string = template
 ): { pages: Record<string, string>; redirects: string } => {
-  const english = en.pages.map(({ path, ...head }): [string, string] => [
+  const english = en.pages.map(({ path, body, styles, ...head }): [string, string] => [
     fileOf(path),
-    withHead(template, { ...head, lang: 'en' }, origin),
+    withBody(withHead(template, { ...head, lang: 'en' }, origin), { body, styles }),
   ]);
-  const russian = ru.pages.map(({ path, ...head }): [string, string] => [
+  const russian = ru.pages.map(({ path, body, styles, ...head }): [string, string] => [
     `ru/${fileOf(path)}`,
-    withHead(russianTemplate, { ...head, lang: 'ru' }, origin),
+    withBody(withHead(russianTemplate, { ...head, lang: 'ru' }, origin), { body, styles }),
   ]);
   const missing: [string, string] = ['404.html', withHead(template, { ...en.notFound, lang: 'en' }, origin)];
   return {
