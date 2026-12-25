@@ -1,6 +1,6 @@
 {
   "name": "@reely/logger",
-  "version": "0.0.8",
+  "version": "0.0.9",
   "description": "Scoped console loggers that stay silent until enabled, with a pass-through `logWith` for pipelines.",
   "keywords": [
     "logger",
