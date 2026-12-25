@@ -8,7 +8,7 @@ export const InstallLine = ({ name }: { name: string }): Node => {
   const command = `npm i @reely/${name}`;
   return (
     <div className={band.installBox}>
-      <code className={band.install}>{command}</code>
+      <code className={`${band.install} wraps`}>{command}</code>
       <CopyButton text={() => command} label={() => siteText().copy.command} />
     </div>
   );
