@@ -14,9 +14,11 @@ import {
   testingSource,
   tsconfigText,
 } from './docs.snippets';
+import { firstAppText } from './first.app.text';
 
 import type { AdvancedExamples } from './advanced.examples';
 import type { DocGroup, DocSlug } from './docs.topics';
+import type { FirstAppExamples } from './first.app.examples';
 import type { ListsExamples } from './lists.examples';
 
 /** The words of one docs page: its question, the answer's lead, and the details after the demo. */
@@ -138,6 +140,7 @@ const en = {
         </>
       ),
     },
+    'first-app': firstAppText,
     elements: {
       title: 'Elements and JSX',
       lead: 'Every HTML tag is a function that returns a real element: props first, children after. JSX compiles to the same calls, so both build the same nodes, once. The card below is plain JSX: the write counter shows the nodes it built at first render, and no writes after that, since nothing in it is bound.',
@@ -754,8 +757,9 @@ const en = {
         </>
       ),
     },
-  } satisfies Record<Exclude<DocSlug, 'advanced' | 'lists'>, TopicText> & {
+  } satisfies Record<Exclude<DocSlug, 'advanced' | 'first-app' | 'lists'>, TopicText> & {
     advanced: ExamplesText<AdvancedExamples>;
+    'first-app': ExamplesText<FirstAppExamples>;
     lists: ExamplesText<ListsExamples>;
   },
 };

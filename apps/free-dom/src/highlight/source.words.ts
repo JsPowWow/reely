@@ -66,7 +66,7 @@ const shaped = ({ name, plain }: WordCall, bound: boolean, value: string): strin
   if (name === 't' && (bound || !plain)) {
     return `() => ${value}`;
   }
-  return name === 'word' && !plain ? `new Text(${value})` : value;
+  return (name === 'word' || name === 'wordName') && !plain ? `new Text(${value})` : value;
 };
 
 // a string, a name or a member of one: nothing around it can split it
@@ -110,7 +110,7 @@ const spread = (
 /** Writes the English a call to one of the site's words stands for, in the call's place. */
 export const writeWord = (rewrite: Rewrite, call: ESTree.CallExpression, word: WordCall): void => {
   const [first, second] = call.arguments;
-  if (!['t', 'say', 'sayName', 'word'].includes(word.name) || !first || first.type === 'SpreadElement') {
+  if (!['t', 'say', 'sayName', 'word', 'wordName'].includes(word.name) || !first || first.type === 'SpreadElement') {
     return;
   }
   const value = english(rewrite, first, second && valuesOf(rewrite, second));

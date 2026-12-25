@@ -129,6 +129,16 @@ describe('site plumbing', () => {
     expect(shown(code, 'ts')).toBe(['const a = () =>', '  (one', "    ? 'a'", "    : 'b').trim();"].join('\n'));
   });
 
+  it('writes `wordName`, a node of a word from data, as that data', () => {
+    const code = [
+      "import { wordName } from '../demo/demo.words';",
+      '',
+      'const row = <li>{wordName(todo.title)}</li>;',
+    ].join('\n');
+
+    expect(stripPlumbing(code, 'tsx').split('\n').at(-1)).toBe('const row = <li>{todo.title}</li>;');
+  });
+
   it('makes a text node of `word`, or a string where it is a child of a tag', () => {
     const code = [
       "import { el } from './vanilla.dom';",

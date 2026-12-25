@@ -61,8 +61,13 @@ export const follow = <N extends Node>(node: N, write: (node: N) => void): N => 
   return node;
 };
 
-/** A text node of a demo built by hand, that follows the language. */
-export const word = (english: DemoWord, values?: WordValues): Text =>
+const textNode = (read: () => string): Text =>
   follow(document.createTextNode(''), (node) => {
-    node.data = say(english, values);
+    node.data = read();
   });
+
+/** A text node of a demo built by hand, that follows the language. */
+export const word = (english: DemoWord, values?: WordValues): Text => textNode(() => say(english, values));
+
+/** `word` for a name that comes from data, as `sayName` is `say` for one. */
+export const wordName = (name: string): Text => textNode(() => sayName(name));

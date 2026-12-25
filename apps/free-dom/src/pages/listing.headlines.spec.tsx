@@ -17,6 +17,13 @@ const dommy = {
 
 const docs: Record<string, Record<string, string>> = {
   'getting-started': { 'like.button.tsx': 'signal(' },
+  'first-app': {
+    'todo.app.tsx': 'computed(',
+    'todo.state.tsx': 'signal<',
+    'todo.list.tsx': '<For',
+    'todo.add.tsx': 'preventDefault',
+    'todo.toggle.tsx': 'done.value',
+  },
   elements: { 'step2.jsx.tsx': '<section' },
   components: { 'step3.components.tsx': '<LinkItem' },
   signals: { 'step8.derived.ts': 'computed(' },

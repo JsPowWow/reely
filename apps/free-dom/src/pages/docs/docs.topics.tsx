@@ -26,6 +26,8 @@ import { StopwatchSlot } from './demos/stopwatch';
 import stopwatchSource from './demos/stopwatch.tsx?highlight';
 import { TicketOrder } from './demos/testing/ticket.total';
 import ticketTotalSource from './demos/testing/ticket.total.tsx?highlight';
+import { TodoApp } from './demos/todo/todo.app';
+import todoAppSource from './demos/todo/todo.app.tsx?highlight';
 
 import type { SourceLines } from '../../highlight/source.types';
 
@@ -37,6 +39,7 @@ export type DocGroup = (typeof docGroups)[number];
 /** The docs pages, each answering one question; their words are in `docs.text`. */
 export type DocSlug =
   | 'getting-started'
+  | 'first-app'
   | 'elements'
   | 'components'
   | 'signals'
@@ -64,6 +67,7 @@ export interface DocTopic {
 
 export const docTopics: readonly DocTopic[] = [
   { slug: 'getting-started', group: 'start', Demo: LikeButton, file: 'like.button.tsx', source: likeButtonSource },
+  { slug: 'first-app', group: 'start', Demo: TodoApp, file: 'todo.app.tsx', source: todoAppSource },
   { slug: 'elements', group: 'markup', Demo: JsxLinks, file: 'step2.jsx.tsx', source: jsxSource },
   { slug: 'components', group: 'markup', Demo: ComponentLinks, file: 'step3.components.tsx', source: componentsSource },
   { slug: 'signals', group: 'reactivity', Demo: DerivedTickets, file: 'step8.derived.ts', source: derivedSource },
