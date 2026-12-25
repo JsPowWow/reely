@@ -12,6 +12,7 @@ import {
   routingSource,
   signalsSource,
   testingSource,
+  tsconfigText,
 } from './docs.snippets';
 
 import type { AdvancedExamples } from './advanced.examples';
@@ -66,12 +67,11 @@ const en = {
           <Code caption='Terminal' source={plain('npm i @reely/dommy')} />
           <p>The package has no third-party dependencies and ships ES modules with TypeScript types.</p>
           <h2>Set up JSX</h2>
-          <Code
-            caption='tsconfig.json'
-            source={plain(
-              '{\n  "compilerOptions": {\n    "jsx": "react-jsx",\n    "jsxImportSource": "@reely/dommy"\n  }\n}'
-            )}
-          />
+          <Code caption='tsconfig.json' source={plain(tsconfigText)} />
+          <p>
+            For TypeScript 5.4 and newer. With 5.x the two module options are needed to find{' '}
+            <code>@reely/dommy/jsx-runtime</code>.
+          </p>
           <p>
             esbuild takes <code className='wraps'>--jsx=automatic --jsx-import-source=@reely/dommy</code>; Vite reads
             both options from <code>tsconfig.json</code>. JSX is optional: every tag is also a function, see{' '}
@@ -84,9 +84,13 @@ const en = {
             keystroke rewrites the one text node of the counter and nothing else. <code>unmount()</code> removes the
             view with every binding it made.
           </p>
+          <p>
+            The textarea writes with <code>message.set(text)</code>, the like button with <code>likes.value += 1</code>:
+            both ways of writing a signal are first-class and mix freely.
+          </p>
           <h2>From an empty Vite project</h2>
           <Code
-            caption='Terminal'
+            caption='Terminal: a new project'
             source={plain('npm create vite@latest my-app -- --template vanilla-ts\ncd my-app\nnpm i @reely/dommy')}
           />
           <p>
@@ -96,7 +100,7 @@ const en = {
           </p>
           <h2>Turn on the warnings</h2>
           <Code
-            caption='main.tsx'
+            caption='main.tsx: warnings'
             source={plain(
               "import { defineDommyConfig } from '@reely/dommy';\nimport { scopedLogger } from '@reely/logger';\n\ndefineDommyConfig({ useLogger: true, logger: scopedLogger(), warnUnowned: true });"
             )}
