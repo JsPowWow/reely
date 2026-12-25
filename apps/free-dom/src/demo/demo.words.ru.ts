@@ -326,6 +326,8 @@ export const ru = {
   'Total: {price}': 'Итого: {price}',
   'Back to the shop': 'Назад в магазин',
   // router: files
+  '{count} entry': (values: WordValues): string => counted(values, 'элемент', 'элемента', 'элементов'),
+  '{count} entries': (values: WordValues): string => counted(values, 'элемент', 'элемента', 'элементов'),
   Drive: 'Диск',
   'Where you are': 'Где вы находитесь',
   'Q3 plans': 'Планы на Q3',
