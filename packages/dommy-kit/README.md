@@ -2,7 +2,7 @@
 
 [Live docs](https://reely-free-dom.netlify.app/dommy-kit)
 
-Browser helpers over [`@reely/signals`](https://www.npmjs.com/package/@reely/signals): a media query, an element's size, a canvas fitted to the screen, throttling, debouncing, storage, typed listeners, pointer holds, timers and FLIP moves. Whatever a helper listens to or schedules is released with its owner, which releases what was created under it: a [`@reely/dommy`](https://www.npmjs.com/package/@reely/dommy) render, an effect run or `withOwner`. So call the helpers while rendering: outside an owner nothing releases them. `debounced` holds only its waiting call, so it works at module level too. Tree-shakeable: an app ships only the helpers it imports.
+Browser helpers over [`@reely/signals`](https://www.npmjs.com/package/@reely/signals): a media query, an element's size, a canvas fitted to the screen, throttling, debouncing, storage, typed listeners, pointer holds, timers and FLIP moves. Whatever a helper listens to or schedules is released with its owner, which releases what was created under it: a [`@reely/dommy`](https://www.npmjs.com/package/@reely/dommy) render, an effect run or `withOwner`. So call the helpers while rendering: outside an owner nothing releases them (for a timer or a socket, see [below](#data-from-a-timer-or-a-socket)). `debounced` holds only its waiting call, so it works at module level too. Tree-shakeable: an app ships only the helpers it imports.
 
 ```sh
 npm i @reely/dommy @reely/dommy-kit
@@ -76,6 +76,48 @@ effect(() => {
 - `width` and `height` are 0 until the canvas has a box, such as one a render has yet to insert. A box that goes (`display: none`) keeps the last fit and the drawing.
 - Without `ResizeObserver`, the canvas is fitted once, to the box it has then.
 - Without `matchMedia`, `dpr` stays as it was on creation. A canvas that gives no 2d context makes `canvasFit` throw, so a canvas already used for WebGL is not for it.
+
+## Data from a timer or a socket
+
+A timer or a socket calls back outside any owner: a `later` called there is held by nothing, so disposing the view does not cancel it. Create the helpers while rendering, and let the callback only write a signal:
+
+```ts
+import { effect, signal } from '@reely/dommy';
+import { later } from '@reely/dommy-kit';
+
+const fastest = signal(''); // the car of the fastest lap; a timer or a socket writes it
+const flash = signal(''); // the car whose row is lit
+
+// while rendering
+effect(() => {
+  const car = fastest.value;
+  flash.value = car;
+  later(800, () => (flash.value = '')); // the next lap, or disposing the view, cancels it
+});
+```
+
+When each message needs a timer of its own, run the callback under the render's owner: capture it with `getOwner()` while rendering, and pass it to `withOwner`. Call `release` once the work is over, or the view keeps one small owner per message until it is disposed. After the view is disposed, such a `later` never runs.
+
+```ts
+import { onCleanup, signal, withOwner } from '@reely/dommy';
+import { later } from '@reely/dommy-kit';
+import { getOwner } from '@reely/signals';
+
+const notices = signal<string[]>([]);
+
+// while rendering
+const owner = getOwner();
+const socket = new WebSocket('wss://example.com/race');
+onCleanup(() => socket.close());
+socket.onmessage = (message) =>
+  withOwner((release) => {
+    notices.value = [...notices.value, String(message.data)];
+    later(3000, () => {
+      notices.value = notices.value.slice(1);
+      release();
+    });
+  }, owner);
+```
 
 ## Recipes
 
