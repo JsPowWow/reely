@@ -56,6 +56,25 @@ describe('flip', () => {
     );
   });
 
+  it('lets a moving row finish its slide when a later change does not move it', () => {
+    const list = document.createElement('ol');
+    const [row, other] = [document.createElement('li'), document.createElement('li')];
+    list.append(row, other);
+    let layout = 40;
+    let offset = 0;
+    row.getBoundingClientRect = () => ({ left: 0, top: layout + offset, width: 200, height: 40 } as DOMRect);
+    place(other, 200);
+    const running = { cancel: vi.fn(() => (offset = 0)) } as unknown as Animation;
+    row.animate = vi.fn(() => running);
+    flip(list, () => (layout = 80));
+    offset = -20; // halfway there
+
+    flip(list, () => place(other, 240));
+
+    expect(running.cancel).not.toHaveBeenCalled();
+    expect(row.animate).toHaveBeenCalledOnce();
+  });
+
   it('leaves new and unmoved children still, and moves nothing under reduced motion', () => {
     const list = document.createElement('ol');
     const kept = document.createElement('li');

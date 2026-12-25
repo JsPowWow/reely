@@ -10,6 +10,11 @@ const moves = new WeakMap<Element, Animation>();
 // nothing to move for a row of a list that is hidden or off the page
 const hasBox = ({ width, height }: DOMRect): boolean => width > 0 || height > 0;
 
+const isSameBox = (from: DOMRect | undefined, child: Element): boolean => {
+  const to = child.getBoundingClientRect();
+  return from?.left === to.left && from.top === to.top;
+};
+
 /**
  * Runs `change`, a synchronous DOM change such as a `For` reorder, and animates each child of
  * `container` that moved from where it is seen. Nothing moves under reduced motion, or for a child
@@ -26,12 +31,13 @@ export const flip = (
   }
   const before = new Map(Array.from(container.children, (child) => [child, child.getBoundingClientRect()]));
   change();
-  const children = Array.from(container.children);
-  // `before` has each row where it is seen; its new place must be measured without the old move
-  for (const child of children) {
+  // a row seen where it was has not moved: its slide, if any, goes on; the others are measured
+  // without their old move, since `before` has them where they are seen
+  const moved = Array.from(container.children).filter((child) => !isSameBox(before.get(child), child));
+  for (const child of moved) {
     moves.get(child)?.cancel();
   }
-  for (const child of children) {
+  for (const child of moved) {
     const from = before.get(child);
     const to = child.getBoundingClientRect();
     const [dx, dy] = from && hasBox(from) && hasBox(to) ? [from.left - to.left, from.top - to.top] : [0, 0];
