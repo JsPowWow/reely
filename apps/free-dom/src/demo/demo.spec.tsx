@@ -21,6 +21,25 @@ describe('demo', () => {
       Reflect.deleteProperty(Element.prototype, 'animate');
     });
 
+    it('announces what a click changed, and keeps quiet about what a timer writes', async () => {
+      const output = document.createElement('output');
+      const button = document.createElement('button');
+      button.addEventListener('click', () => (output.textContent = 'clicked'));
+      const meter = MutationMeter({ children: [output, button] });
+      const announced = (): string => meter.querySelector('[aria-live]')?.textContent ?? '';
+
+      output.textContent = 'tick';
+      await flushMutations();
+      const afterTimer = announced();
+      button.click();
+      await flushMutations();
+
+      expect([afterTimer, announced()]).toEqual([
+        '',
+        'Last change: 2 nodes added or removed. 3 writes since the first render.',
+      ]);
+    });
+
     it('counts a node removed and added back in one change as moved, not as a node write', async () => {
       const list = document.createElement('ul');
       list.append(document.createElement('li'), document.createElement('li'));

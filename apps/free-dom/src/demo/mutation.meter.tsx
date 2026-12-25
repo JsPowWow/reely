@@ -147,7 +147,10 @@ interface MutationMeterProps {
   beside?: boolean;
 }
 
-/** Wraps a demo: counts its first-render nodes and its DOM writes by kind, flashes and announces each change. */
+const userActions = ['click', 'input', 'change', 'keydown'] as const;
+const announceAfterActionMs = 1000;
+
+/** Wraps a demo: counts its first-render nodes and its DOM writes by kind, flashes each change and announces what a visitor's action changed. */
 export const MutationMeter = ({ children, pointed, beside = false }: MutationMeterProps): HTMLElement => {
   const totals = countSignals();
   const deltas = countSignals();
@@ -155,6 +158,13 @@ export const MutationMeter = ({ children, pointed, beside = false }: MutationMet
   const lastChange = signal({ delta: { text: 0, attribute: 0, move: 0, node: 0 }, total: 0 });
 
   const stage = div({ className: css.stage }, children);
+  // a screen reader hears what the visitor's own action changed; a timer's writes stay silent
+  let actedAt = Number.NEGATIVE_INFINITY;
+  const listening = new AbortController();
+  for (const type of userActions) {
+    stage.addEventListener(type, () => (actedAt = performance.now()), { capture: true, signal: listening.signal });
+  }
+  onCleanup(() => listening.abort());
   const lightLines = isNil(pointed) ? noop : pointFrom(stage, pointed);
 
   const observer = new MutationObserver((all) => {
@@ -169,7 +179,9 @@ export const MutationMeter = ({ children, pointed, beside = false }: MutationMet
         totals[kind].value += delta[kind];
         deltas[kind].value = delta[kind];
       }
-      lastChange.value = { delta, total: writeKinds.reduce((sum, kind) => sum + totals[kind].value, 0) };
+      if (performance.now() - actedAt < announceAfterActionMs) {
+        lastChange.value = { delta, total: writeKinds.reduce((sum, kind) => sum + totals[kind].value, 0) };
+      }
     });
     if (records.length <= flashLimit) {
       const { removed, added } = toChildListChange(records);

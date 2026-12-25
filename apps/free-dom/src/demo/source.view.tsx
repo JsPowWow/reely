@@ -172,7 +172,13 @@ export const SourceView = ({ source, caption, previous, pointed, fold = false }:
   const hiddenAbove = isNil(shut) ? 0 : shut.from - 1;
   const listing = pre(
     // focusable, so a keyboard can scroll a long line into view
-    { id: listingId, className: css.source, tabIndex: 0, aria: { ariaLabelledby: `${titleId} ${captionId}` } },
+    {
+      id: listingId,
+      className: css.source,
+      tabIndex: 0,
+      role: 'region',
+      aria: { ariaLabelledby: `${titleId} ${captionId}` },
+    },
     hiddenAbove > 0 &&
       div({ className: css.above, 'data-above': '' }, () =>
         expanded.value ? '' : demoText().source.above(hiddenAbove)

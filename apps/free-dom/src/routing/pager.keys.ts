@@ -7,7 +7,17 @@ const typingTags = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
 const isTypingTarget = (target: EventTarget | null): boolean =>
   isInstanceOf(HTMLElement, target) && (target.isContentEditable || typingTags.has(target.tagName));
 
-/** Follows the pager's `rel="prev"` or `rel="next"` link on ← or →, except with modifiers or in a field. */
+// a focused code block that is wider than its box scrolls with the arrows; the pager must not take them
+const scrollsSideways = (target: EventTarget | null): boolean => {
+  for (let node = isInstanceOf(Element, target) ? target : null; node; node = node.parentElement) {
+    if (node.scrollWidth > node.clientWidth && node !== document.body && node !== document.documentElement) {
+      return true;
+    }
+  }
+  return false;
+};
+
+/** Follows the pager's `rel="prev"` or `rel="next"` link on ← or →, except with modifiers, in a field, or where the arrows scroll sideways. */
 export const followPagerKey = (event: KeyboardEvent): void => {
   const { key } = event;
   if (
@@ -17,7 +27,8 @@ export const followPagerKey = (event: KeyboardEvent): void => {
     event.ctrlKey ||
     event.metaKey ||
     event.shiftKey ||
-    isTypingTarget(event.target)
+    isTypingTarget(event.target) ||
+    scrollsSideways(event.target)
   ) {
     return;
   }
