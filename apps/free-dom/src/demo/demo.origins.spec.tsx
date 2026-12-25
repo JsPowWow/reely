@@ -10,13 +10,16 @@ import { evolutionSteps } from '../pages/evolution/evolution.steps';
 import { LabsPage } from '../pages/labs/labs.page';
 import { PackagePage } from '../pages/package/package.page';
 import { pagedPackages } from '../site/site.packages';
+import { allExamples } from '../testing/package.testing';
 
 import css from './demo.module.css';
 
 const pages: readonly (readonly [string, () => Node])[] = [
   ...evolutionSteps.map(({ slug }) => [`evolution/${slug}`, (): Node => <EvolutionPage slug={slug} />] as const),
   ...docTopics.map(({ slug }) => [`docs/${slug}`, (): Node => <DocsPage slug={slug} />] as const),
-  ...pagedPackages.map((name) => [`package/${name}`, (): Node => <PackagePage name={name} />] as const),
+  ...pagedPackages.map(
+    (name) => [`package/${name}`, (): Node => <PackagePage name={name} examples={allExamples[name]} />] as const
+  ),
   ['dommy', (): Node => <DommyPage />],
   ['labs', (): Node => <LabsPage />],
 ];

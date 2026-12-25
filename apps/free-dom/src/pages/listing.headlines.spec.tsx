@@ -1,6 +1,7 @@
 import { mount } from '@reely/dommy';
 
 import { sitePackages } from '../site/site.packages';
+import { allExamples } from '../testing/package.testing';
 import { DocsPage } from './docs/docs.page';
 import { docTopics } from './docs/docs.topics';
 import { DommyPage } from './dommy/dommy.page';
@@ -101,6 +102,6 @@ describe('a folded demo listing shows what its section is about', () => {
   });
 
   it.each(sitePackages.filter((name) => name !== 'dommy'))('on the page of %s', (name) => {
-    expectHeadlines(() => <PackagePage name={name} />, packages[name] ?? {});
+    expectHeadlines(() => <PackagePage name={name} examples={allExamples[name]} />, packages[name] ?? {});
   });
 });
