@@ -18,6 +18,7 @@ import { debounced, flip, hold, later, listen, media, persisted, size, throttled
 
 const phone = media('(max-width: 700px)'); // follows the media query
 const theme = persisted('theme', 'light'); // kept in localStorage, synced across tabs
+const draft = persisted('draft', '', { storage: sessionStorage }); // this tab only, until it closes
 
 const menuOpen = signal(false);
 listen(window, 'keydown', (event) => event.key === 'Escape' && (menuOpen.value = false)); // removed with the view
@@ -50,7 +51,7 @@ effect(() => console.log(phone.value, theme.value, width.value));
 - `listen(target, type, handler, options)` types the event by target and returns a function that removes the listener; `type` can be a list (`['pointerup', 'pointercancel']`).
 - `hold(element, press, { prevent })` holds a press: `press` gets the `pointerdown` and returns `{ move, up }` for this press, or nothing to leave it alone. The pointer is captured, so its moves and release reach `element` off it too, and `up` runs once, on `pointerup`, `pointercancel` or a lost capture. One pointer at a time. `prevent: true` calls `preventDefault()` on the `pointerdown` of each press it holds, so the browser fires no `mousedown` for it. `hold` returns a function that stops it. Give `element` `touch-action: none`, or a touch pans the page and cancels the press.
 - `later(ms, fn)` runs `fn` once after `ms`, unless its owner is disposed first (in an effect, the next run does that); it returns a function that cancels it. With `0`, `fn` runs after the render is in the document.
-- `flip(container, change, options)` runs `change` and animates the direct children it moved (not those it added). Each starts from where it is on screen, so a reorder during an earlier animation does not jump. Nothing is animated under reduced motion, or for a child that is not laid out before or after the change (a hidden list, a row that `change` reveals). Without a `container` (a ref not yet set), `change` just runs.
+- `flip(container, change, options)` runs `change` and animates the direct children it moved (not those it added). Each starts from where it is on screen, so a reorder during an earlier animation does not jump. Nothing is animated under reduced motion, or for a child that is not laid out before or after the change (a hidden list, a row that `change` reveals). Without a `container` (a ref not yet set), `change` just runs. Reorder at most once per animation (250 ms by default): rows moved more often never arrive and overlap in flight, so pace a fast feed with `throttled`.
 
 ## A canvas sized to its box and the screen
 
