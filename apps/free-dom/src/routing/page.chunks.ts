@@ -39,7 +39,6 @@ export const dommyChunk = chunk(() => import('../pages/dommy/dommy.page'));
 export const docsChunk = chunk(() => import('../pages/docs/docs.page'));
 export const evolutionChunk = chunk(() => import('../pages/evolution/evolution.page'));
 export const labsChunk = chunk(() => import('../pages/labs/labs.page'));
-export const memoryChunk = chunk(() => import('../pages/games/memory.page'));
 // with the examples of this package alone: the router's nine would double every other package's page
 export const packageChunk = (name: PagedPackage): ((render: (module: PackageModule) => Node) => Promise<Page>) =>
   chunk(async (): Promise<PackageModule> => {

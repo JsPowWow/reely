@@ -19,10 +19,11 @@ export const titleOf = (topic: DocTopic): string => docsText().topics[topic.slug
  * page has the screen.
  */
 export const DocsRail = ({ topic }: { topic?: DocTopic }): Node => {
-  const narrow = media('(max-width: 60em)');
+  const narrowQuery = '(max-width: 60em)';
+  const narrow = media(narrowQuery);
   return revealCurrent(
     <nav className={guide.rail} aria={{ ariaLabel: () => docsText().railLabel }}>
-      <details className={css.fold} open={() => !narrow.value}>
+      <details className={css.fold} open={() => !narrow.value} data-closed-narrow={narrowQuery}>
         <summary className={css.foldToggle}>
           {() => (isNil(topic) ? docsText().home : docsText().railSummary(titleOf(topic)))}
         </summary>
