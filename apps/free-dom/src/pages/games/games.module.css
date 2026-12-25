@@ -98,13 +98,10 @@
 .story {
   --gutter: clamp(1rem, 4vw, 3rem);
   display: grid;
-  justify-items: center;
+  /* a column that may shrink: nothing quoted in a chapter widens the page */
+  grid-template-columns: minmax(0, 46rem);
+  justify-content: center;
   padding: clamp(3rem, 7vw, 5.5rem) var(--gutter) clamp(4rem, 9vw, 7rem);
-}
-
-.story > * {
-  width: 100%;
-  max-width: 46rem;
 }
 
 .storyHeader {
