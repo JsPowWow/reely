@@ -206,3 +206,21 @@
     letter-spacing: 0.02em;
   }
 }
+
+/* The Russian names are longer: they need the smaller size on a wider phone, and smaller still on the narrowest,
+   to keep the sections on one row. */
+@media (max-width: 26em) {
+  .link:lang(ru) {
+    padding-inline: 0.3rem;
+    font-size: 1rem;
+    letter-spacing: 0.02em;
+  }
+}
+
+@media (max-width: 19em) {
+  .link:lang(ru) {
+    padding-inline: 0.2rem;
+    font-size: 0.875rem;
+    letter-spacing: 0;
+  }
+}
