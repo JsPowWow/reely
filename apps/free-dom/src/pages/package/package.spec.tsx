@@ -5,6 +5,7 @@ import { chooseLocale } from '../../i18n/locale';
 import { textsLoaded } from '../../i18n/localized';
 import { pagedPackages } from '../../site/site.packages';
 import { clickButton, tick } from '../../testing/dom.testing';
+import { allExamples } from '../../testing/package.testing';
 import { PackagePage } from './package.page';
 
 import type { PagedPackage } from '../../site/site.packages';
@@ -15,7 +16,7 @@ describe('PackagePage', () => {
 
   const open = (name: PagedPackage): void => {
     host = document.createElement('div');
-    dispose = mount(host, () => <PackagePage name={name} />);
+    dispose = mount(host, () => <PackagePage name={name} examples={allExamples[name]} />);
   };
 
   afterEach(() => {

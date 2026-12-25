@@ -19,6 +19,7 @@ export default [
       'src/pages/docs/docs.topics.tsx',
       'src/pages/docs/advanced.examples.tsx',
       'src/pages/package/package.examples.tsx',
+      'src/pages/package/router.examples.tsx',
       'src/pages/package/package.starts.ts',
       // renders every page that has a demo
       'src/demo/demo.origins.spec.tsx',

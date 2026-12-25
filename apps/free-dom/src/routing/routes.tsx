@@ -20,7 +20,9 @@ export const siteRoutes = defineRoutes({
   // a name that is no package's falls through to the page for unknown paths
   [sitePaths.package]: ({ name }) => {
     const paged = pagedPackageOf(name);
-    return paged && packageChunk(({ PackagePage }) => <PackagePage name={paged} />);
+    return (
+      paged && packageChunk(paged)(({ PackagePage, examples }) => <PackagePage name={paged} examples={examples} />)
+    );
   },
   [sitePaths.unknown]:
     ({ rest }) =>

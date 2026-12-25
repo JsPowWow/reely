@@ -11,7 +11,6 @@ import { showHead } from '../../site/page.head';
 import { SiteHeader } from '../../site/site.header';
 import { sitePackages } from '../../site/site.packages';
 import { docHref, packageHref } from '../../site/site.paths';
-import { packageExamples } from './package.examples';
 import { packageText } from './package.text';
 import { StartSnippet } from './start.snippet';
 
@@ -50,11 +49,16 @@ export const packageHead = (name: PagedPackage): PageHead => ({
   canonical: packageHref(name),
 });
 
+interface PackagePageProps {
+  name: PagedPackage;
+  /** The package's live examples, the first of them leading the page. */
+  examples: readonly PackageExample[];
+}
+
 /** A package's page: what it is for, how to install it, its measured facts, its live examples and its API. */
-export const PackagePage = ({ name }: { name: PagedPackage }): Node => {
+export const PackagePage = ({ name, examples }: PackagePageProps): Node => {
   const { version, gzipBytes, uses } = packages[name];
   const builtOn = sitePackages.filter((used) => uses.includes(used));
-  const examples = packageExamples[name];
   showHead(() => packageHead(name));
 
   return (
