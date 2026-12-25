@@ -1,6 +1,7 @@
 import { isInstanceOf } from '@reely/utils';
 
 import { chooseLocale, locale } from '../i18n/locale';
+import { Logo } from './site.logo';
 import { sitePaths } from './site.paths';
 import { siteText } from './site.text';
 
@@ -24,8 +25,6 @@ const languages = [
   { code: 'ru', name: 'Русский' },
 ] as const satisfies readonly { code: Locale; name: string }[];
 
-const wordmarkLetters = ['r', 'e', 'e', 'l', 'y'] as const;
-
 // the page's heading, where the router puts the focus after a move too
 const skipToContent = (event: MouseEvent): void => {
   const heading = document.querySelector('main h1');
@@ -47,11 +46,7 @@ export const SiteHeader = ({ current }: { current?: SiteSection }): Node => (
       href={sitePaths.home}
       aria={{ ariaLabel: 'reely', ...(current === 'home' ? { ariaCurrent: 'page' } : {}) }}
     >
-      {wordmarkLetters.map((letter) => (
-        <span className={css.letter} aria={{ ariaHidden: 'true' }}>
-          {letter}
-        </span>
-      ))}
+      <Logo className={css.logo} />
     </a>
     <nav className={css.nav} aria={{ ariaLabel: () => siteText().nav.label }}>
       {sections.map(({ section, href }) => (
