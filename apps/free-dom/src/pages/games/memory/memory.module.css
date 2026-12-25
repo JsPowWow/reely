@@ -76,6 +76,12 @@
     gap: 0.5rem;
   }
 
+  /* the figures hold one row, and so do the two buttons: a long label wraps inside its button */
+  .counters {
+    flex-wrap: nowrap;
+    column-gap: 0.75rem;
+  }
+
   .counters > div {
     flex-direction: row;
     align-items: baseline;
@@ -87,10 +93,29 @@
     font-size: 1.75rem;
   }
 
-  /* the two buttons hold one row */
+  .game .controls {
+    flex-basis: 100%;
+    flex-wrap: nowrap;
+  }
+
   .game .controls button {
-    padding-inline: 0.6rem;
-    font-size: 0.9375rem;
+    flex: auto;
+    padding-inline: 0.5rem;
+    font-size: 0.875rem;
+  }
+}
+
+/* narrower still, each figure stands over its label again, spread across the panel */
+@container (max-width: 18rem) {
+  .counters {
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+
+  .counters > div {
+    flex-direction: column;
+    align-items: start;
+    gap: 0;
   }
 }
 

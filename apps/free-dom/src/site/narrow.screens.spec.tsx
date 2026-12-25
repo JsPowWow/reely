@@ -22,4 +22,11 @@ describe('a narrow phone', () => {
     expect(rule('site.module.css', '@media (max-width: 26em)')).toContain('.link:lang(ru)');
     expect(rule('site.module.css', '@media (max-width: 19em)')).toContain('.link:lang(ru)');
   });
+
+  it('keeps the memory game bar to a row of figures and a row of buttons', () => {
+    const file = '../pages/games/memory/memory.module.css';
+
+    expect(rule(file, '@container (max-width: 24rem)')).toMatch(/\.game \.controls \{[^}]*flex-wrap: nowrap/);
+    expect(rule(file, '@container (max-width: 18rem)')).toContain('flex-direction: column');
+  });
 });
