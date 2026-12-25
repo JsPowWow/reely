@@ -72,4 +72,28 @@ describe('later', () => {
 
     expect(flip).not.toHaveBeenCalled();
   });
+
+  it('lets its owner forget it once it has run, so a long view holds no spent timers', () => {
+    const clear = vi.spyOn(globalThis, 'clearTimeout');
+    const dispose = mount(document.createElement('div'), () => {
+      for (let at = 0; at < 3; at += 1) {
+        later(10, vi.fn());
+      }
+      return null;
+    });
+    vi.advanceTimersByTime(10);
+    clear.mockClear();
+
+    dispose();
+
+    expect(clear).not.toHaveBeenCalled();
+  });
+
+  it('runs once outside any owner', () => {
+    const fn = vi.fn();
+    later(10, fn);
+    vi.advanceTimersByTime(20);
+
+    expect(fn).toHaveBeenCalledTimes(1);
+  });
 });
