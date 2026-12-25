@@ -59,6 +59,39 @@ describe('Await', () => {
     expect(panel.textContent).toBe('Winner: Car 7');
   });
 
+  it('takes a plain fallback, as `Show` does, and shows the same node on every reload', async () => {
+    const lap = signal(1);
+    const loads = [deferred<string>(), deferred<string>()];
+    const panel = document.createElement('section');
+    mount(panel, () => (
+      <Await
+        catch={(error) => error.message}
+        promise={() => loads[lap.value - 1]?.promise ?? loads[0].promise}
+        fallback={<p>Loading</p>}
+      >
+        {(winner) => <p>{winner}</p>}
+      </Await>
+    ));
+    const first = panel.querySelector('p');
+    loads[0].resolve('Car 7');
+    await settle();
+    lap.value = 2;
+    const again = panel.querySelector('p');
+
+    expect([first?.textContent, again]).toEqual(['Loading', first]);
+  });
+
+  it('takes a string as the fallback', () => {
+    const panel = document.createElement('section');
+    mount(panel, () => (
+      <Await catch={(error) => error.message} promise={new Promise<number>(() => undefined)} fallback='Loading…'>
+        {(laps) => <p>{laps} laps</p>}
+      </Await>
+    ));
+
+    expect(panel.textContent).toBe('Loading…');
+  });
+
   it('renders nothing while pending without a fallback', async () => {
     const panel = document.createElement('section');
     mount(panel, () => (
@@ -402,7 +435,11 @@ describe('Await', () => {
     const panel = document.createElement('section');
     const fallback = vi.fn(() => 'Loading');
     mount(panel, () => (
-      <Await promise={() => (lap.value > 0 ? winner : new Promise<string>(() => undefined))} fallback={fallback} catch={() => null}>
+      <Await
+        promise={() => (lap.value > 0 ? winner : new Promise<string>(() => undefined))}
+        fallback={fallback}
+        catch={() => null}
+      >
         {(name) => name}
       </Await>
     ));
