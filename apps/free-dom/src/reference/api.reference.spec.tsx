@@ -43,6 +43,17 @@ describe('ApiReference', () => {
     expect(host.querySelector('nav a[href="#signal"]')?.textContent).toBe('signal');
   });
 
+  // speech input follows the words a reader sees, so the link's name has to hold them
+  it.each(['en', 'ru'] as const)('names a source link with the word it shows, in %s', async (language) => {
+    chooseLocale(language);
+    await textsLoaded();
+    open('signals');
+    const link = entry('signal')?.querySelector('a');
+
+    expect(link?.getAttribute('aria-label')).toContain(link?.textContent);
+    expect(link?.getAttribute('aria-label')).toContain('signal');
+  });
+
   it('lists the functions and values before the types, which stay folded', () => {
     open('signals');
 

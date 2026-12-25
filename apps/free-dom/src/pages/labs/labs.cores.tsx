@@ -23,7 +23,8 @@ interface CoresTableProps {
 
 /** The three cores side by side, one row per measure, the one that shipped last and marked. */
 export const CoresTable = ({ caption, labels }: CoresTableProps): Node => (
-  <div className={css.sheet}>
+  // focusable, so a keyboard can scroll the sheet on a narrow screen
+  <div className={css.sheet} role='group' tabIndex={0} aria={{ ariaLabel: caption }}>
     <table className={css.cores}>
       <caption>{caption}</caption>
       <thead>

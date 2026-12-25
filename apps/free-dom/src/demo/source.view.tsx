@@ -176,7 +176,7 @@ export const SourceView = ({ source, caption, previous, pointed, fold = false }:
       id: listingId,
       className: css.source,
       tabIndex: 0,
-      role: 'region',
+      role: 'group',
       aria: { ariaLabelledby: `${titleId} ${captionId}` },
     },
     hiddenAbove > 0 &&
