@@ -197,8 +197,9 @@ export const MutationMeter = ({ children, pointed, beside = false }: MutationMet
     div(
       { className: readoutClass[kind] },
       dt(null, () => demoText().meter.labels[kind]),
+      // the figure shrinks to fit its column as it grows
       dd(
-        null,
+        { styles: { '--digits': () => String(String(totals[kind].value).length) } },
         FlapCount({ count: totals[kind] }),
         span({ className: css.delta, aria: { ariaHidden: 'true' } }, () =>
           deltas[kind].value > 0 ? `+${deltas[kind].value}` : ''
