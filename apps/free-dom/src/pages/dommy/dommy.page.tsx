@@ -2,7 +2,7 @@ import { MutationMeter } from '../../demo/mutation.meter';
 import band from '../../site/band.module.css';
 import { InstallLine } from '../../site/install.line';
 import { showHead } from '../../site/page.head';
-import { sitePaths } from '../../site/site.paths';
+import { sitePaths, todoExample } from '../../site/site.paths';
 import { siteText } from '../../site/site.text';
 import { LikeButton } from '../docs/demos/like.button';
 import { StartSnippet } from '../package/start.snippet';
@@ -46,6 +46,9 @@ export const DommyPage = (): Node => {
             <div className={band.actions}>
               <a className={css.primary} href={sitePaths.docs}>
                 {() => siteText().openDocs}
+              </a>
+              <a className={band.link} href={todoExample.stackBlitz}>
+                {() => dommyText().tryOnline}
               </a>
               <InstallLine name='dommy' />
               <a className={band.link} href={sitePaths.dommyApi}>

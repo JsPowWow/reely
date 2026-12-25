@@ -24,3 +24,11 @@ export const stepHref = (step: string): string => href(sitePaths.evolutionStep, 
 
 /** A package's page: `/signals`, `/dommy`. */
 export const packageHref = (name: SitePackage): string => href(sitePaths.package, { name });
+
+const todoFolder = 'JsPowWow/reely/tree/main/examples/todo';
+
+/** The todo list of the "first app" topic as a standalone project, in the repository and run in the browser. */
+export const todoExample = {
+  stackBlitz: `https://stackblitz.com/github/${todoFolder}`,
+  github: `https://github.com/${todoFolder}`,
+} as const;

@@ -8,6 +8,7 @@ const en = {
   title: 'Real DOM. One write per change.',
   pitch:
     'Tag factories and JSX build real DOM, and each signal is bound to the one node it changes. No virtual DOM, no re-render, no third-party dependencies.',
+  tryOnline: 'Try it in StackBlitz',
   builtWith: 'This page, its examples and their write counters are built with reely.',
   examples: {
     signals: {

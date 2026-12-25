@@ -13,6 +13,7 @@ import {
   testingSource,
   tsconfigText,
 } from './docs.snippets';
+import { firstAppTextRu } from './first.app.text.ru';
 
 import type { DocsText } from './docs.text';
 
@@ -122,6 +123,7 @@ export const ru: DocsText = {
         </>
       ),
     },
+    'first-app': firstAppTextRu,
     elements: {
       title: 'Элементы и JSX',
       lead: 'Каждый HTML-тег — это функция, которая возвращает настоящий элемент: сначала пропсы, потом дочерние узлы. JSX компилируется в те же вызовы, поэтому оба способа строят одни и те же узлы, и строят их один раз. Карточка ниже — обычный JSX: счётчик записей показывает узлы, построенные при первой отрисовке, а записей после неё нет, потому что в карточке ничего не привязано.',
