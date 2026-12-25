@@ -117,8 +117,18 @@
 
 /* A phone stacks the strip: a figure column, its label beside it, a rule under each. */
 @media (max-width: 45em) {
+  /* the board's counts belong on the first screen: the claim above it is set tight */
   .start {
-    row-gap: 1.25rem;
+    row-gap: 0.875rem;
+    padding-top: 1rem;
+  }
+
+  .claim {
+    gap: 0.5rem;
+  }
+
+  .claim p {
+    font-size: 1rem;
   }
 
   .title {

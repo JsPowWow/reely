@@ -488,6 +488,16 @@
   padding: 1.25rem 0 0;
 }
 
+@media (max-width: 45em) {
+  .pit .readouts {
+    padding-top: 0.5rem;
+  }
+
+  .pit .board {
+    row-gap: 0.5rem;
+  }
+}
+
 /* beside the live board on a wide pit band, the counts stand in one row under what the first render built */
 @media (min-width: 45.01em) {
   .pit .board {
