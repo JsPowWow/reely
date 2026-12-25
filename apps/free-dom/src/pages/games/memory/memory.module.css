@@ -179,12 +179,16 @@
 }
 /* #endregion */
 
-/* The back: a graphite plate with a hairline frame and the site's initial. */
+/* The back: a chequered graphite plate, as a finish flag, with a hairline frame and the site's initial. */
 .back {
   display: grid;
   place-items: center;
-  background: var(--graphite);
-  color: var(--slate);
+  background: repeating-conic-gradient(
+      color-mix(in srgb, var(--slate) 45%, var(--graphite)) 0 25%,
+      var(--graphite) 0 50%
+    )
+    50% 50% / 25cqi 25cqi;
+  color: var(--code-text);
   font-family: var(--display);
   font-size: 34cqi;
   font-weight: 800;
@@ -197,6 +201,16 @@
   inset: 7cqi;
   border: 1px solid var(--slate);
   border-radius: 3px;
+}
+
+/* the initial on its own plate, clear of the pattern */
+.back::after {
+  content: '';
+  position: absolute;
+  inset: 25cqi;
+  z-index: -1;
+  border-radius: 3px;
+  background: var(--graphite);
 }
 
 .card[data-side='down']:hover .back::before {
