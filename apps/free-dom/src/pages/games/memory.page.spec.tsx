@@ -53,7 +53,8 @@ describe('memory page', () => {
 
     details?.setAttribute('open', '');
     details?.dispatchEvent(new Event('toggle'));
-    await vi.waitFor(() => expect(details?.querySelector('pre')).not.toBeNull());
+    // the listing comes through a dynamic import, which a loaded machine takes over a second to load
+    await vi.waitFor(() => expect(details?.querySelector('pre')).not.toBeNull(), { timeout: 4000 });
     await flushMutations();
     const afterOpening = writes();
     page.host.querySelector<HTMLButtonElement>('figure [role="grid"] button')?.click();
