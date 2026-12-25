@@ -6,6 +6,18 @@
     <base href="/" />
 
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // the theme the reader chose, before the first paint; `src/site/theme.ts` keeps it from then on
+      try {
+        const theme = JSON.parse(localStorage.getItem('reely.theme'));
+        if (theme === 'light' || theme === 'dark') {
+          document.documentElement.dataset.theme = theme;
+        }
+      } catch {
+        // no storage, or nothing readable in it: the system's theme
+      }
+    </script>
     <meta
       name="description"
       content="Small TypeScript packages with no third-party dependencies, built around @reely/dommy: real DOM bound to signals, one write per change."

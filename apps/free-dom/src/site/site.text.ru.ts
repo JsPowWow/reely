@@ -4,6 +4,7 @@ export const ru: SiteText = {
   nav: { label: 'Сайт', packages: 'Пакеты', games: 'Игры', labs: 'Лаборатория' },
   dommyNav: { overview: 'Обзор', docs: 'Документация', evolution: 'Эволюция', api: 'API' },
   language: { label: 'Язык' },
+  theme: 'Тёмная тема',
   skip: 'Перейти к содержимому',
   footer: {
     label: 'По всему сайту',

@@ -6,6 +6,7 @@ const en = {
   nav: { label: 'Site', packages: 'Packages', games: 'Games', labs: 'Labs' },
   dommyNav: { overview: 'Overview', docs: 'Docs', evolution: 'Evolution', api: 'API' },
   language: { label: 'Language' },
+  theme: 'Dark theme',
   skip: 'Skip to content',
   footer: {
     label: 'Everywhere on the site',
