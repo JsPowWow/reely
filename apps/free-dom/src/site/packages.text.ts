@@ -5,6 +5,7 @@ import type { SitePackage } from './site.packages';
 // what the home page's plates (`short`) and each package's page (`why`) say of a package
 const en = {
   gzip: 'gzip, with what it uses',
+  wholePackage: 'gzip, whole package',
   builtOn: 'Built on',
   standsAlone: 'Stands on its own',
   why: {

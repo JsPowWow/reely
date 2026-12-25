@@ -78,7 +78,7 @@ const FolderView = ({
             {named(name)}
             <small>
               {isNumber(item)
-                ? `${item} kB`
+                ? t('{size} kB', { size: item })
                 : (): string => {
                     const count = Object.keys(item).length;
                     return say(

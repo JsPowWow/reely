@@ -2,8 +2,9 @@ import type { PackagesText } from './packages.text';
 
 export const ru: PackagesText = {
   gzip: 'gzip вместе с зависимостями',
+  wholePackage: 'gzip, весь пакет',
   builtOn: 'Построен на',
-  standsAlone: 'Ни на чём не построен',
+  standsAlone: 'Не зависит от других пакетов',
   why: {
     basics:
       'Типизированные проверки и помощники для ошибок: hasSome, isPlainObject и forEachSettled, который вызывает каждый колбэк, даже если один выбросил ошибку.',
