@@ -225,6 +225,8 @@ export const ru = {
     'Мы втроём делили счёт, а официант принёс четыре вилки.',
   'Your system asks for a dark page': 'Ваша система просит тёмную страницу',
   'Your system asks for a light page': 'Ваша система просит светлую страницу',
+  Pause: 'Пауза',
+  Resume: 'Продолжить',
   // router: mail
   inbox: 'входящие',
   sent: 'отправленные',

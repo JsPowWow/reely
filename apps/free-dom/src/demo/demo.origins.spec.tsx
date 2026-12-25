@@ -29,6 +29,8 @@ const unavoidable: Readonly<Record<string, readonly string[]>> = {
   'package/router': ['div.app', 'div.body', 'nav.menu', 'p.address', 'section.page'],
   // `ConsoleEcho` around the demo is not part of its module
   'package/logger': ['code.', 'div.console', 'div.echoed', 'p.consoleTitle', 'pre.'],
+  // the wrapper that keeps the meter from flashing the standings is not part of their module
+  'package/dommy-kit': ['div.'],
   // `orders.dml` passes `li` to `appending` instead of calling it, which is the lab's point
   labs: ['li.'],
 };

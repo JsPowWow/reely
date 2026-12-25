@@ -1,3 +1,4 @@
+import { unflashed } from '../../demo/mutation.meter';
 import { ConsoleEcho } from './console.echo';
 import { AnalyticsTrackers } from './demos/analytics.trackers';
 import analyticsTrackersSource from './demos/analytics.trackers.tsx?highlight';
@@ -9,6 +10,8 @@ import { CartStore } from './demos/cart.store';
 import cartStoreSource from './demos/cart.store.tsx?highlight';
 import { CheckoutLog } from './demos/checkout.log';
 import checkoutLogSource from './demos/checkout.log.tsx?highlight';
+import { LiveStandings } from './demos/live.standings';
+import liveStandingsSource from './demos/live.standings.tsx?highlight';
 import { OrderTotal } from './demos/order.total';
 import orderTotalSource from './demos/order.total.tsx?highlight';
 import { PitCrews } from './demos/pit.crews';
@@ -67,7 +70,20 @@ export const packageExamples: Readonly<Record<PagedPackage, readonly PackageExam
     { id: 'routerFiles', file: 'files.browser.tsx', Demo: FilesBrowser, source: filesBrowserSource },
     { id: 'routerIssues', file: 'issues.board.tsx', Demo: IssuesBoard, source: issuesBoardSource },
   ],
-  'dommy-kit': [{ id: 'dommy-kit', file: 'reader.settings.tsx', Demo: ReaderSettings, source: readerSettingsSource }],
+  'dommy-kit': [
+    { id: 'dommy-kit', file: 'reader.settings.tsx', Demo: ReaderSettings, source: readerSettingsSource },
+    {
+      id: 'kitLive',
+      file: 'live.standings.tsx',
+      // its own slides and flash show the changes; the meter only counts them
+      Demo: () => (
+        <div {...unflashed}>
+          <LiveStandings />
+        </div>
+      ),
+      source: liveStandingsSource,
+    },
+  ],
   emitter: [{ id: 'emitter', file: 'app.notices.tsx', Demo: AppNotices, source: appNoticesSource }],
   queue: [{ id: 'queue', file: 'pit.crews.tsx', Demo: PitCrews, source: pitCrewsSource }],
   'state-machine': [{ id: 'state-machine', file: 'start.lights.tsx', Demo: StartLights, source: startLightsSource }],

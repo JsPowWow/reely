@@ -78,6 +78,11 @@ const en = {
       claim:
         'Pick Large and reload the page: the text comes back large, because persisted keeps the signal in localStorage. Open this page in a second tab, pick Small there, and this tab follows: persisted listens for writes from other tabs. The line at the bottom is media following prefers-color-scheme; switch your system theme and watch it change. Both stop with the render that made them.',
     },
+    kitLive: {
+      title: 'Standings that change five times a second',
+      claim:
+        'A timer adds points five times a second. The numbers follow each tick, and throttled recomputes the order at most once a second; flip slides the rows that move, and later lights the car that has just taken the lead. Frequent updates are fine: since dommy-kit 0.2.10, a later flip that does not move a row lets its slide finish. Under reduced motion the rows change places without sliding.',
+    },
     emitter: {
       title: 'A notice every part of the app hears',
       claim:
