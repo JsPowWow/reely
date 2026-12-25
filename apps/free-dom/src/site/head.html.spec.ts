@@ -114,6 +114,15 @@ describe('headFiles', () => {
     expect(canonical('404.html')).toBeUndefined();
   });
 
+  it('starts the Russian pages from their own template, which preloads their own face', () => {
+    const russian = template.replace('</head>', '<link rel="preload" href="/cyrillic.woff2" />\n  </head>');
+    const made = headFiles(template, { en: heads('en'), ru: heads('ru') }, 'https://site.test', russian).pages;
+
+    expect(made['ru/index.html']).toContain('/cyrillic.woff2');
+    expect(made['index.html']).not.toContain('/cyrillic.woff2');
+    expect(made['404.html']).not.toContain('/cyrillic.woff2');
+  });
+
   it('has Netlify answer `?lang=ru` with the Russian file, over the English one at the same path', () => {
     expect(files.redirects).toBe('/  lang=ru  /ru/index.html  200!\n/dommy/docs  lang=ru  /ru/dommy/docs.html  200!\n');
   });

@@ -14,6 +14,10 @@ import { fontPreload } from './src/site/font.preload.ts';
 import { pageHeads } from './src/site/page.heads.plugin.ts';
 import { sitePackages } from './src/site/site.packages.ts';
 
+// each language's headline face
+const headlineFace = 'big-shoulders-display-latin-800-normal';
+const russianHeadlineFace = 'fira-sans-extra-condensed-cyrillic-800-normal';
+
 export default defineConfig(() => ({
   root: import.meta.dirname,
   cacheDir: '../../node_modules/.vite/apps/free-dom',
@@ -33,8 +37,8 @@ export default defineConfig(() => ({
         this.emitFile({ type: 'asset', fileName: 'netlify.toml', source });
       },
     },
-    // the first screen's headline face; a second preload moved nothing and cost a Russian reader more
-    fontPreload('big-shoulders-display-latin-800-normal'),
+    // the first screen's headline face, one preload a page: a second one moved nothing
+    fontPreload(headlineFace),
     sourceHighlight(),
     sourceOrigins(),
     measures({
@@ -43,7 +47,7 @@ export default defineConfig(() => ({
       bundles: dommyBundles,
     }),
     reference({ packagesDir: resolve(import.meta.dirname, '../../packages'), packages: sitePackages }),
-    pageHeads(),
+    pageHeads({ face: headlineFace, russianFace: russianHeadlineFace }),
     nxReadySignal(),
   ],
   build: {

@@ -31,3 +31,9 @@ status = 404
 from = "/*"
 to = "/404.html"
 status = 404
+
+# a hashed name never holds other bytes, so a browser need not ask again
+[[headers]]
+for = "/assets/*"
+[headers.values]
+Cache-Control = "public, max-age=31536000, immutable"
