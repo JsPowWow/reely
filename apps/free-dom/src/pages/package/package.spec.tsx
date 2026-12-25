@@ -72,7 +72,7 @@ describe('PackagePage', () => {
     const echoed = host.querySelector('[data-console]')?.textContent;
     dispose();
 
-    expect(echoed).toContain('[[checkout]]\t cart restored {"items":2}');
+    expect(echoed).toContain('[checkout] cart restored {"items":2}');
     expect(console.info).toBe(info);
   });
 

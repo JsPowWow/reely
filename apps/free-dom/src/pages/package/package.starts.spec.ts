@@ -46,7 +46,7 @@ const proofs: Record<SitePackage, () => void | Promise<void>> = {
     click();
     expect(shown()).toBe('Volume 50');
   },
-  logger: () => expect(vi.mocked(console.info)).toHaveBeenCalledWith('[[checkout]]\t', 'cart restored'),
+  logger: () => expect(vi.mocked(console.info)).toHaveBeenCalledWith('[checkout]', 'cart restored'),
   async: () => expect(shown()).toBe('Loaded on attempt 3'),
   colors: () => expect(document.querySelector('button')?.style.background).not.toBe(''),
   strings: () => expect(shown()).toBe('/blog/10-tips-for-remote-work'),
