@@ -40,6 +40,37 @@ describe('demo', () => {
       ]);
     });
 
+    it('leaves a demo that has its own status to be heard, and keeps the sentence to be read', async () => {
+      const status = document.createElement('p');
+      status.setAttribute('aria-live', 'polite');
+      const button = document.createElement('button');
+      button.addEventListener('click', () => (status.textContent = 'found'));
+      const meter = MutationMeter({ children: [status, button] });
+      const sentence = meter.querySelector('figcaption p');
+
+      button.click();
+      await flushMutations();
+
+      expect(sentence?.getAttribute('aria-live')).toBe('off');
+      expect(sentence?.textContent).toMatch(/^Last change/);
+    });
+
+    it('says one sentence for what an action changed, not one for each write that follows', async () => {
+      const text = document.createElement('p');
+      const button = document.createElement('button');
+      button.addEventListener('click', () => (text.textContent = 'started'));
+      const meter = MutationMeter({ children: [text, button] });
+      const announced = (): string | null | undefined => meter.querySelector('[aria-live]')?.textContent;
+
+      button.click();
+      await flushMutations();
+      const first = announced();
+      text.textContent = 'a tick of the timer the click started';
+      await flushMutations();
+
+      expect(announced()).toBe(first);
+    });
+
     it('tints the written node and draws no line around it, which is what focus looks like', async () => {
       const animate = vi.fn<Element['animate']>();
       Element.prototype.animate = animate;
@@ -85,7 +116,10 @@ describe('demo', () => {
       const meter = MutationMeter({ children: <div>{text}</div> });
       await flushMutations();
       const zeros = (): (string | undefined)[] =>
-        Array.from(meter.querySelectorAll<HTMLElement>('figcaption dl > div[data-zero]'), (item) => item.dataset['zero']);
+        Array.from(
+          meter.querySelectorAll<HTMLElement>('figcaption dl > div[data-zero]'),
+          (item) => item.dataset['zero']
+        );
       expect(zeros()).toEqual(['true', 'true', 'true', 'true']);
 
       text.data = 'written';

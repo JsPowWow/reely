@@ -41,9 +41,7 @@ export const LiveStandings = (): Node => {
     if (next[0] !== shown.peek()[0]) {
       flashed.value = next[0] ?? '';
     }
-    later(0, () =>
-      flip(list.current, () => (shown.value = next))
-    );
+    later(0, () => flip(list.current, () => (shown.value = next)));
   });
   effect(() => {
     if (flashed.value) {
@@ -52,15 +50,19 @@ export const LiveStandings = (): Node => {
   });
   // #endregion
 
+  // a screen reader hears who leads, not every tick
+  const leader = throttled(
+    computed(() => order.value[0]),
+    5000
+  );
+
   effect(() => {
     if (paused.value) {
       return;
     }
     const timer = setInterval(() => {
       tick += 1;
-      points.value = points.value.map(
-        (total, car) => total + gain(car, tick)
-      );
+      points.value = points.value.map((total, car) => total + gain(car, tick));
     }, 200);
     onCleanup(() => clearInterval(timer));
   });
@@ -72,16 +74,18 @@ export const LiveStandings = (): Node => {
           {(car) => (
             <li data-lead={() => String(flashed.value === car())}>
               <span>{car}</span>
-              <output>{() => String(pointsOf(car()))}</output>
+              <span className={own.points}>
+                {() => String(pointsOf(car()))}
+              </span>
             </li>
           )}
         </For>
       </ol>
+      <p className='visually-hidden' aria={{ ariaLive: 'polite' }}>
+        {() => say('{car} leads', { car: leader.value ?? '' })}
+      </p>
       <div className={css.row}>
-        <button
-          type='button'
-          onClick={() => (paused.value = !paused.value)}
-        >
+        <button type='button' onClick={() => (paused.value = !paused.value)}>
           {() => say(paused.value ? 'Resume' : 'Pause')}
         </button>
       </div>
