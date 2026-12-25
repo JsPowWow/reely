@@ -7,7 +7,7 @@
   gap: 1px;
 }
 
-/* A tile is two halves on a hinge; a turn drops the upper half onto it. A board sizes its tiles with `--tile-width` and `--tile-height`. */
+/* A tile is two halves on a hinge; a turn drops the upper half onto it. A board sizes its tiles with `--tile-width` and `--tile-height`, and may recolour them with `--flap-*`. */
 .tile {
   display: grid;
   place-items: center;
@@ -15,9 +15,9 @@
   height: var(--tile-height, 1.6rem);
   border-radius: 2px;
   background: linear-gradient(
-    color-mix(in srgb, var(--slate) 45%, var(--graphite)) 0 calc(50% - 0.5px),
-    color-mix(in srgb, black 45%, var(--graphite)) 0 calc(50% + 0.5px),
-    color-mix(in srgb, var(--slate) 30%, var(--graphite)) 0
+    var(--flap-top, color-mix(in srgb, var(--slate) 45%, var(--graphite))) 0 calc(50% - 0.5px),
+    var(--flap-hinge, color-mix(in srgb, black 45%, var(--graphite))) 0 calc(50% + 0.5px),
+    var(--flap-bottom, color-mix(in srgb, var(--slate) 30%, var(--graphite))) 0
   );
   /* a flap drum carries capitals; the screen reader still gets the name as written */
   text-transform: uppercase;

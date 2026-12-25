@@ -97,6 +97,14 @@
   color: var(--asphalt);
 }
 
+/* a count still at zero is quiet: a pale tile with a slate digit, dark once something is written */
+.board [data-zero='true'] dd {
+  --flap-top: var(--asphalt);
+  --flap-hinge: var(--line);
+  --flap-bottom: var(--asphalt);
+  color: var(--slate);
+}
+
 /* what the first render built is a fixed fact, not a live count: plain slate figures */
 .readoutBuilt dd {
   color: var(--slate);
