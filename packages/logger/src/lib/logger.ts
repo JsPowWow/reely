@@ -60,7 +60,8 @@ class ConsoleScopedLogger<S extends string> implements ScopedLogger<S> {
 
   private write(level: LogLevel, parameters: unknown[]): void {
     if (this.scope === DEFAULT_SCOPE || enabledLoggers.has(this)) {
-      console[level](`[[${this.scope}]]\t`, ...parameters);
+      // the default scope is the plain console; a named one says whose line it is
+      console[level](...(this.scope === DEFAULT_SCOPE ? parameters : [`[${this.scope}]`, ...parameters]));
     }
   }
 }
