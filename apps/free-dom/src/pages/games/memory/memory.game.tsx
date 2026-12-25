@@ -1,10 +1,12 @@
+import { hasSome } from '@reely/basics';
 import { computed, effect, Keyed, onCleanup, signal } from '@reely/dommy';
 import { later, persisted } from '@reely/dommy-kit';
 
+import { unmetered } from '../../../demo/mutation.meter';
 import { sitePackages } from '../../../site/site.packages';
-import { MemoryCard } from './memory.card';
+import { MemoryBoard } from './memory.board';
 import { BestTen, Victory } from './memory.dialogs';
-import { isBoard } from './memory.leaderboard';
+import { formatTime, isBoard } from './memory.leaderboard';
 import { memoryMachine } from './memory.machine';
 import {
   gameWords,
@@ -18,6 +20,7 @@ import { cardAt, dealTable } from './memory.rules';
 import css from './memory.module.css';
 
 import type { MemoryResult } from './memory.leaderboard';
+import type { GameClock } from './memory.machine';
 import type { CodeMoment } from './memory.moments';
 import type { MemoryTable, RandomSource } from './memory.rules';
 
@@ -28,7 +31,7 @@ export const turnBackAfter = 1000;
 
 interface MemoryGameProps {
   random?: RandomSource;
-  /** The clock that dates a win. */
+  /** The time of day, which times a game and dates a win. */
   now?: () => number;
   storage?: Pick<Storage, 'getItem' | 'setItem'>;
 }
@@ -52,7 +55,9 @@ export const MemoryGame = ({
     { storage, is: isBoard }
   );
   const place = signal<number | undefined>(undefined);
-  const game = memoryMachine({ table, best, place, deal, now });
+  // when the game started and ended
+  const clock = signal<GameClock>({});
+  const game = memoryMachine({ table, best, place, clock, deal, now });
   // the deck changes only with a new game, which lays out new cards
   const cards = computed(() => table().deck);
   // #endregion
@@ -84,6 +89,19 @@ export const MemoryGame = ({
   );
   // #endregion
 
+  // the whole seconds played, read again as each one passes until the win
+  const elapsed = signal(0);
+  const beat = signal(0);
+  effect(() => {
+    beat();
+    const { started, ended } = clock();
+    const time = hasSome(started) ? (ended ?? now()) - started : 0;
+    elapsed.set(time - (time % 1000));
+    hasSome(started) &&
+      !hasSome(ended) &&
+      later(1000 - (time % 1000), () => beat.update((beats) => beats + 1));
+  });
+
   // a card never asks whether it may turn: the machine refuses what the rules
   // do not allow, and the code panel shows where
   const turn = (place: number): void => {
@@ -107,6 +125,11 @@ export const MemoryGame = ({
               <dt>{() => gameWords().pairs}</dt>
               <dd>{() => `${table().found.length}/${pairs}`}</dd>
             </div>
+            {/* a figure that moves by itself would drown a move's writes */}
+            <div {...unmetered}>
+              <dt>{() => gameWords().time}</dt>
+              <dd>{() => formatTime(elapsed())}</dd>
+            </div>
           </dl>
           <div className={css.controls}>
             <button type='button' className={css.solid} onClick={newGame}>
@@ -122,22 +145,12 @@ export const MemoryGame = ({
         </div>
         <Keyed value={cards}>
           {(deck) => (
-            <ul
-              className={css.board}
-              aria={{
-                ariaLabel: () => gameWords().cards,
-                ariaBusy: () => phase() === 'wrongPair',
-              }}
-            >
-              {deck.map((face, place) => (
-                <MemoryCard
-                  place={place}
-                  face={face}
-                  side={() => cardAt(table(), place)}
-                  onTurn={turn}
-                />
-              ))}
-            </ul>
+            <MemoryBoard
+              deck={deck}
+              side={(place) => cardAt(table(), place)}
+              busy={() => phase() === 'wrongPair'}
+              onTurn={turn}
+            />
           )}
         </Keyed>
         <MomentCode moment={code} />
@@ -145,6 +158,7 @@ export const MemoryGame = ({
       <Victory
         open={victoryOpen}
         moves={() => table().moves}
+        time={elapsed}
         place={place}
         onNewGame={newGame}
       />

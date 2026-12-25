@@ -1,3 +1,4 @@
+import { hasSome } from '@reely/basics';
 import type { Signal } from '@reely/dommy';
 import { scopedLogger } from '@reely/logger';
 import { createStateMachine, runActionEffect } from '@reely/state-machine';
@@ -14,14 +15,24 @@ import type { MemoryResult } from './memory.leaderboard';
 import type { MemoryTable } from './memory.rules';
 
 /**
+ * When the game's first card turned and when its last pair was found, in ms
+ * since the epoch.
+ */
+export interface GameClock {
+  readonly started?: number;
+  readonly ended?: number;
+}
+
+/**
  * What the machine works on: the table, the best ten and the place of the last
- * win, in signals the page draws, and the deal and the clock, given so a test
- * brings its own.
+ * win and the game's start and end, in signals the page draws, and the deal and
+ * the time of day, given so a test brings its own.
  */
 export interface MemoryContext {
   readonly table: Signal<MemoryTable>;
   readonly best: Signal<readonly MemoryResult[]>;
   readonly place: Signal<number | undefined>;
+  readonly clock: Signal<GameClock>;
   readonly deal: () => MemoryTable;
   readonly now: () => number;
 }
@@ -63,8 +74,10 @@ const toward = ({
 // every state a turn leads to turns its card up on entering
 const turnUp = runActionEffect<Memory>().when(
   { type: 'turn' },
-  ({ event, context }) => {
-    context.table.update((table) => turnCard(table, event.data));
+  ({ event, context: { table, clock, now } }) => {
+    table.update((lies) => turnCard(lies, event.data));
+    // the first card of a game starts it
+    hasSome(clock.peek().started) || clock.set({ started: now() });
   }
 );
 
@@ -87,8 +100,9 @@ export const memoryMachine = (context: MemoryContext): IStateMachine<Memory> =>
       on: {
         deal: {
           target: 'ready',
-          actions: ({ context: { table, deal } }): void => {
+          actions: ({ context: { table, clock, deal } }): void => {
             table.set(deal());
+            clock.set({});
           },
         },
       },
@@ -110,10 +124,14 @@ export const memoryMachine = (context: MemoryContext): IStateMachine<Memory> =>
         won: {
           entry: [
             turnUp,
-            ({ context: { table, best, place, now } }): void => {
+            ({ context: { table, best, place, clock, now } }): void => {
+              const ended = now();
+              const { started = ended } = clock.peek();
+              clock.set({ started, ended });
               const posted = postResult(best(), {
                 moves: table().moves,
-                at: now(),
+                at: ended,
+                time: ended - started,
               });
               best.set(posted.board);
               place.set(posted.place);

@@ -22,7 +22,7 @@ const memoryStorage = (): Pick<Storage, 'getItem' | 'setItem'> & {
 const play = (storage = memoryStorage(), now = (): number => new Date('2026-10-05T12:00:00').getTime()): Mounted =>
   mounted(() => <MemoryGame random={keepOrder} now={now} storage={storage} />);
 
-const cards = (game: Mounted): HTMLButtonElement[] => Array.from(game.host.querySelectorAll('ul button'));
+const cards = (game: Mounted): HTMLButtonElement[] => Array.from(game.host.querySelectorAll('[role="grid"] button'));
 const sides = (game: Mounted): (string | undefined)[] => cards(game).map((card) => card.dataset['side']);
 const turn = (game: Mounted, ...places: number[]): void => places.forEach((place) => cards(game)[place]?.click());
 const counter = (game: Mounted, label: string): string | null | undefined =>
@@ -41,7 +41,7 @@ describe('memory game', () => {
 
     expect(sides(game)).toEqual(Array(16).fill('down'));
     expect(cards(game).map((card) => card.querySelector('[class*="name"]')?.textContent)).toEqual([...faces, ...faces]);
-    expect(cards(game)[0]?.getAttribute('aria-label')).toBe('Card 1, face down');
+    expect(cards(game)[0]?.getAttribute('aria-label')).toBe('Card, row 1, column 1, face down');
     expect(counter(game, 'Moves')).toBe('0');
     expect(counter(game, 'Pairs')).toBe('0/8');
   });
@@ -55,7 +55,7 @@ describe('memory game', () => {
 
     expect(sides(game)[0]).toBe('found');
     expect(sides(game)[8]).toBe('found');
-    expect(cards(game)[0]?.getAttribute('aria-label')).toBe('Card 1, basics, found');
+    expect(cards(game)[0]?.getAttribute('aria-label')).toBe('Card, row 1, column 1, basics, found');
     expect(counter(game, 'Moves')).toBe('1');
     expect(counter(game, 'Pairs')).toBe('1/8');
   });
@@ -66,14 +66,14 @@ describe('memory game', () => {
     turn(game, 0, 1, 2, 0);
     expect(sides(game).slice(0, 3)).toEqual(['up', 'up', 'down']);
     expect(counter(game, 'Moves')).toBe('1');
-    expect(game.host.querySelector('ul')?.getAttribute('aria-busy')).toBe('true');
+    expect(game.host.querySelector('[role="grid"]')?.getAttribute('aria-busy')).toBe('true');
 
     vi.advanceTimersByTime(turnBackAfter - 1);
     expect(sides(game)[0]).toBe('up');
     vi.advanceTimersByTime(1);
 
     expect(sides(game).slice(0, 3)).toEqual(['down', 'down', 'down']);
-    expect(game.host.querySelector('ul')?.getAttribute('aria-busy')).toBe('false');
+    expect(game.host.querySelector('[role="grid"]')?.getAttribute('aria-busy')).toBe('false');
   });
 
   it('starts a new game without a reload: new cards, counters at zero, the wrong pair’s timer cancelled', () => {
@@ -105,7 +105,7 @@ describe('memory game', () => {
     expect(victory?.textContent).toContain('9 moves');
     expect(victory?.textContent).toContain('1 on the leaderboard');
     expect(JSON.parse(storage.items.get('reely.memory.leaderboard') ?? '')).toEqual([
-      { moves: 9, at: new Date('2026-10-05T12:00:00').getTime() },
+      { moves: 9, at: new Date('2026-10-05T12:00:00').getTime(), time: 0 },
     ]);
   });
 
@@ -176,11 +176,11 @@ describe('memory game', () => {
     );
 
     expect(rows).toEqual([
-      ['1', '9', '30.09.2026'],
-      ['2', '9', '05.10.2026'],
-      ['3', '14', '01.10.2026'],
+      ['1', '9', '0:00', '05.10.2026'],
+      ['2', '9', '—', '30.09.2026'],
+      ['3', '14', '—', '01.10.2026'],
     ]);
-    expect(dialogs(game)[1]?.querySelector('tr[aria-current="true"] td')?.textContent).toBe('2');
+    expect(dialogs(game)[1]?.querySelector('tr[aria-current="true"] td')?.textContent).toBe('1');
     expect(dialogs(game)[1]?.querySelectorAll('tr[aria-current]')).toHaveLength(1);
   });
 
@@ -227,5 +227,166 @@ describe('memory game', () => {
     game.dispose();
 
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  describe('from the keyboard', () => {
+    const attached: Mounted[] = [];
+    const playAttached = (): Mounted => {
+      const game = play();
+      document.body.append(game.host);
+      attached.push(game);
+      return game;
+    };
+    afterEach(() =>
+      attached.splice(0).forEach((game) => {
+        game.dispose();
+        game.host.remove();
+      })
+    );
+    const focused = (game: Mounted): number => cards(game).findIndex((card) => card === document.activeElement);
+    const stops = (game: Mounted): number[] =>
+      cards(game).flatMap((card, place) => (card.tabIndex === 0 ? [place] : []));
+    const press = (key: string, init: KeyboardEventInit = {}): KeyboardEvent => {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init });
+      document.activeElement?.dispatchEvent(event);
+      return event;
+    };
+
+    it('is a grid of four rows of four, entered by one Tab stop, the first card', () => {
+      const game = playAttached();
+      const rows = Array.from(game.host.querySelectorAll('[role="grid"] > [role="row"]'));
+
+      expect(rows.map((row) => row.querySelectorAll(':scope > [role="gridcell"] > button').length)).toEqual([
+        4, 4, 4, 4,
+      ]);
+      expect(stops(game)).toEqual([0]);
+      expect(cards(game).filter((card) => card.tabIndex === -1)).toHaveLength(15);
+      expect(cards(game)[6]?.getAttribute('aria-label')).toBe('Card, row 2, column 3, face down');
+    });
+
+    it.each([
+      { from: 5, key: 'ArrowLeft', to: 4 },
+      { from: 5, key: 'ArrowRight', to: 6 },
+      { from: 5, key: 'ArrowUp', to: 1 },
+      { from: 5, key: 'ArrowDown', to: 9 },
+      { from: 4, key: 'ArrowLeft', to: 4 },
+      { from: 7, key: 'ArrowRight', to: 7 },
+      { from: 2, key: 'ArrowUp', to: 2 },
+      { from: 14, key: 'ArrowDown', to: 14 },
+      { from: 6, key: 'Home', to: 4 },
+      { from: 6, key: 'End', to: 7 },
+    ])(
+      'moves focus on $key from card $from to card $to, keeping one Tab stop and the key to itself',
+      ({ from, key, to }) => {
+        const game = playAttached();
+        cards(game)[from]?.focus();
+
+        const event = press(key);
+
+        expect(focused(game)).toBe(to);
+        expect(stops(game)).toEqual([to]);
+        expect(event.defaultPrevented).toBe(true);
+      }
+    );
+
+    it('leaves other keys and arrows with a modifier to the browser and the page', () => {
+      const game = playAttached();
+      cards(game)[5]?.focus();
+
+      const events = [
+        press('Enter'),
+        press(' '),
+        press('Tab'),
+        press('ArrowLeft', { altKey: true }),
+        press('ArrowRight', { ctrlKey: true }),
+        press('ArrowRight', { metaKey: true }),
+        press('ArrowRight', { shiftKey: true }),
+      ];
+
+      expect(events.map((event) => event.defaultPrevented)).toEqual(Array(events.length).fill(false));
+      expect(focused(game)).toBe(5);
+    });
+
+    it('keeps the player’s card focused and the Tab stop across turns, a wrong pair turning back and a language change', () => {
+      const game = playAttached();
+      cards(game)[0]?.focus();
+      cards(game)[0]?.click();
+      press('ArrowRight');
+      cards(game)[1]?.click();
+
+      vi.advanceTimersByTime(turnBackAfter);
+
+      expect(focused(game)).toBe(1);
+      expect(stops(game)).toEqual([1]);
+    });
+
+    it('puts the Tab stop on a clicked card, and back on the first one of a new game', () => {
+      const game = playAttached();
+
+      turn(game, 10);
+      expect(stops(game)).toEqual([10]);
+
+      clickButton(game.host, 'New game');
+      expect(stops(game)).toEqual([0]);
+    });
+  });
+
+  describe('clock', () => {
+    const elapsed = (game: Mounted): string | null | undefined => counter(game, 'Time');
+    const playOn = (storage = memoryStorage()): Mounted => play(storage, Date.now);
+
+    it('stands still until the first card turns, then counts the seconds', () => {
+      const game = playOn();
+      vi.advanceTimersByTime(5000);
+      expect(elapsed(game)).toBe('0:00');
+
+      turn(game, 0);
+      vi.advanceTimersByTime(999);
+      expect(elapsed(game)).toBe('0:00');
+      vi.advanceTimersByTime(1);
+      expect(elapsed(game)).toBe('0:01');
+      turn(game, 8);
+      vi.advanceTimersByTime(64_000);
+
+      expect(elapsed(game)).toBe('1:05');
+    });
+
+    it('stops at the win, and posts the time with the result', () => {
+      const storage = memoryStorage();
+      const game = playOn(storage);
+      turn(game, 0);
+      vi.advanceTimersByTime(42_300);
+      winAll(game);
+
+      vi.advanceTimersByTime(60_000);
+
+      expect(elapsed(game)).toBe('0:42');
+      expect(dialogs(game)[0]?.textContent).toContain('8 moves, 0:42');
+      expect(dialogs(game)[1]?.querySelector('tbody tr')?.textContent).toContain('0:42');
+      expect(JSON.parse(storage.items.get('reely.memory.leaderboard') ?? '')).toEqual([
+        { moves: 8, at: Date.now() - 60_000, time: 42_300 },
+      ]);
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it('is back at zero in a new game, and stops with the view', () => {
+      const game = playOn();
+      turn(game, 0);
+      vi.advanceTimersByTime(3000);
+
+      clickButton(game.host, 'New game');
+      vi.advanceTimersByTime(3000);
+      expect(elapsed(game)).toBe('0:00');
+
+      turn(game, 0);
+      game.dispose();
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it('is not counted by the write meter', () => {
+      const game = playOn();
+
+      expect(game.host.querySelector('dl [data-meter="off"] dd')).not.toBeNull();
+    });
   });
 });

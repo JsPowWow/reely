@@ -30,7 +30,10 @@ export interface LayersLabels {
 }
 
 type MemoryEvent = keyof Memory['events'];
-type MemorySignal = keyof Pick<MemoryContext, 'table' | 'best' | 'place'>;
+type MemorySignal = keyof Pick<
+  MemoryContext,
+  'table' | 'best' | 'place' | 'clock'
+>;
 type Read = MemorySignal | MemoryPhase;
 type Layer = 'page' | 'time' | 'storage' | 'flow' | 'rules';
 type EdgeLayer = Exclude<Layer, 'flow' | 'rules'>;
@@ -71,7 +74,7 @@ const edges: Readonly<Record<EdgeLayer, Edge>> = {
     height: 52,
     code: ['MemoryCard', 'Victory', 'BestTen'],
     sends: ['turn', 'deal'],
-    reads: ['table', 'best', 'place'],
+    reads: ['table', 'best', 'place', 'clock'],
   },
   time: {
     x: 8,

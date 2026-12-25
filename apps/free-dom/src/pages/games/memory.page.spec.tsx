@@ -28,7 +28,7 @@ describe('memory page', () => {
     expect(document.title).toBe('Memory game, built step by step | reely');
     expect(document.head.querySelector('meta[name="description"]')?.getAttribute('content')).toMatch(/^A memory game/);
     expect(page.host.querySelector('header a[href="/games/memory"]')?.getAttribute('aria-current')).toBe('true');
-    expect(page.host.querySelectorAll('figure ul button')).toHaveLength(16);
+    expect(page.host.querySelectorAll('figure [role="grid"] button')).toHaveLength(16);
     expect(page.host.querySelector('article h2')?.textContent).toBe('How the game is built');
     expect(texts(page.host, 'article section h3')).toEqual([
       'Step 1. Rules first, screen later',
@@ -56,7 +56,7 @@ describe('memory page', () => {
     await vi.waitFor(() => expect(details?.querySelector('pre')).not.toBeNull());
     await flushMutations();
     const afterOpening = writes();
-    page.host.querySelector<HTMLButtonElement>('figure ul button')?.click();
+    page.host.querySelector<HTMLButtonElement>('figure [role="grid"] button')?.click();
     await flushMutations();
 
     expect(afterOpening).toEqual(['0', '0', '0', '0']);
@@ -89,7 +89,7 @@ describe('memory page', () => {
     await vi.dynamicImportSettled();
 
     const panes = Array.from(page.host.querySelectorAll('article pre'));
-    expect(panes).toHaveLength(14);
+    expect(panes).toHaveLength(15);
     expect(panes.filter((pane) => (pane.textContent ?? '').trim().length < 40)).toEqual([]);
     expect(panes.some((pane) => /#(end)?region/.test(pane.textContent ?? ''))).toBe(false);
     expect(
@@ -100,7 +100,7 @@ describe('memory page', () => {
 
   it('speaks Russian once it is chosen, and keeps the game as the reader left it', async () => {
     const page = open();
-    const first = page.host.querySelector<HTMLButtonElement>('figure ul button');
+    const first = page.host.querySelector<HTMLButtonElement>('figure [role="grid"] button');
     first?.click();
 
     chooseLocale('ru');
@@ -108,17 +108,17 @@ describe('memory page', () => {
 
     expect(document.title).toBe('Мемори, шаг за шагом | reely');
     expect(page.host.querySelector('h1')?.textContent).toBe('Мемори');
-    expect(page.host.querySelector('figure ul button')).toBe(first);
+    expect(page.host.querySelector('figure [role="grid"] button')).toBe(first);
     expect(first?.dataset['side']).toBe('up');
     expect(page.host.querySelector('article h2')?.textContent).toBe('Как устроена игра');
     await vi.dynamicImportSettled();
-    expect(page.host.querySelectorAll('article pre')).toHaveLength(14);
+    expect(page.host.querySelectorAll('article pre')).toHaveLength(15);
   });
 
   it('keeps the best ten in localStorage, where a reload finds them', () => {
     localStorage.clear();
     const page = open();
-    const cards = Array.from(page.host.querySelectorAll<HTMLButtonElement>('figure ul button'));
+    const cards = Array.from(page.host.querySelectorAll<HTMLButtonElement>('figure [role="grid"] button'));
     const faces = cards.map((card) => card.querySelector('[class*="name"]')?.textContent);
     cards.forEach(
       (card, place) =>
@@ -127,7 +127,7 @@ describe('memory page', () => {
     );
 
     expect(JSON.parse(localStorage.getItem('reely.memory.leaderboard') ?? '[]')).toEqual([
-      { moves: 8, at: expect.any(Number) },
+      { moves: 8, at: expect.any(Number), time: expect.any(Number) },
     ]);
   });
 

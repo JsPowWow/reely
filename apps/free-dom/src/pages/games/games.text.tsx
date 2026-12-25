@@ -40,13 +40,15 @@ const en = {
   game: {
     moves: 'Moves',
     pairs: 'Pairs',
+    time: 'Time',
     newGame: 'New game',
     leaderboard: 'Leaderboard',
     cards: 'Cards',
     card: {
-      down: (place: number): string => `Card ${place}, face down`,
-      up: (place: number, face: string): string => `Card ${place}, ${face}`,
-      found: (place: number, face: string): string => `Card ${place}, ${face}, found`,
+      down: (row: number, column: number): string => `Card, row ${row}, column ${column}, face down`,
+      up: (row: number, column: number, face: string): string => `Card, row ${row}, column ${column}, ${face}`,
+      found: (row: number, column: number, face: string): string =>
+        `Card, row ${row}, column ${column}, ${face}, found`,
     },
     turnACard: 'Turn a card.',
     nowFindThePair: (face: string): string => `${face}: now find its pair.`,
@@ -103,7 +105,7 @@ const en = {
     logger: 'error reports',
   } satisfies Record<MemoryPackage, string>,
   builtWith:
-    'The write counter counts every DOM write the game makes; the code that ran for each move is one click away.',
+    'The write counter counts the DOM writes of every move, the ticking clock left out; the code that ran for each move is one click away.',
   story: {
     title: 'How the game is built',
     layers: {
@@ -190,9 +192,10 @@ const en = {
               <code>deal</code> lays out a fresh table, and <code>table</code> holds the current one. <code>best</code>{' '}
               is the ten best wins; <code>persisted</code> keeps them in <code>localStorage</code>, saved on every
               change, checked when read back, and still working in memory where storage is blocked, as in a private
-              window. <code>place</code> is where the last win landed. <code>game</code> is the state machine of the
-              next step, given all of the above. And <code>cards</code> follows the table but changes only when the deck
-              itself is new, so the sixteen buttons are built again for a new game and never for a simple turn.
+              window. <code>place</code> is where the last win landed, and <code>clock</code> when this game started and
+              ended. <code>game</code> is the state machine of the next step, given all of the above. And{' '}
+              <code>cards</code> follows the table but changes only when the deck itself is new, so the sixteen buttons
+              are built again for a new game and never for a simple turn.
             </p>
             <p>
               In any app this is the difference between “the page shows the state” and “the page shows what someone
@@ -259,14 +262,15 @@ const en = {
               game.
             </p>
             <p>
-              Our machine doesn’t know what time it is, on purpose: it only reacts to events. So the page sends{' '}
-              <code>turnBack</code>, and the whole timer is this:
+              Our machine never waits, on purpose: it only reacts to events. So the page sends <code>turnBack</code>,
+              and the whole timer is this:
             </p>
             <Snippet file='memory.game.tsx' region='timer' />
             <p>
               The <code>effect</code> runs again whenever the phase changes, and <code>later</code> cancels its timer
               when it does. A new game changes the phase, and the timer is gone. The page goes away, and the timer is
-              gone. There is no timer id to keep anywhere.
+              gone. There is no timer id to keep anywhere. The clock beside the counters ticks the same way: the machine
+              only notes when the game started and ended, and the page wakes once a second to read how long that is.
             </p>
             <p>
               The general rule: anything that lives for a while, a timer, a listener, a request, belongs to the code
@@ -282,9 +286,14 @@ const en = {
           <>
             <p>
               A card has to flip nicely and tell a screen reader what it shows. It is a real button, built once, and
-              only two things on it follow the game: <code>data-side</code> and its label.
+              only three things on it follow the player: <code>data-side</code>, its label and <code>tabindex</code>.
             </p>
             <Snippet file='memory.card.tsx' region='card' />
+            <p>
+              Sixteen buttons would be sixteen presses of Tab. So the board is a grid with one Tab stop: the arrows,
+              Home and End move between the cards, and only the card the player is on has <code>tabindex</code> 0.
+            </p>
+            <Snippet file='memory.board.tsx' region='board' />
             <p>
               The flip is plain CSS. <code>data-side</code> turns the card in 3D, and each side hides when it faces
               away:
@@ -307,9 +316,9 @@ const en = {
         Body: ({ Snippet }): Node => (
           <>
             <p>
-              We want the ten best wins, fewest moves first and the earlier day on a tie, and the place of the new one.
-              That is a pure function again: drop the same result if it is already there, add the new one, sort, keep
-              ten, and say where the new one landed.
+              We want the ten best wins, fewest moves first, the faster one on a tie and then the earlier, and the place
+              of the new one. That is a pure function again: drop the same result if it is already there, add the new
+              one, sort, keep ten, and say where the new one landed.
             </p>
             <Snippet file='memory.leaderboard.ts' region='rank' />
             <p>

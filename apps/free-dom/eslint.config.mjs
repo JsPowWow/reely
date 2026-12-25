@@ -32,8 +32,8 @@ export default [
     },
   },
   {
-    // A page composes the site's header, pager and meter with its own content.
-    files: ['src/**/*.page.tsx'],
+    // A page composes the site's header, pager and meter with its own content; the memory game its board, dialogs, machine and clock.
+    files: ['src/**/*.page.tsx', 'src/pages/games/memory/memory.game.tsx'],
     rules: {
       'import-x/max-dependencies': ['error', { max: 15, ignoreTypeImports: true }],
     },
