@@ -23,6 +23,13 @@ describe('a narrow phone', () => {
     expect(rule('site.module.css', '@media (max-width: 19em)')).toContain('.link:lang(ru)');
   });
 
+  it('sets the home claim and the meter tight, so the write counts reach the first screen', () => {
+    const phone = '@media (max-width: 45em)';
+
+    expect(rule('../pages/home/home.module.css', phone)).toContain('.claim p');
+    expect(rule('../demo/demo.module.css', `${phone} {\n  .pit`)).toContain('row-gap');
+  });
+
   it('keeps the memory game bar to a row of figures and a row of buttons', () => {
     const file = '../pages/games/memory/memory.module.css';
 
