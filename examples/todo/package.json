@@ -1,0 +1,16 @@
+{
+  "name": "reely-todo-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build"
+  },
+  "dependencies": {
+    "@reely/dommy": "^0.7.8"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3",
+    "vite": "^8.4.6"
+  }
+}
