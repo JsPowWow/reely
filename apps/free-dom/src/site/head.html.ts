@@ -84,12 +84,13 @@ const fileOf = (path: string): string => (path === '/' ? 'index.html' : `${path.
 
 /**
  * The HTML files of the site, by name: the built `template` with each page's head in English, the same under `ru/`
- * in Russian, `404.html`, and the Netlify rules that answer `?lang=ru` with the Russian file.
+ * in Russian (from `russianTemplate`), `404.html`, and the Netlify rules that answer `?lang=ru` with the Russian file.
  */
 export const headFiles = (
   template: string,
   { en, ru }: { readonly en: SiteHeads; readonly ru: SiteHeads },
-  origin: string
+  origin: string,
+  russianTemplate: string = template
 ): { pages: Record<string, string>; redirects: string } => {
   const english = en.pages.map(({ path, ...head }): [string, string] => [
     fileOf(path),
@@ -97,7 +98,7 @@ export const headFiles = (
   ]);
   const russian = ru.pages.map(({ path, ...head }): [string, string] => [
     `ru/${fileOf(path)}`,
-    withHead(template, { ...head, lang: 'ru' }, origin),
+    withHead(russianTemplate, { ...head, lang: 'ru' }, origin),
   ]);
   const missing: [string, string] = ['404.html', withHead(template, { ...en.notFound, lang: 'en' }, origin)];
   return {

@@ -2,6 +2,7 @@ import { resolve } from 'node:path';
 
 import { createServer } from 'vite';
 
+import { fontFile } from './font.preload.ts';
 import { headFiles } from './head.html.ts';
 import { siteOrigin } from './site.origin.ts';
 
@@ -34,7 +35,7 @@ const siteHeads = async (root: string): Promise<Parameters<typeof headFiles>[1]>
  * Vite plugin: writes a file with its own head for every page of the site, so a crawler or a link preview that runs no
  * script reads that page's words, the same ones the page sets when its script runs. The body stays empty.
  */
-export const pageHeads = (): Plugin => {
+export const pageHeads = ({ face, russianFace }: { face: string; russianFace: string }): Plugin => {
   let root = '';
   return {
     name: 'free-dom:page-heads',
@@ -49,7 +50,10 @@ export const pageHeads = (): Plugin => {
       if (index?.type !== 'asset') {
         this.error('No built index.html to give the pages their heads');
       }
-      const { pages, redirects } = headFiles(String(index.source), await siteHeads(root), siteOrigin);
+      const template = String(index.source);
+      // a Russian page's headline is set in another face: preload that one, so the headline does not move
+      const russian = template.replace(fontFile(bundle, face), fontFile(bundle, russianFace));
+      const { pages, redirects } = headFiles(template, await siteHeads(root), siteOrigin, russian);
       for (const [fileName, source] of Object.entries(pages)) {
         if (fileName === 'index.html') {
           index.source = source;

@@ -8,6 +8,16 @@ const redirects = readFileSync(resolve(__dirname, '../../netlify.toml'), 'utf8')
   .slice(1)
   .map((block) => Object.fromEntries(block.split('\n').map((line) => line.replaceAll('"', '').split(' = '))));
 
+describe('netlify headers', () => {
+  it('lets a browser keep a hashed asset for a year, and no other file', () => {
+    const headers = readFileSync(resolve(__dirname, '../../netlify.toml'), 'utf8').split('[[headers]]').slice(1);
+
+    expect(headers).toHaveLength(1);
+    expect(headers[0]).toContain('for = "/assets/*"');
+    expect(headers[0]).toContain('Cache-Control = "public, max-age=31536000, immutable"');
+  });
+});
+
 describe('netlify redirects', () => {
   it('answers a missing asset with 404, before the single-page catch-all would answer it with the page', () => {
     const from = redirects.map((redirect) => redirect['from']);
