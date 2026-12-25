@@ -72,6 +72,14 @@ describe('demo', () => {
       expect(to).toEqual(from);
     });
 
+    it('takes the tones of a pit band only when it stands on one', () => {
+      const onPanel = MutationMeter({ children: <p>demo</p> });
+      const onPit = MutationMeter({ children: <p>demo</p>, onPit: true });
+
+      expect(onPit.classList.length).toBe(onPanel.classList.length + 1);
+      expect([...onPanel.classList].every((name) => onPit.classList.contains(name))).toBe(true);
+    });
+
     it('marks a count still at zero, so the board can keep it quiet', async () => {
       const text = document.createTextNode('');
       const meter = MutationMeter({ children: <div>{text}</div> });

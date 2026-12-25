@@ -1,18 +1,61 @@
-/* The board on its white panel; which package draws what, under the thesis: after the board on a phone. */
+/* The opening band as the pit wall: the claim and the way on at the left, the live board at the right, the
+   measured figures posted across its foot. On a phone: the claim, the board, then the rest. */
+.start {
+  grid-template-areas: 'claim' 'board' 'actions' 'credits' 'facts';
+  row-gap: 2rem;
+}
+
+@media (min-width: 68.76em) {
+  .start {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-areas:
+      'claim board'
+      'actions board'
+      'credits board'
+      'facts facts';
+    align-items: start;
+  }
+}
+
+.claim {
+  grid-area: claim;
+}
+
+/* The home claim is a whole sentence: a little wider than another page's title. */
+.title {
+  max-width: 13ch;
+  font-size: clamp(3rem, 6.4vw, 6rem);
+}
+
 .startBoard {
+  grid-area: board;
   display: grid;
   gap: 1rem;
-  color: var(--graphite);
+  color: var(--asphalt);
+}
+
+.actions {
+  grid-area: actions;
 }
 
 .credits {
+  grid-area: credits;
   align-self: start;
+  max-width: 60ch;
   color: var(--code-text);
   font-size: 0.9375rem;
 }
 
 .creditsTitle {
-  margin: 0 0 0.35rem;
+  margin: 0 0 0.5rem;
+  color: var(--pit-slate);
+  font-family: var(--display);
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
 }
 
 .creditList {
@@ -23,7 +66,7 @@
   list-style: none;
 }
 
-/* Focus on the graphite band is signal yellow. */
+/* Focus on the pit band is signal yellow. */
 .credits a:focus-visible {
   outline-color: var(--signal);
   outline-offset: 3px;
@@ -42,26 +85,93 @@
   text-underline-offset: 0.2em;
 }
 
-/* Every package on the same plate, in layers: each built only on the layers above it. */
+/* What the build measured, posted across the band as a timing strip: a figure, its label beside it, a rule between. */
+.facts {
+  grid-area: facts;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  border-block: 1px solid var(--pit-line);
+}
+
+.facts > div {
+  flex-direction: row;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem 1.25rem 0;
+}
+
+.facts > div + div {
+  padding-left: 1.5rem;
+  border-left: 1px solid var(--pit-line);
+}
+
+.facts dd {
+  font-size: clamp(2.75rem, 5vw, 4.5rem);
+}
+
+.facts dt {
+  max-width: 16ch;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+/* A phone stacks the strip: a figure column, its label beside it, a rule under each. */
+@media (max-width: 45em) {
+  .start {
+    row-gap: 1.25rem;
+  }
+
+  .title {
+    max-width: none;
+    font-size: clamp(2.125rem, 10vw, 3rem);
+  }
+
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .facts > div,
+  .facts > div + div {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    padding: 0.75rem 0;
+    border-left: 0;
+  }
+
+  .facts > div + div {
+    border-top: 1px solid var(--pit-line);
+  }
+
+  .facts dd {
+    font-size: 2.5rem;
+  }
+
+  .facts dt {
+    max-width: none;
+  }
+}
+
+/* Every package on one classification sheet, in layers: each layer built only on the layers above it. */
 .packages {
   --gutter: clamp(1rem, 4vw, 3rem);
   --measure: 80rem;
   display: grid;
-  gap: 0.75rem;
-  padding: clamp(3rem, 7vw, 5.5rem) max(var(--gutter), (100% - var(--measure)) / 2);
+  gap: 1rem;
+  padding: clamp(3.5rem, 8vw, 6.5rem) max(var(--gutter), (100% - var(--measure)) / 2);
 }
 
 .packagesTitle {
   margin: 0;
   font-family: var(--display);
-  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-size: clamp(3.5rem, 9vw, 7.5rem);
   font-weight: 800;
-  line-height: 1;
+  line-height: 0.85;
+  text-transform: uppercase;
 }
 
 .packagesLead {
   max-width: 62ch;
-  margin: 0 0 1.25rem;
+  margin: 0 0 1.5rem;
   color: var(--slate);
   font-size: 1.125rem;
 }
@@ -76,95 +186,104 @@
   display: grid;
   margin: 0;
   padding: 0;
+  border-top: 4px solid var(--graphite);
   list-style: none;
 }
 
 .layer {
   display: grid;
-  grid-template-columns: 5.5rem minmax(0, 1fr);
-  align-items: start;
-  gap: 0.75rem 1rem;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  border-bottom: 2px solid var(--graphite);
 }
 
-.layer + .layer {
-  margin-top: 0.75rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--line);
-}
-
+/* The layer as a grid slot is posted: its number tall, the word small above it. */
 .layerLabel {
+  display: grid;
+  align-content: start;
   margin: 0;
-  color: var(--slate);
+  padding: 0.75rem 0;
   font-family: var(--display);
-  font-size: 1.5rem;
   font-weight: 800;
-  font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 
-/* A layer's plates share its whole width, so the layers stack as equal slabs, however many each holds. */
+.layerWord {
+  color: var(--slate);
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.layerNumber {
+  font-size: 4.5rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.9;
+}
+
 .plates {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
+  display: grid;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.plates > li {
-  display: grid;
-  flex: 1 1 11rem;
+.plates > li + li {
+  border-top: 1px solid var(--line);
 }
 
+/* One row of the sheet: name, what it is for, its size, what it is built on, its version. */
 .plate {
   display: grid;
-  grid-template-rows: auto 1fr auto auto;
-  gap: 0.35rem;
-  padding: 0.6rem 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--panel);
+  grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) 6.5rem minmax(0, 14rem) 3.5rem;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 1.5rem;
+  padding: 0.7rem 0.75rem;
   color: var(--graphite);
   text-decoration: none;
 }
 
-/* no width until marked, so only the colour has to move; the focus ring keeps its own */
-.plate:not(:focus-visible) {
-  outline: 0 solid transparent;
-  outline-offset: 2px;
-}
-
-.plate:hover,
-.plate.pointed {
-  border-color: var(--graphite);
-}
-
-.plate.dimmed {
-  opacity: 0.45;
-}
-
-.plate.below,
-.plate:target {
-  outline: 2px solid var(--signal-ink);
-  outline-offset: 2px;
-}
-
 .plateHead {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
-  column-gap: 0.5rem;
+  display: contents;
+}
+
+.scope {
+  grid-area: 1 / 1;
+  align-self: end;
 }
 
 .name {
-  grid-row: 2;
-  grid-column: 1 / -1;
+  grid-area: 2 / 1;
+  align-self: start;
   font-family: var(--display);
-  font-size: 1.5rem;
+  font-size: 1.875rem;
   font-weight: 800;
   line-height: 1;
   white-space: nowrap;
+}
+
+.why {
+  grid-area: 1 / 2 / span 2;
+  max-width: 42ch;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.size {
+  grid-area: 1 / 3 / span 2;
+  justify-self: end;
+  white-space: nowrap;
+}
+
+.uses {
+  grid-area: 1 / 4 / span 2;
+  line-height: 1.3;
+}
+
+.version {
+  grid-area: 1 / 5 / span 2;
+  justify-self: end;
+  font-variant-numeric: tabular-nums;
 }
 
 .scope,
@@ -175,43 +294,106 @@
   font-size: 0.8125rem;
 }
 
-.version {
-  grid-row: 1;
-  grid-column: 2;
-  font-variant-numeric: tabular-nums;
-}
-
-.why {
-  color: var(--graphite);
-  font-size: 0.9375rem;
-  line-height: 1.35;
-}
-
-.size {
-  padding-top: 0.35rem;
-  border-top: 1px solid var(--line);
-}
-
 .figure {
   font-family: var(--display);
-  font-size: 1.5rem;
+  font-size: 2rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 
-.uses {
-  line-height: 1.3;
+/* no width until marked, so only the colour has to move; the focus ring keeps its own */
+.plate:not(:focus-visible) {
+  outline: 0 solid transparent;
+  outline-offset: -2px;
+}
+
+/* The row pointed at is lit as the leader's row is: a signal plate, its quiet text in graphite. */
+.plate:hover,
+.plate.pointed {
+  background: var(--signal);
+}
+
+.plate:hover :is(.scope, .version, .sizeLabel, .uses),
+.plate.pointed :is(.scope, .version, .sizeLabel, .uses) {
+  color: var(--graphite);
+}
+
+/* what the pointed row stands on, however deep: a signal wash */
+.plate.below {
+  background: color-mix(in srgb, var(--signal) 24%, var(--asphalt));
+}
+
+.plate.dimmed {
+  opacity: 0.4;
+}
+
+.plate:target {
+  outline: 2px solid var(--signal-ink);
+}
+
+@media (max-width: 56em) {
+  .plate {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: none;
+    row-gap: 0.3rem;
+  }
+
+  .scope {
+    grid-area: auto / 1;
+  }
+
+  .name {
+    grid-area: auto / 1;
+  }
+
+  .version {
+    grid-area: 1 / 2;
+    align-self: end;
+  }
+
+  .size {
+    grid-area: 2 / 2;
+    align-self: start;
+  }
+
+  .why {
+    grid-area: auto / 1 / auto / -1;
+  }
+
+  .uses {
+    grid-area: auto / 1 / auto / -1;
+  }
 }
 
 @media (max-width: 45em) {
   .layer {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .layerLabel {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 0.75rem 0 0.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .layerNumber {
+    font-size: 2.5rem;
+  }
+
+  .plate {
+    padding-inline: 0.5rem;
+  }
+
+  .name {
+    font-size: 1.625rem;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .plate {
-    transition: border-color 120ms ease-out, outline-color 120ms ease-out, opacity 120ms ease-out;
+    transition: background-color 120ms ease-out, opacity 120ms ease-out;
   }
 }
