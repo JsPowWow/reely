@@ -59,6 +59,8 @@ try {
   writeFileSync(join(work, 'package.json'), JSON.stringify({ name: 'consumer', private: true, type: 'module' }));
   cpSync(join(here, 'src'), join(work, 'src'), { recursive: true });
   cpSync(join(here, 'tsconfig.json'), join(work, 'tsconfig.json'));
+  // the standalone example must type-check against the package as it is now, not only as published
+  cpSync(resolve(packageDir, '../../examples/todo/src/main.tsx'), join(work, 'src', 'example-todo.tsx'));
   for (const [index, [, code]] of [...readme.matchAll(/```tsx?\n([\s\S]*?)```/g)].entries()) {
     writeFileSync(join(work, 'src', `readme-${index}.tsx`), `${code}\nexport {};\n`);
   }
