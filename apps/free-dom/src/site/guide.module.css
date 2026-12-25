@@ -11,6 +11,22 @@
   border-right: 1px solid var(--line);
 }
 
+/* Beside the page the rail stays in view while the page is read, scrolling on its own past a screen's height;
+   the room under its end lets the last links come up above the fold before the page has moved. */
+@media (min-width: 60.0625em) {
+  .rail {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    box-sizing: border-box;
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: 14rem;
+  }
+}
+
 .home {
   display: block;
   margin-bottom: 2rem;
@@ -234,8 +250,17 @@ button.start {
   }
 }
 
-/* Phones: the rail becomes a grid of chips; the heading shows the page title. */
-@media (max-width: 45em) {
+/* A finger needs a row it can hit; the chips above the page are plates already. */
+@media (pointer: coarse) and (min-width: 60.0625em) {
+  .stepLink {
+    box-sizing: border-box;
+    align-content: center;
+    min-height: 2.75rem;
+  }
+}
+
+/* Phones and tablets held upright: the rail goes above the page, its steps a grid of chips. */
+@media (max-width: 60em) {
   .guide {
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
@@ -279,7 +304,17 @@ button.start {
     clip-path: inset(50%);
     white-space: nowrap;
   }
+}
 
+/* Above the page on a tablet, the rail keeps the page's own side margins. */
+@media (min-width: 45.0625em) and (max-width: 60em) {
+  .rail {
+    padding-inline: clamp(1rem, 4vw, 3rem);
+  }
+}
+
+/* Phones: the heading shows the page title, its number small beside it. */
+@media (max-width: 45em) {
   .main {
     gap: 1.5rem;
     padding-top: 1.5rem;
