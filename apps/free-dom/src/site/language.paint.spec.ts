@@ -29,6 +29,20 @@ describe('the prerendered page before its script runs', () => {
     vi.restoreAllMocks();
   });
 
+  it('marks its controls as not yet working, with a script to unmark them', () => {
+    held('en');
+
+    expect(document.documentElement.dataset['starting']).toBe('');
+  });
+
+  it('shows that on the controls of the page, after a moment a quick app never reaches', () => {
+    const styles = readFileSync(resolve(import.meta.dirname, '../styles.css'), 'utf8');
+
+    expect(styles).toMatch(
+      /:root\[data-starting\] main :is\(button, input, select, textarea\) \{\s*cursor: progress;\s*animation: starting 1ms linear 400ms forwards;/
+    );
+  });
+
   it('is shown to a reader of its language', () => {
     expect(held('en')).toBe(false);
     expect(held('ru', { search: '?lang=ru' })).toBe(false);

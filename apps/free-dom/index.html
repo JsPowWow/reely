@@ -22,6 +22,8 @@
       // them change (`src/i18n/locale.ts` chooses the same way). Should the app never arrive, they are shown
       {
         const root = document.documentElement;
+        // until the app takes over (`src/site/static.page.ts`), no button or field of the page does anything
+        root.dataset.starting = '';
         const isLocale = (language) => language === 'en' || language === 'ru';
         const named = new URLSearchParams(location.search).get('lang');
         let kept = null;

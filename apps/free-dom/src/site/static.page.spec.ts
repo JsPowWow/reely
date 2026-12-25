@@ -38,6 +38,15 @@ describe('the prerendered page', () => {
     expect(document.documentElement.dataset['pending']).toBeUndefined();
   });
 
+  it('lets its controls be once the app has its place', () => {
+    const body = prerendered('<main><button>b</button></main>');
+    document.documentElement.dataset['starting'] = '';
+
+    staticPage(body)?.();
+
+    expect(document.documentElement.dataset['starting']).toBeUndefined();
+  });
+
   it('keeps the focus on the same link of the app', async () => {
     const body = prerendered('<a href="/a">a</a><a href="/b">b</a>');
     body.querySelectorAll('a')[1]?.focus();
@@ -66,6 +75,14 @@ describe('the handover to the app', () => {
 
     expect(page?.()).toBe(view);
     expect(body.querySelector('main')).toBeNull();
+  });
+
+  it('unmarks the page when the file came without one, as in development', () => {
+    document.documentElement.dataset['starting'] = '';
+
+    handover(document.createElement('div'), async () => undefined).takeOver();
+
+    expect(document.documentElement.dataset['starting']).toBeUndefined();
   });
 
   it('passes on an address no route answers, and gets ready even for one that fails to load', async () => {

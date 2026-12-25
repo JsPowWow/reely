@@ -84,6 +84,19 @@ body {
   visibility: hidden;
 }
 
+/* What is pressed or typed into before the app takes over is lost: the page's controls say to wait, those of a
+   quick start unnoticed. */
+:root[data-starting] main :is(button, input, select, textarea) {
+  cursor: progress;
+  animation: starting 1ms linear 400ms forwards;
+}
+
+@keyframes starting {
+  to {
+    opacity: 0.6;
+  }
+}
+
 /* The note for a reader without script, above the page: in the page's own language alone. */
 noscript p {
   margin: 0;
