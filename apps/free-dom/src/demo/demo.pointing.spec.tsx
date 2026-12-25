@@ -44,8 +44,8 @@ const point = (element: Element, type: string): void => {
   element.dispatchEvent(new Event(type, { bubbles: type !== 'pointerleave' }));
 };
 
-const likeButton = "<button onClick={() => (likes.value += 1)}>{t('Like')}</button>";
-const likeOutput = '<output className={css.value}>{likes}</output>';
+const likeButton = '<button onClick={() => (likes.value += 1)}>Like</button>';
+const likeOutput = "<output className='value'>{likes}</output>";
 
 let dispose: VoidFunction = noop;
 
@@ -148,7 +148,7 @@ describe('pointing at a demo', () => {
     const changed = linesLit(host);
     await vi.advanceTimersByTimeAsync(1);
 
-    expect(changed).toContain('<li className={css.row}>');
+    expect(changed).toContain("<li className='row'>");
     expect(changed).not.toContain(button[0]);
     expect(linesLit(host)).toEqual(button);
   });
@@ -173,7 +173,7 @@ describe('pointing at a demo', () => {
     const lit = linesLit(host).join('\n');
 
     expect(lit).toContain('output(');
-    expect(lit).toContain('p({ className: css.summary }, summary)');
+    expect(lit).toContain("p({ className: 'summary' }, summary)");
     expect(lit).toContain('disabled: () => tickets.value === 0 }');
     expect(new Set(linesLit(host)).size).toBe(linesLit(host).length);
   });
@@ -200,7 +200,7 @@ describe('pointing at a demo', () => {
 
     await vi.advanceTimersByTimeAsync(1000);
 
-    expect(linesLit(host).join('')).toContain('<output className={css.value}>');
+    expect(linesLit(host).join('')).toContain("<output className='value'>");
   });
 
   it('stops listening and timing with its owner', async () => {

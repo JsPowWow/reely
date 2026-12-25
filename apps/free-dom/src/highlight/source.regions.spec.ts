@@ -60,6 +60,15 @@ describe('source regions', () => {
     expect(listing.focus).toBeNull();
   });
 
+  it('leaves dropped lines out, keeping the file line of each shown one and the depth of regions', () => {
+    const dropped = lines('// #drop', '// #region focus', 'a', '  // #drop', 'b', '// #endregion', 'c');
+
+    expect(texts(listingOf(dropped).lines)).toEqual(['a', 'b', 'c']);
+    expect(listingOf(dropped).fileLines).toEqual([3, 5, 7]);
+    expect(listingOf(dropped).focus).toEqual({ from: 1, to: 2 });
+    expect(texts(sourceRegion(dropped, 'focus'))).toEqual(['a', 'b']);
+  });
+
   it('names the shown lines of the `focus` region, regions inside it and all', () => {
     const listing = listingOf(
       lines('a', '// #region focus', 'b', '// #region in', 'c', '// #endregion', 'd', '// #endregion', 'e')

@@ -1,0 +1,213 @@
+import MagicString from 'magic-string';
+import { parseAst, Visitor } from 'vite';
+
+import { droppedLine, newlines, stringOf, textOf, write } from './source.rewrite';
+import { writeWord } from './source.words';
+
+import type { Rewrite } from './source.rewrite';
+import type { ESTree } from 'vite';
+
+type Handlers = ConstructorParameters<typeof Visitor>[0];
+
+/** What a module imports that the rewrite is about. */
+interface Imports {
+  /** The names of its stylesheets. */
+  readonly styles: ReadonlySet<string>;
+  /** The site's words it uses: their local names, to the names they are exported by. */
+  readonly words: ReadonlyMap<string, string>;
+  /** Calls whose arguments may be plain strings: the tag factories, dommy's and the router demos' `el`. */
+  readonly factories: ReadonlySet<string>;
+}
+
+const isPlumbing = (from: string): boolean => from.endsWith('/demo.words') || from.endsWith('.module.css');
+
+const isFactory = (from: string, name: string): boolean =>
+  (from === '@reely/dommy' && /^[a-z]/.test(name)) || (from.endsWith('/vanilla.dom') && name === 'el');
+
+// the lines of an import, and the blank one after it
+const drop = ({ code, output }: Rewrite, { start, end }: ESTree.Span): void => {
+  const from = code.lastIndexOf('\n', start) + 1;
+  const lineEnd = code.indexOf('\n', end);
+  const last = lineEnd === -1 ? code.length : lineEnd;
+  const blank = /^\n[ \t\r]*(?=\n)/.exec(code.slice(last));
+  const to = last + (blank?.[0].length ?? 0);
+  const dropped = code
+    .slice(from, to)
+    .split('\n')
+    .map(() => droppedLine);
+  output.overwrite(from, to, dropped.join('\n'));
+};
+
+const dropPlumbing = (rewrite: Rewrite, { body }: ESTree.Program): Imports => {
+  const styles = new Set<string>();
+  const words = new Map<string, string>();
+  const factories = new Set<string>();
+  for (const statement of body) {
+    if (statement.type !== 'ImportDeclaration') {
+      continue;
+    }
+    const from = statement.source.value;
+    for (const specifier of statement.specifiers) {
+      const { name } = specifier.local;
+      if (isFactory(from, name)) {
+        factories.add(name);
+      } else if (from.endsWith('.module.css')) {
+        styles.add(name);
+      } else if (isPlumbing(from) && specifier.type === 'ImportSpecifier' && specifier.imported.type === 'Identifier') {
+        words.set(name, specifier.imported.name);
+      }
+    }
+    if (isPlumbing(from)) {
+      drop(rewrite, statement);
+    }
+  }
+  return { styles, words, factories };
+};
+
+const wordHandlers = (rewrite: Rewrite, { words, factories }: Imports): Handlers => {
+  // what reaching into a string would change its meaning, unless wrapped
+  const tight = new Set<number>();
+  const holds = (node: ESTree.Node): void => {
+    tight.add(node.start);
+  };
+  // where a plain string does for a word
+  const plain = new Set<number>();
+  const takesString = (node: ESTree.Node | ESTree.JSXExpression): void => {
+    plain.add(node.start);
+    if (node.type === 'ObjectExpression') {
+      node.properties.forEach((property) => property.type === 'Property' && takesString(property.value));
+    }
+  };
+  const takeChildren = ({ children }: ESTree.JSXElement | ESTree.JSXFragment): void => {
+    children.forEach((child) => child.type === 'JSXExpressionContainer' && takesString(child.expression));
+  };
+  const takeProps = ({ openingElement: { name, attributes } }: ESTree.JSXElement): void => {
+    // a component's prop may want the getter itself
+    if (name.type !== 'JSXIdentifier' || !/^[a-z]/.test(name.name)) {
+      return;
+    }
+    for (const attribute of attributes) {
+      if (attribute.type === 'JSXAttribute' && attribute.value?.type === 'JSXExpressionContainer') {
+        takesString(attribute.value.expression);
+      }
+    }
+  };
+
+  return {
+    CallExpression: (call): void => {
+      if (call.callee.type === 'Identifier' && factories.has(call.callee.name)) {
+        call.arguments.forEach((argument) => argument.type !== 'SpreadElement' && takesString(argument));
+      }
+    },
+    'CallExpression:exit': (call): void => {
+      const name = call.callee.type === 'Identifier' ? words.get(call.callee.name) : undefined;
+      if (name !== undefined) {
+        writeWord(rewrite, call, { name, plain: plain.has(call.start), tight: tight.has(call.start) });
+      }
+    },
+    JSXElement: (element): void => {
+      takeChildren(element);
+      takeProps(element);
+    },
+    JSXFragment: takeChildren,
+    BinaryExpression: ({ left, right }): void => {
+      holds(left);
+      holds(right);
+    },
+    MemberExpression: ({ object }): void => holds(object),
+  };
+};
+
+// a word without values that is a JSX child, to be written without its braces
+const literalChild = (node: ESTree.JSXChild, words: Imports['words']): string | undefined => {
+  if (node.type !== 'JSXExpressionContainer' || node.expression.type !== 'CallExpression') {
+    return undefined;
+  }
+  const { callee, arguments: args } = node.expression;
+  const name = callee.type === 'Identifier' ? words.get(callee.name) : undefined;
+  const [first] = args;
+  const spoken = (name === 't' || name === 'say') && args.length === 1;
+  return spoken && first && first.type !== 'SpreadElement' ? stringOf(first) : undefined;
+};
+
+const bareChildren = (
+  rewrite: Rewrite,
+  { children }: ESTree.JSXElement | ESTree.JSXFragment,
+  words: Imports['words']
+): void => {
+  const literals = children.map((child) => literalChild(child, words));
+  // two words on lines of their own are two texts; bare, JSX would join them with a space
+  const apart = (index: number, step: 1 | -1): boolean => {
+    const between = children[index + step];
+    return between?.type === 'JSXText' && between.value.includes('\n') && literals[index + 2 * step] !== undefined;
+  };
+  children.forEach((child, index) => {
+    const value = literals[index];
+    const sameAsText = value !== undefined && value === value.trim() && !/[{}<>&]/.test(value);
+    if (sameAsText && newlines(textOf(rewrite, child)) === 0 && !apart(index, -1) && !apart(index, 1)) {
+      write(rewrite, child, value);
+    }
+  });
+};
+
+const stylesheetClass = (node: ESTree.Node, styles: Imports['styles']): string | undefined => {
+  if (node.type !== 'MemberExpression' || node.object.type !== 'Identifier' || !styles.has(node.object.name)) {
+    return undefined;
+  }
+  return node.computed || node.property.type !== 'Identifier' ? undefined : node.property.name;
+};
+
+// classes and words among a template's placeholders become its own text
+const flatten = (rewrite: Rewrite, template: ESTree.TemplateLiteral, styles: Imports['styles']): void => {
+  const named = template.expressions.map(
+    (expression) => stylesheetClass(expression, styles) ?? /^'([^'"\\`$]*)'$/.exec(textOf(rewrite, expression))?.[1]
+  );
+  if (named.every((name) => name === undefined)) {
+    return;
+  }
+  const parts = template.quasis.map((quasi, index) => {
+    const expression = template.expressions[index];
+    const inside = expression && (named[index] ?? ['${', textOf(rewrite, expression), '}'].join(''));
+    return `${quasi.value.raw}${inside ?? ''}`;
+  });
+  const joined = parts.join('');
+  const quote = named.includes(undefined) || /['\n]/.test(joined) ? '`' : "'";
+  write(rewrite, template, `${quote}${joined}${quote}`);
+};
+
+// the braces go: JSX text for a child, a plain string for an attribute
+const markupHandlers = (rewrite: Rewrite, { styles, words }: Imports): Handlers => ({
+  'MemberExpression:exit': (member): void => {
+    const name = stylesheetClass(member, styles);
+    if (name !== undefined) {
+      write(rewrite, member, `'${name}'`);
+    }
+  },
+  'TemplateLiteral:exit': (template): void => flatten(rewrite, template, styles),
+  'JSXExpressionContainer:exit': (container): void => {
+    const written = textOf(rewrite, { start: container.start + 1, end: container.end - 1 });
+    if (rewrite.code[container.start - 1] === '=' && /^'[^'\\]*'$/.test(written)) {
+      write(rewrite, container, written);
+    }
+  },
+  'JSXElement:exit': (element): void => bareChildren(rewrite, element, words),
+  'JSXFragment:exit': (fragment): void => bareChildren(rewrite, fragment, words),
+  TSTypeReference: ({ typeName }): void => {
+    if (typeName.type === 'Identifier' && words.get(typeName.name) === 'DemoWord') {
+      write(rewrite, typeName, 'string');
+    }
+  },
+});
+
+/**
+ * A demo module as a reader can paste it into a project of their own: without the site's words and
+ * stylesheets. Every line stays where it was, a dropped one as `droppedLine`.
+ */
+export const stripPlumbing = (code: string, lang: 'ts' | 'tsx'): string => {
+  const program = parseAst(code, { lang });
+  const rewrite = { code, output: new MagicString(code) };
+  const imports = dropPlumbing(rewrite, program);
+  // one walk: a node is read after its parts were written, and never after what holds it was
+  new Visitor({ ...wordHandlers(rewrite, imports), ...markupHandlers(rewrite, imports) }).visit(program);
+  return rewrite.output.toString();
+};
