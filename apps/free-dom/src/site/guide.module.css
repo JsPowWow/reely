@@ -58,8 +58,10 @@
   font-weight: 800;
 }
 
+/* one track no wider than the column: a wide block scrolls or wraps inside it, never the page */
 .main {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 2rem;
   max-width: 76rem;
