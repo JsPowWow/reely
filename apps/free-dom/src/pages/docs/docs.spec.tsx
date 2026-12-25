@@ -24,6 +24,23 @@ describe('docs', () => {
     chooseLocale('en');
   });
 
+  it('walks a newcomer from an empty Vite project to the dev warnings and the React traps', async () => {
+    const page = renderPage('getting-started');
+    const headings = (): string[] =>
+      Array.from(page.querySelectorAll('article h2'), (heading) => heading.textContent ?? '');
+    const english = headings();
+
+    chooseLocale('ru');
+    await textsLoaded();
+
+    expect(english.slice(-3)).toEqual(['From an empty Vite project', 'Turn on the warnings', 'Coming from React']);
+    expect(headings().slice(-3)).toEqual([
+      'С пустого проекта Vite',
+      'Включите предупреждения',
+      'Если вы пришли из React',
+    ]);
+  });
+
   it('has a unique slug for every topic', () => {
     const slugs = docTopics.map((topic) => topic.slug);
 

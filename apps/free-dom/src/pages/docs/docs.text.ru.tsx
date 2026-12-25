@@ -67,6 +67,54 @@ export const ru: DocsText = {
             нажатие клавиши переписывает единственный текстовый узел счётчика, и больше ничего. <code>unmount()</code>{' '}
             убирает представление вместе со всеми привязками, которые оно создало.
           </p>
+          <h2>С пустого проекта Vite</h2>
+          <Code
+            caption='Терминал'
+            source={plain('npm create vite@latest my-app -- --template vanilla-ts\ncd my-app\nnpm i @reely/dommy')}
+          />
+          <p>
+            Добавьте две настройки JSX выше в <code>tsconfig.json</code>, переименуйте <code>src/main.ts</code> в{' '}
+            <code>src/main.tsx</code> и укажите его в <code>script</code> файла <code>index.html</code>, затем положите
+            туда представление выше: <code>npm run dev</code> его покажет.
+          </p>
+          <h2>Включите предупреждения</h2>
+          <Code
+            caption='main.tsx'
+            source={plain(
+              "import { defineDommyConfig } from '@reely/dommy';\nimport { scopedLogger } from '@reely/logger';\n\ndefineDommyConfig({ useLogger: true, logger: scopedLogger(), warnUnowned: true });"
+            )}
+          />
+          <p>
+            С <code>npm i -D @reely/logger</code> dommy пишет в консоль о том, чего не может сделать за вас: список,
+            отрисованный текстом, привязка, которую никто не освободит, ключ <code>For</code>, использованный дважды.
+          </p>
+          <h2>Если вы пришли из React</h2>
+          <ul>
+            <li>
+              <code>{'{count.value}'}</code> и <code>{'{`${count.value} left`}'}</code> читаются один раз, когда
+              строится представление. Передайте сигнал, <code>{'{count}'}</code>, или функцию,{' '}
+              <code>{'{() => `${count.value} left`}'}</code>.
+            </li>
+            <li>
+              <code>todos.value.push(todo)</code> меняет массив, но никому об этом не сообщает: запишите новый,{' '}
+              <code>todos.value = [...todos.value, todo]</code>.
+            </li>
+            <li>
+              Список — это <code>For</code> с <code>by</code>, а не <code>.map()</code> с <code>key</code>; ветка — это{' '}
+              <code>Show</code>, чей <code>when</code> принимает сигнал или функцию.
+            </li>
+            <li>
+              Очистка регистрируется через <code>onCleanup</code>: эффект, который её возвращает, не проходит проверку
+              типов.
+            </li>
+          </ul>
+          <p>
+            Остальное, React и Solid рядом:{' '}
+            <a href='https://github.com/JsPowWow/reely/tree/main/packages/dommy#coming-from-react-or-solid'>
+              README dommy
+            </a>
+            .
+          </p>
         </>
       ),
     },
