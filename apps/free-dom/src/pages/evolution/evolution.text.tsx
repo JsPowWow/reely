@@ -35,7 +35,7 @@ const en = {
   steps: {
     factories: {
       title: 'Markup with tag factories',
-      lead: 'Every HTML tag is a function that returns a real DOM element: props first, children after. There is no template language and no virtual DOM, so the elements you build are the ones the browser shows. Inspect the card in your devtools and you will find plain section, a, img and span elements. The write counter counts the nodes the card built at first render; every other count stays at zero, because nothing writes to the DOM after that.',
+      lead: 'Every HTML tag is a function that returns a real DOM element: props first, children after. There is no template language and no virtual DOM, so the elements you build are the ones the browser shows. On a computer, inspect the card in your devtools and you will find plain section, a, img and span elements; on a phone, the counter under the card will do. The write counter counts the nodes the card built at first render; every other count stays at zero, because nothing writes to the DOM after that.',
     },
     jsx: {
       title: 'The same markup in JSX',
@@ -59,7 +59,7 @@ const en = {
     },
     bind: {
       title: 'Bind the signal',
-      lead: 'Pass the signal itself as a child, and dommy does the binding: it creates one text node and changes its text on every write. Click +1 and the write counter shows one text edit and nothing else: no node added, none removed. Inspect the output in your devtools while you click: the same text node stays, only its text changes. This is the whole idea of dommy.',
+      lead: 'Pass the signal itself as a child, and dommy does the binding: it creates one text node and changes its text on every write. Click +1 and the write counter shows one text edit and nothing else: no node added, none removed. The same text node stays, only its text changes: the counter under the demo shows that no node is added, and on a computer you can inspect the output in your devtools while you click. This is the whole idea of dommy.',
     },
     derived: {
       title: 'Derived values',
