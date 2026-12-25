@@ -9,6 +9,13 @@ const focusable = 'a[href], button, summary, input, textarea, select, [tabindex]
 
 const isMark = (node: Node, text: string): boolean => node.nodeType === Node.COMMENT_NODE && node.textContent === text;
 
+// the reader is not held back any more: the page is shown, and its controls work
+const release = (): void => {
+  const { dataset } = document.documentElement;
+  delete dataset['pending'];
+  delete dataset['starting'];
+};
+
 /**
  * The page the file of `body` came with, or nothing: the call takes it away, once, just before the app puts
  * its own page in the same place, so nothing is painted between. Focus and scroll stay where they were.
@@ -36,7 +43,7 @@ export const staticPage = (body: HTMLElement): Nullable<VoidFunction> => {
     body.style.minHeight = `${body.scrollHeight}px`;
     shown.forEach((node) => node.parentNode?.removeChild(node));
     shown = [];
-    delete document.documentElement.dataset['pending'];
+    release();
     // the app's page is in by then, and so is what it was waiting a turn for
     setTimeout(() => {
       body.style.minHeight = height;
@@ -57,11 +64,7 @@ export interface Handover {
 }
 
 export const handover = (body: HTMLElement, routes: Routes): Handover => {
-  const takeOver =
-    staticPage(body) ??
-    ((): void => {
-      delete document.documentElement.dataset['pending'];
-    });
+  const takeOver = staticPage(body) ?? release;
   return {
     takeOver,
     routes: async (address): Promise<Awaited<ReturnType<Routes>>> => {
