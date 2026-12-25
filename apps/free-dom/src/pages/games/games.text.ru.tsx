@@ -41,7 +41,7 @@ export const ru: GamesText = {
     victory: {
       title: 'Все пары найдены',
       notRanked: 'В лучшую десятку на этот раз не попали.',
-      onLeaderboard: 'в таблице рекордов',
+      onLeaderboard: 'место в таблице рекордов',
       close: 'Закрыть',
     },
     best: {

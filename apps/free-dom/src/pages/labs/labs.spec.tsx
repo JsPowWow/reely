@@ -88,6 +88,14 @@ describe('labs', () => {
     await new Promise((done) => setTimeout(done, 0));
   };
 
+  it('names the panels in Russian as the demo shows them', async () => {
+    chooseLocale('ru');
+    await textsLoaded();
+    const page = render(() => <LabsPage />);
+
+    expect(page.textContent).toContain('«Календарь» открылся, пока «Входящие» ждали');
+  });
+
   it('shows begin/end across an `await`: the second panel opens inside the first', async () => {
     const host = render(PanelsDml);
 
