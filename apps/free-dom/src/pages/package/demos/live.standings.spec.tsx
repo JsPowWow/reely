@@ -6,10 +6,12 @@ import type { Mounted } from '../../../testing/dom.testing';
 describe('LiveStandings (dommy-kit)', () => {
   let view: Mounted;
 
-  const names = (): string[] => Array.from(view.host.querySelectorAll('li > span'), (name) => name.textContent ?? '');
-  const points = (): string[] => Array.from(view.host.querySelectorAll('li > output'), (it) => it.textContent ?? '');
+  const names = (): string[] =>
+    Array.from(view.host.querySelectorAll('li > span:first-child'), (name) => name.textContent ?? '');
+  const points = (): string[] =>
+    Array.from(view.host.querySelectorAll('li > span + span'), (it) => it.textContent ?? '');
   const lit = (): string[] =>
-    Array.from(view.host.querySelectorAll('li[data-lead="true"] > span'), (name) => name.textContent ?? '');
+    Array.from(view.host.querySelectorAll('li[data-lead="true"] > span:first-child'), (name) => name.textContent ?? '');
 
   beforeEach(() => {
     vi.useFakeTimers();
@@ -61,6 +63,23 @@ describe('LiveStandings (dommy-kit)', () => {
     vi.advanceTimersByTime(1);
 
     expect([atOnce, beforeTheEnd, lit()]).toEqual([['Lynx'], ['Lynx'], []]);
+  });
+
+  it('tells a screen reader who leads, not every tick, and at most once in five seconds', () => {
+    const live = view.host.querySelectorAll('output, [role="status"], [aria-live]:not([aria-live="off"])');
+    const said = [live[0]?.textContent];
+
+    for (let time = 0; time < 10_000; time += 100) {
+      vi.advanceTimersByTime(100);
+      if (live[0]?.textContent !== said.at(-1)) {
+        said.push(live[0]?.textContent);
+      }
+    }
+
+    expect(live).toHaveLength(1);
+    expect(said.length).toBeGreaterThan(1);
+    expect(said.length).toBeLessThanOrEqual(4);
+    expect(said.every((sentence) => sentence?.endsWith(' leads'))).toBe(true);
   });
 
   it('holds the standings while paused', () => {

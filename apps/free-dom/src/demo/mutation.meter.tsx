@@ -153,19 +153,33 @@ interface MutationMeterProps {
 const userActions = ['click', 'input', 'change', 'keydown'] as const;
 const announceAfterActionMs = 1000;
 
-/** Wraps a demo: counts its first-render nodes and its DOM writes by kind, flashes each change and announces what a visitor's action changed. */
-export const MutationMeter = ({ children, pointed, beside = false, onPit = false }: MutationMeterProps): HTMLElement => {
+// a demo that speaks for itself: the meter does not talk over it
+const ownStatus = '[role="status"], [aria-live]:not([aria-live="off"]), output:not([aria-live="off"])';
+
+/** Wraps a demo: counts its first-render nodes and its DOM writes by kind, flashes each change and announces what a visitor's action changed, unless the demo has a status of its own. */
+export const MutationMeter = ({
+  children,
+  pointed,
+  beside = false,
+  onPit = false,
+}: MutationMeterProps): HTMLElement => {
   const totals = countSignals();
   const deltas = countSignals();
   // kept as figures, so it is said in the language the site is in now
   const lastChange = signal({ delta: { text: 0, attribute: 0, move: 0, node: 0 }, total: 0 });
 
   const stage = div({ className: css.stage }, children);
-  // a screen reader hears what the visitor's own action changed; a timer's writes stay silent
+  const quiet = signal(hasSome(stage.querySelector(ownStatus)));
+  // a screen reader hears one sentence about the visitor's own action; a timer's writes stay silent
   let actedAt = Number.NEGATIVE_INFINITY;
+  let unsaid = false;
   const listening = new AbortController();
   for (const type of userActions) {
-    stage.addEventListener(type, () => (actedAt = performance.now()), { capture: true, signal: listening.signal });
+    const noteAction = (): void => {
+      actedAt = performance.now();
+      unsaid = true;
+    };
+    stage.addEventListener(type, noteAction, { capture: true, signal: listening.signal });
   }
   onCleanup(() => listening.abort());
   const lightLines = isNil(pointed) ? noop : pointFrom(stage, pointed);
@@ -182,7 +196,9 @@ export const MutationMeter = ({ children, pointed, beside = false, onPit = false
         totals[kind].value += delta[kind];
         deltas[kind].value = delta[kind];
       }
-      if (performance.now() - actedAt < announceAfterActionMs) {
+      if (unsaid && performance.now() - actedAt < announceAfterActionMs) {
+        unsaid = false;
+        quiet.value = hasSome(stage.querySelector(ownStatus));
         lastChange.value = { delta, total: writeKinds.reduce((sum, kind) => sum + totals[kind].value, 0) };
       }
     });
@@ -224,7 +240,7 @@ export const MutationMeter = ({ children, pointed, beside = false, onPit = false
         ),
         writeKinds.map(readout)
       ),
-      p({ className: 'visually-hidden', aria: { ariaLive: 'polite' } }, () =>
+      p({ className: 'visually-hidden', aria: { ariaLive: () => (quiet.value ? 'off' : 'polite') } }, () =>
         describeChange(lastChange.value.delta, lastChange.value.total)
       )
     )
