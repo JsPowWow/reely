@@ -32,6 +32,8 @@ const cars: readonly Car[] = [
   { name: 'Rook', color: '#8a5a44' },
 ];
 
+const boardSourceHref = 'https://github.com/JsPowWow/reely/tree/main/apps/free-dom/src/pages/home/scoreboard';
+
 const plateId = (name: SitePackage): string => `package-${name}`;
 
 const facts = sitePackages.map((name) => packages[name]);
@@ -151,6 +153,9 @@ export const HomePage = (): Node => {
                 </li>
               ))}
             </ul>
+            <a className={css.boardSource} href={boardSourceHref}>
+              {() => homeText().board.source}
+            </a>
           </div>
         </section>
         <section id='packages' className={css.packages} aria={{ ariaLabelledby: 'packages-title' }}>

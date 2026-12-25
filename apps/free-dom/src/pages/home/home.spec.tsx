@@ -57,6 +57,18 @@ describe('HomePage', () => {
     expect(credits.every((href) => host.querySelector(href ?? '') !== null)).toBe(true);
   });
 
+  it('links the source of the board on GitHub, in the language chosen', async () => {
+    const source = host.querySelector(
+      'a[href="https://github.com/JsPowWow/reely/tree/main/apps/free-dom/src/pages/home/scoreboard"]'
+    );
+    const english = source?.textContent;
+    chooseLocale('ru');
+    await textsLoaded();
+
+    expect(english).toBe('The board’s source on GitHub');
+    expect(source?.textContent).toBe('Исходный код табло на GitHub');
+  });
+
   const plate = (name: string): HTMLElement => {
     const found = host.querySelector<HTMLElement>(`#package-${name}`);
     if (!found) {
