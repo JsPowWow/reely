@@ -50,7 +50,7 @@ export const DocsPage = ({ slug }: { slug?: string }): Node => {
         <main id='main' className={guide.main}>
           {isNil(topic) ? (
             <header className={guide.missing}>
-              <h1 className={guide.title}>{() => docsText().missing.title(String(slug))}</h1>
+              <h1 className={`${guide.title} ${guide.message}`}>{() => docsText().missing.title(String(slug))}</h1>
               <p className={guide.lead}>{() => docsText().missing.lead}</p>
               {hasSome(first) && (
                 <a className={guide.start} href={docHref(first.slug)}>

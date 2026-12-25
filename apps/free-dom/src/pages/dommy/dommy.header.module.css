@@ -1,44 +1,52 @@
-/* A second, lighter strip under the site header: the package's name, then its pages. */
+/* A second tier of the timing wall under the site header: the package's name, then its pages. */
 .strip {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 1.25rem;
-  padding: 0.4rem clamp(1rem, 4vw, 3rem);
-  border-bottom: 1px solid var(--line);
-  background: var(--panel);
+  align-items: stretch;
+  gap: 0 1.25rem;
+  padding: 0 clamp(1rem, 4vw, 3rem);
+  background: var(--pit-raised);
 }
 
 .name {
+  align-self: center;
   margin-right: 0.5rem;
-  color: var(--graphite);
-  font-weight: 700;
+  color: var(--asphalt);
+  font-family: var(--mono);
+  font-size: 0.9375rem;
 }
 
 .link {
-  padding: 0.3rem 0;
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 0 calc(0.5rem - 3px);
   border-bottom: 3px solid transparent;
-  color: var(--slate);
+  color: var(--code-text);
   font-weight: 700;
   text-decoration: none;
 }
 
 .link:hover {
-  border-bottom-color: var(--line);
-  color: var(--graphite);
+  border-bottom-color: var(--pit-slate);
+  color: var(--asphalt);
 }
 
 .link[aria-current='true'] {
-  border-bottom-color: var(--signal-ink);
-  color: var(--graphite);
+  border-bottom-color: var(--signal);
+  color: var(--asphalt);
+}
+
+/* Focus on the strip is signal yellow: graphite would vanish into it. */
+.link:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: -3px;
 }
 
 /* Phones: the name takes its own line, so the pages stay together on the next. */
 @media (max-width: 36em) {
   .strip {
     row-gap: 0;
-    padding-top: 0.25rem;
-    padding-bottom: 0;
+    padding-top: 0.35rem;
   }
 
   .name {
@@ -46,6 +54,6 @@
   }
 
   .link {
-    padding: 0.2rem 0;
+    padding: 0.3rem 0 calc(0.3rem - 3px);
   }
 }

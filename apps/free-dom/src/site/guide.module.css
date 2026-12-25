@@ -16,10 +16,11 @@
   margin-bottom: 2rem;
   color: var(--graphite);
   font-family: var(--display);
-  font-size: 1.75rem;
+  font-size: 2rem;
   font-weight: 800;
-  line-height: 1.1;
+  line-height: 1;
   text-decoration: none;
+  text-transform: uppercase;
 }
 
 .steps {
@@ -35,7 +36,7 @@
   grid-template-columns: 2rem 1fr;
   align-items: baseline;
   padding: 0.4rem 0.5rem;
-  border-radius: 4px;
+  border-radius: 2px;
   color: var(--slate);
   text-decoration: none;
 }
@@ -109,14 +110,29 @@ button.start {
   line-height: 0.8;
 }
 
+/* A guide page's title is posted like the band's: capitals in the display face, tall over a heavy rule. */
 .title {
   margin: 0;
+  padding-bottom: 0.75rem;
+  border-bottom: 4px solid var(--graphite);
   overflow-wrap: anywhere;
   hyphens: auto;
   font-family: var(--display);
-  font-size: clamp(2rem, 4vw, 3rem);
+  font-size: clamp(2.5rem, 5.5vw, 4.5rem);
   font-weight: 800;
+  line-height: 0.9;
+  text-transform: uppercase;
+}
+
+.title:lang(ru) {
+  line-height: 1;
+}
+
+/* A sentence for the reader (a page not there, a page that failed) is said, not posted: it may hold an address. */
+.message {
+  font-size: clamp(2rem, 4vw, 3rem);
   line-height: 1.05;
+  text-transform: none;
 }
 
 .lead {

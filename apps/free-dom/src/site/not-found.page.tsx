@@ -20,7 +20,7 @@ export const NotFoundPage = ({ pathname }: { pathname: string }): Node => {
       <SiteHeader />
       <main id='main' className={guide.main}>
         <header className={guide.missing}>
-          <h1 className={guide.title}>{() => siteText().notFound.title(pathname)}</h1>
+          <h1 className={`${guide.title} ${guide.message}`}>{() => siteText().notFound.title(pathname)}</h1>
           <p className={guide.lead}>{() => siteText().notFound.lead}</p>
           <a className={guide.start} href={sitePaths.packages}>
             {() => siteText().seePackages}
