@@ -123,7 +123,7 @@ socket.onmessage = (message) =>
 
 ### A keyed list whose rows glide
 
-Give the list an object ref and make each write that reorders it inside `flip`. `flip` measures before and after the call, so the write must reach the DOM during it: do not call `flip` inside a `batch`.
+Give the list an object ref and make each write that reorders it inside `flip`. `flip` measures before and after the call, so the write must reach the DOM during it: do not call `flip` inside a `batch` or an `effect`, whose writes reach the DOM only when they end. An effect can call it just after, from `later(0, () => flip(...))`.
 
 ```ts
 import { For, li, ol, signal } from '@reely/dommy';
