@@ -275,6 +275,57 @@ describe('Await', () => {
     expect(panel.textContent).toBe('Leader: Car 3');
   });
 
+  it('keeps the shown result while a reload is pending, with `reload` set to keep', async () => {
+    const loads = new Map([1, 2].map((lap) => [lap, deferred<string>()]));
+    const lap = signal(1);
+    const panel = document.createElement('section');
+    mount(panel, () => (
+      <Await
+        catch={(error) => error.message}
+        promise={() => loads.get(lap.value)?.promise ?? Promise.reject(new Error('no lap'))}
+        fallback='Loading'
+        reload='keep'
+      >
+        {(leader) => <p>Leader: {leader}</p>}
+      </Await>
+    ));
+    const first = panel.textContent;
+    loads.get(1)?.resolve('Car 7');
+    await settle();
+    const shown = panel.querySelector('p');
+
+    lap.value = 2;
+    const reloading = panel.textContent;
+    const kept = panel.querySelector('p') === shown;
+    loads.get(2)?.resolve('Car 3');
+    await settle();
+
+    expect(first).toBe('Loading');
+    expect(reloading).toBe('Leader: Car 7');
+    expect(kept).toBe(true);
+    expect(panel.textContent).toBe('Leader: Car 3');
+  });
+
+  it('keeps a shown error while a reload is pending, with `reload` set to keep', async () => {
+    const promise = signal<Promise<string>>(Promise.reject(new Error('timed out')));
+    const next = deferred<string>();
+    const panel = document.createElement('section');
+    mount(panel, () => (
+      <Await promise={promise} catch={(error) => <p>{error.message}</p>} fallback='Loading' reload='keep'>
+        {(leader) => <p>{leader}</p>}
+      </Await>
+    ));
+    await settle();
+
+    promise.value = next.promise;
+    const reloading = panel.textContent;
+    next.resolve('Car 3');
+    await settle();
+
+    expect(reloading).toBe('timed out');
+    expect(panel.textContent).toBe('Car 3');
+  });
+
   it('ignores a rejection of a promise it replaced', async () => {
     const first = deferred<string>();
     const promise = signal<Promise<string>>(first.promise);

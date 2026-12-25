@@ -23,6 +23,11 @@ export interface AwaitProps<T> {
   fallback?: ReelyNode | (() => ReelyNode);
   /** Required, so a failure always has a view; a JavaScript caller without it gets the error as text. */
   catch: (error: Error) => ReelyNode;
+  /**
+   * What a reload shows while the new promise is pending: `'fallback'` (the default) shows the
+   * fallback again; `'keep'` keeps the result or error on screen until the new promise settles.
+   */
+  reload?: 'fallback' | 'keep';
 }
 
 // `Promise.try` (ES2025), for runtimes without it: the getter runs now, so the binding tracks what
@@ -46,9 +51,16 @@ const keep = (content: ReelyNode): (() => ReelyNode) => {
  * throws included. Only the latest promise counts: an earlier one, or one settling after disposal,
  * renders nothing.
  */
-export const Await = <T>({ promise, children, fallback, catch: renderError }: AwaitProps<T>): DocumentFragment => {
+export const Await = <T>({
+  promise,
+  children,
+  fallback,
+  catch: renderError,
+  reload = 'fallback',
+}: AwaitProps<T>): DocumentFragment => {
   const slot = createFlowSlot('Await');
   let latest = 0;
+  let settled = false;
   const renderFallback = isSomeFunction(fallback) ? fallback : keep(fallback);
 
   const showError = (reason: unknown): void => {
@@ -61,12 +73,15 @@ export const Await = <T>({ promise, children, fallback, catch: renderError }: Aw
 
   const wait = (pending: PromiseLike<T>): void => {
     const turn = ++latest;
-    slot.show(renderFallback);
+    if (!(settled && reload === 'keep')) {
+      slot.show(renderFallback);
+    }
     pending.then(
       (value) => {
         if (turn !== latest) {
           return;
         }
+        settled = true;
         try {
           slot.show(() => children(value));
         } catch (error) {
@@ -80,6 +95,7 @@ export const Await = <T>({ promise, children, fallback, catch: renderError }: Aw
       },
       (reason: unknown) => {
         if (turn === latest) {
+          settled = true;
           showError(reason);
         }
       }

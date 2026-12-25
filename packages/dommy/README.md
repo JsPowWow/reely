@@ -399,7 +399,7 @@ contact.value = 'Kenji Watanabe'; // a new, empty textarea
 
 ## Async
 
-`Await` renders `fallback` while a promise is pending, then `children` with its value, or `catch` with the reason as an `Error`. `catch` is required, so a failure always has a view (JavaScript that leaves it out shows the error as text). A `children` that throws shows `catch` too; a throw from `catch` is reported as uncaught and leaves the place empty. `children` and `catch` are functions, built when they are shown and released when they are hidden; `fallback` takes a plain child too (`fallback="Loading…"`), built once and shown again on every reload, as in `Show`.
+`Await` renders `fallback` while a promise is pending, then `children` with its value, or `catch` with the reason as an `Error`. `catch` is required, so a failure always has a view (JavaScript that leaves it out shows the error as text). A `children` that throws shows `catch` too; a throw from `catch` is reported as uncaught and leaves the place empty. `children` and `catch` are functions, built when they are shown and released when they are hidden; `fallback` takes a plain child too (`fallback="Loading…"`), built once and shown again on every reload, as in `Show`, unless `reload="keep"` keeps the last view up instead.
 
 ```tsx
 import { Await } from '@reely/dommy';
@@ -450,6 +450,25 @@ const orders = (
 );
 
 page.value = 2; // the fallback again, then page 2; a late answer for page 1 is dropped
+```
+
+By default a reload shows the fallback again. With `reload="keep"` the result, or the error, stays on screen until the new promise settles, so a table that refreshes does not blink; only the first load shows the fallback. `reload` is read once, when `Await` is built.
+
+```tsx
+import { Await, signal } from '@reely/dommy';
+
+const loadScores = (round: number): Promise<number[]> =>
+  fetch(`/api/scores?round=${round}`).then((response) => response.json());
+
+const round = signal(1);
+
+const scores = (
+  <Await promise={() => loadScores(round.value)} reload="keep" fallback="Loading…" catch={(error) => error.message}>
+    {(points) => <p>Best score: {Math.max(...points)}</p>}
+  </Await>
+);
+
+round.value = 2; // round 1 stays up until round 2 comes
 ```
 
 A dropped request still runs unless you cancel it. `onCleanup` in the getter runs before the next load and when the view is disposed, so abort there; the aborted rejection is dropped with the rest.
