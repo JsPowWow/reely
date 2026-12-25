@@ -1,3 +1,5 @@
+import { chooseLocale } from '../../../../i18n/locale';
+import { textsLoaded } from '../../../../i18n/localized';
 import { flushMutations, mounted } from '../../../../testing/dom.testing';
 import { FilesBrowser } from './files.browser';
 
@@ -37,5 +39,20 @@ describe('FilesBrowser (router in dommy)', () => {
     expect(view.host.querySelector('h2')?.textContent).toBe('team offsite.docx');
     expect(view.text()).toContain('112 kB');
     view.dispose();
+  });
+
+  it('counts what a folder holds as entries, not as goods of a shop', async () => {
+    chooseLocale('ru');
+    await textsLoaded();
+    const view = mounted(() => <FilesBrowser />);
+    await flushMutations();
+
+    clickLink(view.host, 'Диск');
+    await flushMutations();
+
+    expect(view.text()).toContain('2 элемента');
+    view.dispose();
+    chooseLocale('en');
+    localStorage.clear();
   });
 });

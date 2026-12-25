@@ -81,9 +81,12 @@ const FolderView = ({
                 ? `${item} kB`
                 : (): string => {
                     const count = Object.keys(item).length;
-                    return say(count === 1 ? '{count} item' : '{count} items', {
-                      count,
-                    });
+                    return say(
+                      count === 1 ? '{count} entry' : '{count} entries',
+                      {
+                        count,
+                      }
+                    );
                   }}
             </small>
           </a>
