@@ -14,6 +14,7 @@ colors:
   signal: "#f5c518"
   signal-ink: "#9c6d00"
   flag: "#d64545"
+  flag-ink: "#b83a3a"
   code-text: "#e4e7eb"
 typography:
   display:
@@ -255,7 +256,7 @@ A cool graphite-and-asphalt neutral scale with two race signals: a yellow for st
 - **Signal Ink** (signal-ink): signal yellow darkened for marks on light surfaces (4.6:1 on the panel): the text-edit and attribute-edit pips and deltas on the write board, the odd-count mark in an evolution demo, list markers in docs prose.
 
 ### Secondary
-- **Flag Red** (flag): only for nodes added or removed: the write board's pip and delta, and the tint that flashes on an inserted node. It is the costliest write, so it gets the only red.
+- **Flag Red** (flag): only for nodes added or removed: the write board's pip and delta, and the tint that flashes on an inserted node. It is the costliest write, so it gets the only red. Red set as small text (a delta, a failed route) uses Flag Ink (flag-ink, #b83a3a, 5.7:1 on white); on the pit it lifts to #e56b6b (6:1).
 
 ### Neutral
 - **Asphalt** (asphalt): the page ground, text on graphite bands, the primary button's hover fill.

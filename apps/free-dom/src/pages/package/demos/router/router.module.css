@@ -128,7 +128,7 @@
 }
 
 .failed {
-  color: var(--flag);
+  color: var(--flag-ink);
   font-weight: 700;
 }
 
