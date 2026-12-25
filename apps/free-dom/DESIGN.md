@@ -1,10 +1,14 @@
 ---
 name: reely
-description: The home of the reely packages and the docs of @reely/dommy, drawn as a race-timing screen.
+description: The home of the reely packages and the docs of @reely/dommy, drawn as the pit wall of a race: timing screens, split-flap boards, a start-finish line.
 colors:
   asphalt: "#e9edf1"
   panel: "#ffffff"
-  graphite: "#1f2933"
+  graphite: "#182028"
+  pit: "#0d1115"
+  pit-raised: "#19212a"
+  pit-line: "#2e3a46"
+  pit-slate: "#8d9cab"
   slate: "#5b6b7a"
   line: "#cbd2d9"
   signal: "#f5c518"
@@ -79,6 +83,7 @@ typography:
     fontWeight: 400
     lineHeight: 1.6
 rounded:
+  xs: "2px"
   sm: "3px"
   md: "4px"
   lg: "6px"
@@ -122,7 +127,10 @@ components:
     rounded: "{rounded.md}"
     padding: "0.7rem 0.9rem"
   header:
-    backgroundColor: "{colors.graphite}"
+    backgroundColor: "{colors.pit}"
+    textColor: "{colors.code-text}"
+  footer:
+    backgroundColor: "{colors.pit}"
     textColor: "{colors.code-text}"
   rail-link:
     backgroundColor: "transparent"
@@ -195,7 +203,34 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Timing Screen"**
+**Creative North Star: "The Pit Wall"**
+
+The site is the timing wall of a race weekend, the world the library was built for (a race scoreboard with split-flap letters). It commits to that world rather than nodding at it: a pit-black wall carries the header, every opening band and the footer; names, sections and short titles are posted in capitals in the condensed display face, as a timing screen posts them; the logo is "reely" on split-flap tiles with the first one lit; a chequered start line closes every opening band and a finish line opens the footer; the home board stands on the wall itself, large, its write counts in one row under it; the packages are rows of one classification sheet, not a grid of cards. The light asphalt pages between the bands are where reading and live demos happen, so the drama stays on the wall and the reading column stays calm.
+
+The rest of this document predates the pit wall in places: where it says "graphite band", read the pit; the rules below in **The Pit Wall Rules** win over anything older.
+
+### The Pit Wall Rules
+
+- **The wall is pit black** (`--pit`, #0d1115): the site header, the opening band of every page (home, a package, dommy, a game) and the footer. A second tier under the header (dommy's package strip) is pit-raised (#19212a). Text on the wall is asphalt, quiet text code-text or pit-slate (#8d9cab, 6.9:1), rules pit-line (#2e3a46). Code panes and the dark tiles stay graphite (#182028), a step lighter than the wall.
+- **Posted, not said:** the site's sections in the header, a band's title (the home claim, dommy's thesis, a game's title), a guide page's title (docs, evolution, labs), the scoreboard's title, the footer's headings, a layer's label and the credits' heading are capitals in the display face, tracked 0.04 to 0.06em except band titles (-0.005em). Package names are identifiers and stay lowercase wherever they appear (a package page's title, the sheet, the footer). Claims that are whole sentences under a band (example headings, docs section headings) stay sentence case, and so does a message to the reader (a page not found, a page that failed), which may hold an address.
+- **The lit plate:** the current section in the header is a signal plate the strip's full height, as the leader's row is lit on a timing tower; the row pointed at on the packages sheet is lit the same way. Nothing else on the wall is yellow but the primary action, figures and the logo's first tile.
+- **Start and finish lines:** a hard-stopped chequer (`--chequer`: asphalt and pit squares, 0.5rem; 0.375rem on phones) runs 1rem tall across the foot of every opening band (0.75rem below 45em) and across the top of the footer. It is never used elsewhere, never shaded and never animated.
+- **Scale:** a band title runs clamp(3.25rem, 7vw, 6rem) at 0.88 (the home claim clamp(3rem, 6.4vw, 6rem), 13ch), never beyond 6rem; on a phone clamp(2.125rem, 10vw, 3rem), so a 390px phone still shows the whole home board and its counts. The packages heading is the one exception at clamp(3.5rem, 9vw, 7.5rem), a poster over the sheet. Guide titles clamp(2.5rem, 5.5vw, 4.5rem) at 0.9 over a 4px graphite rule; docs section headings 2rem over a 2px graphite rule.
+- **Corners:** 2px on everything that sits on the wall (tiles, language plates, the primary action, the install line, the board's pause); light-surface components keep their 3 to 6px.
+
+### Logo
+
+"reely" posted on five split-flap tiles, the first lit: the mark is that first tile alone, a signal tile with a pit "r". The letters are drawn, not set: 8-unit strokes on a 40 by 56 tile, x-height 30, the hinge a 1-unit line across each tile at its middle, over the letter as on a real flap. The paths live once in `src/site/site.logo.tsx` (`logoGlyphs`), and `site.logo.spec.tsx` holds the files in `public/brand/` to the same drawing, with no font in them.
+
+- **Files** (`apps/free-dom/public/brand/`): `reely-mark.svg` (40:56); `reely-horizontal-dark.svg` and `-light.svg` (212:56, for dark and light grounds); `reely-stacked-dark.svg` and `-light.svg` (150:180, the mark at twice the size over the drawn letters without tiles); `reely-banner-dark.svg` and `-light.svg` (896:112, 8:1, the tiles at 1.75 times between two chequered fields, for trackside boards and other long strips seen from afar). The favicon (`public/favicon.svg`) is the mark squared: a 32-unit signal tile, its hinge at the middle, a 5.5-unit "r", sharp at 16 and 32px.
+- **Colours:** lit tile #f5c518 over #e9b90c, hinge #a88600, letter #0d1115. Dark tiles on a dark ground #2b3743 over #222c36; on a light ground #1f2933 over #182028; hinge #0d1115, letters #e9edf1. The stacked word is #e9edf1 on dark and #182028 on light.
+- **Clear space:** half a tile's width (20 units at the drawn size) on every side; the banner carries its own.
+- **Minimum size:** the horizontal logo 72px wide (a tile 13px tall), the mark 16px; below that, use the mark alone.
+- **Don't:** recolour the tiles, light a tile other than the first, set the letters in a font, drop the hinge, stretch, rotate, outline, shadow, or put the logo on a busy image; on yellow use the light version on a pit plate.
+
+The site header shows the horizontal logo inline (2.25rem tall, 1.875rem on phones), hidden from screen readers; its link is named "reely". The link preview (`public/og.png`, 1200 by 630) is the logo, the home claim in capitals and one line on the pit, over a finish line; it is rendered from the logo files and the site's fonts, not drawn by hand.
+
+**Former North Star: "The Timing Screen"**
 
 The whole site reads like a race timing screen: an asphalt ground, graphite ink and bands, white panels where the live demos run, signal yellow for whatever is current, leading or posted, and flag red for the one kind of write that matters most. Every number that the reader might compare (DOM writes, sizes, times, places) is set in a condensed display face with tabular figures, as a timing tower would post it. The world is carried by palette, type and plates, not by a story: headings say plainly what they show. The site is built with the library it documents, so the visual system is there to make each live demo and its write count legible, not to decorate around them.
 
@@ -204,10 +239,11 @@ Density is that of a working tool: a docs rail, a demo beside its source, a writ
 Motion answers the reader: the write board tints the nodes a change touched and fades the tint, controls shift colour in 120ms, and a memory card turns over in 360ms. The one thing that moves on its own is the home page's scoreboard, a live race the reader can pause; it stops while off screen or in a hidden tab, and under reduced motion its rows jump and its letters change without turning.
 
 **Key Characteristics:**
-- Asphalt ground, white demo panels, graphite bands and code panes; flat, bordered with 1px hairlines.
+- A pit-black wall for the header, every opening band and the footer; asphalt ground, white demo panels and graphite code panes between; flat, bordered with 1px hairlines.
+- Names and short titles posted in capitals in the display face; a chequered start line under every opening band, a finish line over the footer; the logo on split-flap tiles.
 - Signal yellow marks state (current page, leader, posted result, primary action), never fills a surface for decoration.
 - Big Shoulders Display at weight 800 for headings and every posted number; Atkinson Hyperlegible for prose; JetBrains Mono only for code. In Russian, their Cyrillic stand-ins (see Typography).
-- Small, even corners (3 to 6px); plates, not pills.
+- Small, even corners (2px on the wall, 3 to 6px on light surfaces); plates, not pills.
 - Every live demo ships with its write board; every code pane is the module that runs.
 
 ## Colors
@@ -264,7 +300,7 @@ A cool graphite-and-asphalt neutral scale with two race signals: a yellow for st
 
 **The Mono Is Code Rule.** JetBrains Mono appears only for code: code panes, inline code, code chips in demo results, and the install line. Labels and numbers never borrow it.
 
-**The Sentence Case Rule.** Headings, labels and navigation are sentence case with default tracking; the build has no uppercase or letter-spaced labels.
+**The Posted Capitals Rule.** What a timing screen would post (sections, band and guide titles, board and layer labels, footer headings) is capitals in the display face (see The Pit Wall Rules); sentences, identifiers and prose are never capitalised. There is still no small label above a heading: a posted label is the heading itself.
 
 ## Layout
 
@@ -309,7 +345,10 @@ The `npm i @reely/dommy` command: mono at 0.9375rem, asphalt on graphite, a 1px 
 On every code pane, at the far end of its caption row, and beside every install line: a quiet text button (bold 0.875rem on a 2px underline, no fill, no icon), slate on light ground and code-text on graphite, its underline turning signal ink (signal on graphite) on hover. After a copy it reads "Copied" for two seconds, announced through a polite live region. It copies the whole listing, folded or not, without region markers.
 
 ### Navigation
-- **Header:** a graphite strip with the display wordmark at 1.75rem and bold code-text links (Packages, Games, Labs, GitHub); hover lightens to asphalt over a slate 3px underline, the current part of the site gets a signal underline. Below 36em it wraps to two rows: the wordmark and the language plates on the first, the sections on the second.
+- **Header (now):** a pit-black strip at least 3.75rem tall: the logo (inline, 2.25rem) leading home, then the sections in display capitals at 1.25rem (tracked 0.04em) as full-height cells, hover pit-raised, the current one a signal plate with pit text; then the language tiles (display 1.125rem, 2px, the shown one signal). Below 40em the sections take a second row, ruled off by pit-line, sharing its width. Focus is a 3px signal ring, inset on the section cells.
+- **Footer:** after every page, a finish line (the chequer, 1rem), then on the pit: "reely" in display capitals at clamp(4rem, 10vw, 7.5rem) over one line on what the packages are; three groups headed in pit-slate display capitals over a pit-line rule: every package (lowercase, in columns), dommy's docs, evolution and API reference, and more (the game, labs, GitHub, npm), each a bold asphalt link on a pit-line underline that turns signal on hover; under a rule, that the site is built with reely and the licence. It stands outside `main`, in `SiteFrame` with the loading bar.
+- **Package strip (now):** the wall's second tier on pit-raised: the package name in mono asphalt, then its pages in bold code-text with a 3px underline, pit-slate on hover, signal for the current page.
+- **Header (before the pit wall):** a graphite strip with the display wordmark at 1.75rem and bold code-text links (Packages, Games, Labs, GitHub); hover lightens to asphalt over a slate 3px underline, the current part of the site gets a signal underline. Below 36em it wraps to two rows: the wordmark and the language plates on the first, the sections on the second.
 - **Package strip:** under the header on a package with several pages (dommy: overview, docs, evolution, API), a white strip on a hairline: the package name in bold graphite, then slate bold links; hover graphite over a hairline 3px underline, the current page graphite over a signal-ink underline. Focus is the global graphite ring. Below 36em the name takes its own row and the pages share the next.
 - **Rail:** idle links in slate, hover graphite, the current page a signal plate with graphite bold text. Docs groups are headed in slate display at 1.125rem; evolution steps carry a display number in a 2rem column.
 - **Mobile:** rail items become white chips with a hairline; the current chip is signal with a 2px graphite border.
@@ -348,18 +387,16 @@ A card is a square button that turns over in place. The back is a graphite plate
 ### Dialog
 A native modal dialog: a white panel (6px, hairline), min(30rem, 100% - 2rem) wide, over a scrim of graphite at 0.72; the page behind does not scroll. The title is display 800 at 2rem; actions sit in a row at the bottom, the one the dialog is about solid, the rest demo buttons. Escape, a click on the scrim or a button closes it.
 
-### Package Plates
-On the home page each package is one compact white plate (6px, hairline, padding 0.6rem 0.75rem) that opens the package's page: the slate `@reely/` scope and the version in slate tabular figures on one line, the name under them in the display face at 1.5rem, a summary of a few words at 0.9375rem (two lines at most on the narrowest plate; the full "why" is the package page's), then over a hairline its size as a display figure at 1.5rem followed by a slate "gzip", and what reely packages it is built on in slate. The section's lead says once what the sizes count. Hover turns the border graphite; a plate reached by its anchor from the credits gets a 2px signal-ink outline at 2px offset. No plate is featured.
+### Packages Sheet
+On the home page every package is one row of a classification sheet on asphalt, under a poster heading ("Packages", display 800 at clamp(3.5rem, 9vw, 7.5rem), capitals) and its slate lead. The sheet opens on a 4px graphite rule; each layer by dependency depth (a package sits one layer above the deepest reely package it is built on, measured by the build) is a block closed by a 2px graphite rule, its label in a 7rem column: "Layer" in slate capitals at 1rem over its number in display 800 at 4.5rem. A package is a row (hairline between rows) that opens its page: the slate `@reely/` scope over the name (display 800, 1.875rem, lowercase), what it is for (1rem, up to 42ch), its gzip size as a display figure at 2rem right-aligned with a slate "gzip", what reely packages it is built on in slate, and the version in slate tabular figures at the far end. Below 56em a row stacks: scope and name with the version and size at the right, then what it is for and what it is built on across the row; below 45em the layer's label heads its block on one line (number at 2.5rem).
 
-The plates stand in layers by dependency depth, measured by the build: a package sits one layer above the deepest reely package it is built on, so each layer is built only on the layers above it. A layer is a row on the asphalt: a 5.5rem label column ("Layer 1", display 800 at 1.5rem in slate, tabular figures) beside its plates, which are at least 11rem wide and share the row's whole width, 0.75rem apart, so the layers stack as equal slabs however many plates each holds. Rows are parted by a 1px hairline in a 1.5rem gap, with no card around them. All four layers fit on a 1440 by 900 screen at once, so pointing at a plate shows everything under it. Below 45em the label heads its layer and the plates are one column.
-
-Pointing at a plate or focusing it shows what it stands on, however deep: those plates take the 2px signal-ink outline at 2px offset, the pointed plate keeps the graphite border, and every other plate drops to 0.45 opacity. Leaving or blurring clears it. Opacity and outline colour move in 120ms ease-out, only without reduced motion. The lead's sentence that asks the reader to point is left out where nothing hovers; each plate already says what it is built on.
+Pointing at a row or focusing it lights it as the leader's row: a signal fill, its quiet text in graphite. What it stands on, however deep, takes a signal wash (24% signal over asphalt); every other row drops to 0.4 opacity. A row reached by its anchor from the credits gets a 2px signal-ink outline inside its edge. Fill and opacity move in 120ms ease-out, only without reduced motion. No row is featured and no row is a card.
 
 ### Package Facts
 On a package's opening band, beside the name: a timing sheet of version, size and the packages it is built on. Labels in code-text, figures in signal at display 800 (clamp(2rem, 4vw, 3rem)), one slate rule per row; the packages it is built on are bold asphalt links to their pages. The name runs at display size with the `@reely/` scope stepped back above it in code-text at 0.4em. README and npm are links with a slate 2px underline that turns signal on hover, beside the install line.
 
 ### Home Figures
-Under the live board's band copy, three figures: what a JSX app of dommy ships (measured by the build), its third-party dependencies and how many packages there are: a figure in signal at display 800 (clamp(2.25rem, 4vw, 3.25rem)), its label under it in code-text at up to 14ch. They stand in one row of three down to a phone, where their labels wrap; no rules and no caption, since they lead the page rather than tabulate a package.
+Across the foot of the home band, before its start line: a timing strip of three cells between two pit-line rules, ruled apart by pit-line verticals: what a JSX app of dommy ships (measured by the build), its third-party dependencies and how many packages there are, each a figure in signal at display 800 (clamp(2.75rem, 5vw, 4.5rem)) with its label beside it in code-text at 0.9375rem. Below 45em the cells stack, a 6.5rem figure column (2.5rem figures) beside each label, a rule between.
 
 ### Comparison
 On the dommy page, after the examples: an example-style heading and claim, then a table with a slate caption saying how and when the sizes were measured, one row per library: name in bold, what a change does, compiler, JSX, a counter's gzip size in the display face at 1.5rem, and what is around it. One hairline per row, a graphite rule under the slate heads, no signal (nothing here is a state). Below 60em each row is a white plate (6px, hairline), name and size on top, then "label: value" lines. Under it a subtitle, "When not to pick dommy", with plain reasons. Every claim against another library is modest and checkable.
@@ -381,7 +418,7 @@ The site header, then in the guide column the title "This page failed to load.",
 Under the logger's example, what reached the console is shown again as code on a graphite plate (6px), its last four lines in mono, under a small code-text title.
 
 ### Scoreboard
-A split-flap board on graphite (6px) inside the opening band's white panel: a slate header row in the body face, then rows of a slate place plate (the leader's in signal), a car's colour bar, its name and its time on tiles. A tile is a 0.95rem by 1.6rem plate of two graphite halves split by a dark hinge line, the letter in the display face at 800, uppercase, tabular figures. The times' tiles sit on the same line as the names'. A board narrower than 19.25rem (a phone under about 370px) shrinks its tiles and their letters with its width, so a name never runs into a time; under 16rem the place column and the gaps tighten too, and the place header is left to screen readers. A changed letter turns through two drum letters, 55ms apart, each tile a little after the one before it; when a car passes another its row slides to its new place over 600ms, and the place plates follow the positions, the leader's in signal. A race runs ten minutes, then the next one starts. A bordered pause button sits above the board and names what it will do (Pause, Resume). The board's own writes are counted by the write board but not tinted, since its letters already show each change.
+A split-flap board standing on the home band itself, with no white panel: the meter takes the wall's tones (`MutationMeter` with `onPit`), its write board in one row under the board (what the first render built, then the four counts; a quiet zero is an outlined tile). Above the board, its title in display capitals after a small flag-red live dot, and a bordered pause button that names what it will do (Pause, Resume). The board is pit-raised with a pit-line border (4px): a header row in pit-slate body text, then rows of a pit-line place plate (the leader's in signal), a car's colour bar, its name and its time on tiles. Tiles size with the board: 14 share the width left by the padding, the place column, the bar and every gap, up to 1.3rem wide, 1.62 times as tall (1.4 on phones, so the whole field and its counts are on a 390px phone's first screen); the letters scale with them. Under 16rem the place column and the gaps tighten and the place header is left to screen readers. A changed letter turns through two drum letters, 55ms apart, each tile a little after the one before it; when a car passes another its row slides to its new place over 600ms. A race runs ten minutes, then the next one starts. The board's own writes are counted but not tinted, since its letters already show each change.
 
 ### Timing Sheet
 Figures tables (docs sizes, the dommy page's size and speed band, the labs' comparison of signal cores): a visible caption, tabular figures right-aligned in the display face, one rule per row, labels left in body weight 400. Where a table compares candidates, the column that won has its head in bold graphite over a 3px signal underline; a table wider than a phone scrolls inside its own box, its caption held still. A game's leaderboard is the same sheet in a dialog: slate label heads, square-edged place plates (2.5rem by 2.25rem, display 1.75rem, the leader's in signal by CSS), moves right-aligned in display at 1.75rem, the date in display at body size (1.0625rem), the row of the win just posted on an asphalt wash.
@@ -392,7 +429,7 @@ Figures tables (docs sizes, the dommy page's size and speed band, the labs' comp
 - **Do** put the write board under every live demo, and show the module that renders it in a code pane beside it.
 - **Do** set every posted figure in the display face at 800 (Big Shoulders Display; its Russian stand-in) with tabular figures.
 - **Do** mark the current item with a signal plate or underline, and draw focus as a 3px graphite ring on light surfaces and a 3px signal ring on graphite.
-- **Do** separate layers by tone and 1px hairlines (line on light, slate on graphite).
+- **Do** separate layers by tone and 1px hairlines (line on light, pit-line on the wall), and part sheets and sections with heavy graphite rules.
 - **Do** move only in answer to the reader, with the home page's scoreboard as the one live exception, and under reduced motion drop transitions, fades and turns.
 
 ### Don't:
@@ -401,4 +438,6 @@ Figures tables (docs sizes, the dommy page's size and speed band, the labs' comp
 - **Don't** use flag red for anything but nodes added or removed.
 - **Don't** use JetBrains Mono outside code, or a third accent hue.
 - **Don't** round past 6px or use pill shapes.
-- **Don't** add uppercase, letter-spaced labels or kickers above headings; a heading states its point on its own.
+- **Don't** add kickers or small labels above headings; capitals are for what is posted (The Posted Capitals Rule), never a tag over a heading.
+- **Don't** put a white card around what stands on the wall when it can stand on the wall itself, or lay out anything as a grid of uniform cards.
+- **Don't** use the chequer anywhere but a start or finish line, or gradients and glows for decoration.
