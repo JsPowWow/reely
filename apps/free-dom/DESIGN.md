@@ -273,6 +273,33 @@ A cool graphite-and-asphalt neutral scale with two race signals: a yellow for st
 
 **The Flag Means Nodes Rule.** Flag red marks node insertions and removals and nothing else: no error states, no emphasis, no hover. A failure is a white plate with a 2px graphite border; a moved node is graphite and signal ink, because it is no new node.
 
+## Dark theme
+
+The pit wall at night. The wall itself does not change: the header, the opening bands, the footer, their tiles, plates and chequer are the same pixels in both themes, and so is the logo. What changes is the ground they stand on and everything written there.
+
+**Choosing.** The site follows `prefers-color-scheme` until the reader turns the header's theme tile (a half-filled disc beside the languages; `aria-pressed` says whether the page is dark, lit in signal when it is). A choice that differs from the system is kept (`persisted`, key `reely.theme`) and set as `data-theme` on `<html>`; turning back to what the system asks for forgets it, so the site follows the system again. A short script in `index.html` reads the key before the first paint.
+
+**Tokens.** Every themed colour is one `light-dark()` pair in `styles.css`, switched by `color-scheme`; a component names the role, never a theme, and writes no rule of its own for the dark.
+
+| Token | Role | Light | Dark |
+|---|---|---|---|
+| `--ground` | page | #e9edf1 | #161d25 |
+| `--panel` | demo panel, dialog, card face, input | #ffffff | #232d38 |
+| `--ink` | text, strong rules, the solid button, focus ring | #182028 | #e9edf1 |
+| `--slate` | secondary text, input borders | #5b6b7a | #a3b1be |
+| `--line` | hairlines | #cbd2d9 | #3a4754 |
+| `--pane` / `--pane-line` | code panes and their edge | #182028 / #182028 | #0f1418 / #3a4754 |
+| `--plate` | a dark plate carrying a number | #182028 | #3f4d5b |
+| `--signal-ink` | yellow as text or a small mark | #9c6d00 | #f5c518 |
+| `--flag` / `--flag-ink` | node writes: mark / text | #d64545 / #b83a3a | #e56b6b / #f08c8c |
+| `--tint-edit` / `--tint-node` | the write flash | amber 0.2 / flag 0.13 | amber 0.16 / flag 0.16 |
+
+`--graphite` and `--asphalt` are constants, for what is graphite or pale in both themes: text on a signal fill, the flap tiles, the card backs, a game's light gantry. Text and rules that must follow the theme use `--ink`; a signal fill always sets `color: var(--graphite)`, since ink is pale at night.
+
+**Contrast.** `palette.spec.ts` holds every text pair of both themes to 4.5:1. In the dark: ink 14.4 on the ground and 11.9 on a panel; slate 7.8 and 6.4; signal ink 8.6 on a panel; flag ink 5.9; code text 14.9 on a pane; graphite on signal 10.1; asphalt on a plate 7.4. Slate stays above 5 on either write flash.
+
+**Rules.** Elevation is still tone, not shadow: pit, then ground, then panel; code is a step below the ground, ruled off by a hairline. Signal and flag keep their meanings. A card back gains a slate edge, so it does not sink into the dark panel.
+
 ## Typography
 
 **Display Font:** Big Shoulders Display, weight 800 (with Arial Narrow)
