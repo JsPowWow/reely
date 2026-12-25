@@ -152,7 +152,7 @@
 }
 
 .readoutNode .delta {
-  color: var(--flag);
+  color: var(--flag-ink);
 }
 
 /* Beside a demo that is the page's point, the board is compact: a row under it, a column beside it on a wide page. */
@@ -461,6 +461,8 @@
   --slate: var(--pit-slate);
   --line: var(--pit-line);
   --signal-ink: var(--signal);
+  /* flag red as small text on the pit: 6:1 */
+  --flag-ink: #e56b6b;
   --flap-top: color-mix(in srgb, var(--pit-line) 80%, var(--pit));
   --flap-hinge: color-mix(in srgb, black 60%, var(--pit));
   --flap-bottom: color-mix(in srgb, var(--pit-line) 60%, var(--pit));
