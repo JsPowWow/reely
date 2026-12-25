@@ -87,7 +87,7 @@ export const ru = {
   'Have a coupon? Enter it here.': 'Есть купон? Введите его здесь.',
   'will be applied at checkout': 'применится при оплате',
   Playing: 'Играет',
-  'play(s)': 'запусков',
+  'Plays:': 'Запуски:',
   Reset: 'Сбросить',
   'Switch view': 'Сменить вид',
   Street: 'Улица',
