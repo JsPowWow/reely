@@ -74,13 +74,19 @@
   color: var(--pit);
 }
 
-/* The language switch: two tiles, the language shown lit in signal yellow. */
-.languages {
+/* The switches: the theme's tile, lit while the page is dark, and the language's two, the shown one lit. */
+.switches {
   display: flex;
   align-self: center;
+  gap: 0.75rem;
+}
+
+.languages {
+  display: flex;
   gap: 2px;
 }
 
+.theme,
 .language {
   min-width: 2.75rem;
   min-height: 2.25rem;
@@ -97,11 +103,18 @@
   cursor: pointer;
 }
 
+.theme {
+  display: grid;
+  place-items: center;
+}
+
+.theme:hover,
 .language:hover {
   border-color: var(--code-text);
   color: var(--asphalt);
 }
 
+.theme[aria-pressed='true'],
 .language[aria-pressed='true'] {
   border-color: var(--signal);
   background: var(--signal);
@@ -111,6 +124,7 @@
 /* Focus on the pit strip is signal yellow: graphite would vanish into it; inset, so the strip's edge never clips it. */
 .wordmark:focus-visible,
 .link:focus-visible,
+.theme:focus-visible,
 .language:focus-visible {
   outline: 3px solid var(--signal);
   outline-offset: 3px;
@@ -126,6 +140,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .link,
+  .theme,
   .language {
     transition: background-color 120ms ease-out, color 120ms ease-out, border-color 120ms ease-out;
   }
@@ -177,7 +192,7 @@
     border-top: 1px solid var(--pit-line);
   }
 
-  .languages {
+  .switches {
     margin-left: auto;
   }
 
@@ -185,6 +200,7 @@
     height: 1.875rem;
   }
 
+  .theme,
   .language {
     min-height: 2rem;
     padding-block: 0.2rem;
