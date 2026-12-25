@@ -487,6 +487,23 @@ describe('Coming from Solid', () => {
     expect(host.textContent).toBe('3/4');
   });
 
+  it('keys rows by position, as `<Index>` does, when `For` runs over the indexes', () => {
+    const cells = signal(['A', 'B', 'C']);
+    const positions = computed(() => cells.value.map((_cell, at) => at));
+    const host = render(() => (
+      <ul>
+        <For each={positions} by={(at) => at}>
+          {(at) => <li>{() => cells.value[at()]}</li>}
+        </For>
+      </ul>
+    ));
+    const [first] = host.querySelectorAll('li');
+    cells.value = ['Z', 'B', 'C'];
+
+    expect(host.querySelectorAll('li')[0]).toBe(first);
+    expect(host.textContent).toBe('ZBC');
+  });
+
   it('renders into another parent with `mount`, released with the view that opened it', () => {
     const layer = document.createElement('div');
     const text = signal('Saved');

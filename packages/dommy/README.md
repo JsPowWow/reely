@@ -271,7 +271,8 @@ A function child renders text; to switch between nodes, use `Show` or `Keyed`. T
 | `when={count > 0}` (Solid) | `when={() => count.value > 0}`: a signal or a getter, not a boolean |
 | `{count()}` stays live (Solid's compiler wraps it) | No compiler: `{count()}` is read once. Write `{count}` or `{() => count()}` |
 | Props are tracked getters; do not destructure (Solid) | Props are plain values: destructure freely, and pass the signal or a getter, not its value, to keep a prop live |
-| `<Switch>`/`<Match>`, `<Index>` (Solid) | `Keyed` over the case, or nested `Show`; `For` with its `index()` getter |
+| `<Switch>`/`<Match>` (Solid) | `Keyed` over the case, or nested `Show` |
+| `<Index>` (Solid): a row per position | `For` over the positions, `by` the position; a row reads `() => cells.value[at()]` |
 | `<Suspense>` (Solid) | [`Await`](#async) around the one promise, or `Promise.all` |
 
 Not in dommy, by choice, with what to use instead:
