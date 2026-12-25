@@ -35,4 +35,16 @@ describe('followPagerKey', () => {
 
     expect(followed).toEqual([]);
   });
+
+  it('leaves the arrows to a focused code block that scrolls sideways, and takes them where it fits', () => {
+    const block = document.createElement('pre');
+    document.body.append(block);
+    Object.defineProperty(block, 'clientWidth', { value: 300 });
+    Object.defineProperty(block, 'scrollWidth', { configurable: true, value: 640 });
+    press('ArrowRight', {}, block);
+    Object.defineProperty(block, 'scrollWidth', { value: 300 });
+    press('ArrowRight', {}, block);
+
+    expect(followed).toEqual(['/evolution/three']);
+  });
 });
