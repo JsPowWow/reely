@@ -150,12 +150,13 @@ const bareChildren = (
   });
 };
 
-const stylesheetClass = (node: ESTree.Node, styles: Imports['styles']): string | undefined => {
-  if (node.type !== 'MemberExpression' || node.object.type !== 'Identifier' || !styles.has(node.object.name)) {
-    return undefined;
-  }
-  return node.computed || node.property.type !== 'Identifier' ? undefined : node.property.name;
-};
+const isStylesheetMember = (node: ESTree.Node, styles: Imports['styles']): node is ESTree.MemberExpression =>
+  node.type === 'MemberExpression' && node.object.type === 'Identifier' && styles.has(node.object.name);
+
+const stylesheetClass = (node: ESTree.Node, styles: Imports['styles']): string | undefined =>
+  isStylesheetMember(node, styles) && !node.computed && node.property.type === 'Identifier'
+    ? node.property.name
+    : undefined;
 
 // classes and words among a template's placeholders become its own text
 const flatten = (rewrite: Rewrite, template: ESTree.TemplateLiteral, styles: Imports['styles']): void => {
@@ -181,6 +182,9 @@ const markupHandlers = (rewrite: Rewrite, { styles, words }: Imports): Handlers 
     const name = stylesheetClass(member, styles);
     if (name !== undefined) {
       write(rewrite, member, `'${name}'`);
+    } else if (member.computed && isStylesheetMember(member, styles)) {
+      // a class chosen by name is that name
+      write(rewrite, member, textOf(rewrite, member.property));
     }
   },
   'TemplateLiteral:exit': (template): void => flatten(rewrite, template, styles),
