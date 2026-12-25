@@ -29,6 +29,9 @@ const isUnmetered = (node: Node): boolean => {
   return hasSome(element?.closest('[data-meter="off"]'));
 };
 
+// a roving `tabindex` only says where focus goes next: nothing on the screen changes
+const isWrite = (record: MutationRecord): boolean => !isUnmetered(record.target) && record.attributeName !== 'tabindex';
+
 /** The nodes one change removed, and those it inserted; a node in both was moved. */
 interface ChildListChange {
   removed: Set<Node>;
@@ -165,7 +168,7 @@ export const MutationMeter = ({ children, pointed, beside = false }: MutationMet
   const lightLines = isNil(pointed) ? noop : pointFrom(stage, pointed);
 
   const observer = new MutationObserver((all) => {
-    const records = all.filter((record) => !isUnmetered(record.target));
+    const records = all.filter(isWrite);
     // nothing of the demo changed: the last deltas stay posted
     if (records.length === 0) {
       return;
