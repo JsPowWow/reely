@@ -1,4 +1,4 @@
-import { hasSome } from '@reely/basics';
+import { createObjectReference, hasSome } from '@reely/basics';
 import { computed, effect, Keyed, onCleanup, signal } from '@reely/dommy';
 import { later, persisted } from '@reely/dommy-kit';
 
@@ -108,12 +108,17 @@ export const MemoryGame = ({
     game.send('turn', place).status === 'refused' &&
       code.set(refused(game.state));
   };
+  const view = createObjectReference<HTMLDivElement>();
   const newGame = (): void => {
+    // focus on a card, or in the victory dialog, goes with the old game
+    const leaving = document.activeElement?.closest('[role="grid"], dialog');
     game.send('deal');
+    leaving &&
+      view.current?.querySelector<HTMLElement>('[role="grid"] button')?.focus();
   };
 
   return (
-    <div className={css.game}>
+    <div className={css.game} elementRef={view}>
       <div className={css.table}>
         <div className={css.bar}>
           <dl className={css.counters}>
