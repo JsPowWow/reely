@@ -11,6 +11,7 @@ import {
   routingSource,
   signalsSource,
   testingSource,
+  tsconfigText,
 } from './docs.snippets';
 
 import type { DocsText } from './docs.text';
@@ -49,12 +50,11 @@ export const ru: DocsText = {
           <Code caption='Терминал' source={plain('npm i @reely/dommy')} />
           <p>У пакета нет сторонних зависимостей; он поставляется ES-модулями с типами TypeScript.</p>
           <h2>Настройка JSX</h2>
-          <Code
-            caption='tsconfig.json'
-            source={plain(
-              '{\n  "compilerOptions": {\n    "jsx": "react-jsx",\n    "jsxImportSource": "@reely/dommy"\n  }\n}'
-            )}
-          />
+          <Code caption='tsconfig.json' source={plain(tsconfigText)} />
+          <p>
+            Для TypeScript 5.4 и новее. В 5.x без двух настроек модулей не найдётся{' '}
+            <code>@reely/dommy/jsx-runtime</code>.
+          </p>
           <p>
             esbuild принимает <code className='wraps'>--jsx=automatic --jsx-import-source=@reely/dommy</code>; Vite
             берёт обе настройки из <code>tsconfig.json</code>. JSX не обязателен: каждый тег — это ещё и функция, см.{' '}
@@ -67,9 +67,13 @@ export const ru: DocsText = {
             нажатие клавиши переписывает единственный текстовый узел счётчика, и больше ничего. <code>unmount()</code>{' '}
             убирает представление вместе со всеми привязками, которые оно создало.
           </p>
+          <p>
+            Поле ввода пишет через <code>message.set(text)</code>, кнопка лайка — через <code>likes.value += 1</code>:
+            оба способа записи в сигнал равноправны и свободно сочетаются.
+          </p>
           <h2>С пустого проекта Vite</h2>
           <Code
-            caption='Терминал'
+            caption='Терминал: новый проект'
             source={plain('npm create vite@latest my-app -- --template vanilla-ts\ncd my-app\nnpm i @reely/dommy')}
           />
           <p>
@@ -79,7 +83,7 @@ export const ru: DocsText = {
           </p>
           <h2>Включите предупреждения</h2>
           <Code
-            caption='main.tsx'
+            caption='main.tsx: предупреждения'
             source={plain(
               "import { defineDommyConfig } from '@reely/dommy';\nimport { scopedLogger } from '@reely/logger';\n\ndefineDommyConfig({ useLogger: true, logger: scopedLogger(), warnUnowned: true });"
             )}
