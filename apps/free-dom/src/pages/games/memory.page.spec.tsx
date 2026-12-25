@@ -133,6 +133,17 @@ describe('memory page', () => {
     expect(page.host.querySelectorAll('article pre')).toHaveLength(15);
   });
 
+  // inline code keeps to one line unless marked: this one is wider than a narrow phone
+  it.each(['en', 'ru'] as const)('lets the long snippet of the story wrap, in %s', async (lang) => {
+    chooseLocale(lang);
+    await textsLoaded();
+    const page = open();
+
+    const long = texts(page.host, 'article code').filter((code) => (code ?? '').length > 24);
+    expect(long).toContain('sort(() => Math.random() - 0.5)');
+    expect(texts(page.host, 'article code.wraps')).toEqual(long);
+  });
+
   it('keeps the best ten in localStorage, where a reload finds them', () => {
     localStorage.clear();
     const page = open();

@@ -161,7 +161,7 @@ const en = {
             </p>
             <Snippet file='memory.rules.ts' region='turn-card' />
             <p>
-              One more trap hides in the shuffle. The popular one-liner <code>sort(() =&gt; Math.random() - 0.5)</code>{' '}
+              One more trap hides in the shuffle. The popular one-liner <code className='wraps'>sort(() =&gt; Math.random() - 0.5)</code>{' '}
               looks fine, but some orders come up more often than others. <code>shuffled</code> uses the Fisher–Yates
               method instead: take a random card from those left, again and again, and every order is equally likely.
               The randomness comes in as a parameter, so a test can deal exactly the deck it wants.
