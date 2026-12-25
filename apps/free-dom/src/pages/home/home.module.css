@@ -196,14 +196,14 @@
   display: grid;
   margin: 0;
   padding: 0;
-  border-top: 4px solid var(--graphite);
+  border-top: 4px solid var(--ink);
   list-style: none;
 }
 
 .layer {
   display: grid;
   grid-template-columns: 7rem minmax(0, 1fr);
-  border-bottom: 2px solid var(--graphite);
+  border-bottom: 2px solid var(--ink);
 }
 
 /* The layer as a grid slot is posted: its number tall, the word small above it. */
@@ -249,7 +249,7 @@
   align-items: center;
   column-gap: 1.5rem;
   padding: 0.7rem 0.75rem;
-  color: var(--graphite);
+  color: var(--ink);
   text-decoration: none;
 }
 
@@ -322,6 +322,7 @@
 .plate:hover,
 .plate.pointed {
   background: var(--signal);
+  color: var(--graphite);
 }
 
 .plate:hover :is(.scope, .version, .sizeLabel, .uses),
@@ -331,7 +332,11 @@
 
 /* what the pointed row stands on, however deep: a signal wash */
 .plate.below {
-  background: color-mix(in srgb, var(--signal) 24%, var(--asphalt));
+  background: color-mix(in srgb, var(--signal) 24%, var(--ground));
+}
+
+.plate.below :is(.scope, .version, .sizeLabel, .uses) {
+  color: var(--ink);
 }
 
 .plate.dimmed {

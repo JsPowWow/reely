@@ -3,7 +3,7 @@
    stand in a column before the board, the code under the board. The page may cap the board with `--board`. */
 .game {
   container-type: inline-size;
-  color: var(--graphite);
+  color: var(--ink);
 }
 
 .table {
@@ -128,8 +128,8 @@
 
 /* The action a view is about: graphite, where the demo's other buttons are outlined. */
 .game .solid {
-  background: var(--graphite);
-  color: var(--asphalt);
+  background: var(--ink);
+  color: var(--ground);
 }
 
 .game .solid:not(:disabled):hover {
@@ -170,7 +170,7 @@
   border: 0;
   border-radius: 4px;
   background: transparent;
-  color: var(--graphite);
+  color: var(--ink);
   perspective: 40rem;
 }
 
@@ -211,8 +211,10 @@
 .back {
   display: grid;
   place-items: center;
+  /* on a dark panel the graphite plate needs an edge; on a light one the rule is the plate's own tone */
+  border: 1px solid light-dark(var(--graphite), var(--slate));
   background: repeating-conic-gradient(
-      color-mix(in srgb, var(--slate) 45%, var(--graphite)) 0 25%,
+      color-mix(in srgb, var(--tile-shine) 45%, var(--graphite)) 0 25%,
       var(--graphite) 0 50%
     )
     50% 50% / 25cqi 25cqi;
@@ -281,6 +283,7 @@
 .card[data-side='found'] .face {
   border-color: var(--signal);
   background: var(--signal);
+  color: var(--graphite);
 }
 
 .card[data-side='found'] .scope {
@@ -289,7 +292,7 @@
 
 /* A wrong pair waits to turn back as a failure plate. */
 .board[aria-busy='true'] .card[data-side='up'] .face {
-  outline: 1px solid var(--graphite);
+  outline: 1px solid var(--ink);
   outline-offset: -2px;
 }
 
@@ -319,7 +322,7 @@
   border: 1px solid var(--line);
   border-radius: 6px;
   background: var(--panel);
-  color: var(--graphite);
+  color: var(--ink);
 }
 
 .modal::backdrop {
@@ -347,6 +350,7 @@
   padding: 0.6rem 0.9rem;
   border-radius: 4px;
   background: var(--signal);
+  color: var(--graphite);
   font-family: var(--display);
   font-size: 2rem;
   font-weight: 800;
@@ -421,7 +425,7 @@
 }
 
 .results tr[aria-current='true'] td {
-  background: var(--asphalt);
+  background: var(--ground);
 }
 
 /* A place plate: square-edged, graphite, the leader's in signal. */
@@ -430,7 +434,7 @@
   place-items: center;
   width: 2.5rem;
   height: 2.25rem;
-  background: var(--graphite);
+  background: var(--plate);
   color: var(--asphalt);
   font-family: var(--display);
   font-size: 1.75rem;
@@ -467,7 +471,7 @@
 .codeToggle:hover,
 .code[open] > .codeToggle {
   border-bottom-color: var(--signal-ink);
-  color: var(--graphite);
+  color: var(--ink);
 }
 
 .code[open] > .codeToggle {
@@ -482,7 +486,7 @@
 .said code {
   padding: 0.05em 0.3em;
   border-radius: 3px;
-  background: var(--asphalt);
+  background: var(--ground);
   font-family: var(--mono);
   font-size: 0.85em;
 }

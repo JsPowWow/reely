@@ -18,11 +18,12 @@
 }
 
 .core {
-  fill: var(--graphite);
+  fill: var(--pane);
+  stroke: var(--pane-line);
 }
 
 .layer {
-  fill: var(--graphite);
+  fill: var(--ink);
   font: 700 15px var(--body);
 }
 
@@ -32,12 +33,12 @@
 }
 
 .code {
-  fill: var(--graphite);
+  fill: var(--ink);
   font: 400 14px var(--mono);
 }
 
 .phase {
-  fill: var(--graphite);
+  fill: var(--ink);
   font: 400 15px var(--mono);
 }
 
@@ -47,21 +48,21 @@
 }
 
 .onCoreCaption {
-  fill: var(--line);
+  fill: light-dark(var(--line), var(--pit-slate));
 }
 
 .edge {
   fill: none;
-  stroke: var(--graphite);
+  stroke: var(--ink);
   stroke-width: 1.5;
 }
 
 .head {
-  fill: var(--graphite);
+  fill: var(--ink);
 }
 
 .event {
-  fill: var(--graphite);
+  fill: var(--ink);
   font: 400 15px var(--mono);
 }
 

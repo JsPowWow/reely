@@ -33,7 +33,7 @@
 }
 
 .topicLink:hover {
-  color: var(--graphite);
+  color: var(--ink);
 }
 
 .topicLink[aria-current='page'] {
@@ -73,7 +73,7 @@
 .details > h2 {
   margin: 1.5rem 0 0;
   padding-top: 0.6rem;
-  border-top: 2px solid var(--graphite);
+  border-top: 2px solid var(--ink);
   font-family: var(--display);
   font-size: 2rem;
   font-weight: 800;
@@ -106,7 +106,7 @@
 }
 
 .details > :not(.live) a {
-  color: var(--graphite);
+  color: var(--ink);
   font-weight: 700;
   text-underline-offset: 0.2em;
 }

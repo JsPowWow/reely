@@ -13,5 +13,5 @@
 
 .copy:hover {
   border-bottom-color: var(--copy-hover-rule, var(--signal-ink));
-  color: var(--copy-hover-ink, var(--graphite));
+  color: var(--copy-hover-ink, var(--ink));
 }

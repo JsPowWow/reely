@@ -18,7 +18,7 @@
 }
 
 .waiting {
-  stroke: var(--graphite);
+  stroke: var(--ink);
   stroke-width: 2;
 }
 
@@ -28,23 +28,28 @@
 }
 
 .state {
-  fill: var(--graphite);
+  fill: var(--ink);
   font: 400 16px var(--mono);
   text-anchor: middle;
 }
 
+/* the name on a posted plate is ink on signal */
+.posted + .state {
+  fill: var(--graphite);
+}
+
 .edge {
   fill: none;
-  stroke: var(--graphite);
+  stroke: var(--ink);
   stroke-width: 1.5;
 }
 
 .head {
-  fill: var(--graphite);
+  fill: var(--ink);
 }
 
 .event {
-  fill: var(--graphite);
+  fill: var(--ink);
   font: 400 15px var(--mono);
 }
 

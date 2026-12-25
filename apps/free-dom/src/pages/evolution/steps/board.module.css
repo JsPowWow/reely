@@ -23,7 +23,7 @@
 }
 
 .scroller:focus-visible {
-  outline: 3px solid var(--graphite);
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
 
@@ -46,7 +46,7 @@
   display: grid;
   place-items: center;
   padding: 0.3rem 0;
-  background: var(--graphite);
+  background: var(--plate);
   color: var(--asphalt);
   font-family: var(--display);
   font-size: 1.25rem;
@@ -80,28 +80,28 @@
 
 .controls button {
   padding: 0.5rem 0.9rem;
-  border: 1px solid var(--graphite);
+  border: 1px solid var(--ink);
   border-radius: 4px;
   background: transparent;
-  color: var(--graphite);
+  color: var(--ink);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
 }
 
 .controls button:hover {
-  background: var(--graphite);
-  color: var(--asphalt);
+  background: var(--ink);
+  color: var(--ground);
 }
 
 .controls button:focus-visible,
 .controls input:focus-visible {
-  outline: 3px solid var(--graphite);
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
 
 .controls input {
-  accent-color: var(--graphite);
+  accent-color: var(--ink);
 }
 
 .status {

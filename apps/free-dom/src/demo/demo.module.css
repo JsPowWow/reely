@@ -12,18 +12,18 @@
 /* Buttons in every demo; `:where` keeps this weaker than any rule a demo writes for its own. */
 .stage :where(button) {
   padding: 0.5rem 0.9rem;
-  border: 1px solid var(--graphite);
+  border: 1px solid var(--ink);
   border-radius: 4px;
   background: transparent;
-  color: var(--graphite);
+  color: var(--ink);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
 }
 
 .stage :where(button):not(:disabled):hover {
-  background: var(--graphite);
-  color: var(--asphalt);
+  background: var(--ink);
+  color: var(--ground);
 }
 
 .stage :where(button):disabled {
@@ -99,9 +99,9 @@
 
 /* a count still at zero is quiet: a pale tile with a slate digit, dark once something is written */
 .board [data-zero='true'] dd {
-  --flap-top: var(--asphalt);
+  --flap-top: var(--ground);
   --flap-hinge: var(--line);
-  --flap-bottom: var(--asphalt);
+  --flap-bottom: var(--ground);
   color: var(--slate);
 }
 
@@ -129,7 +129,7 @@
 
 /* a moved node is no new node: a hollow pip in graphite */
 .readoutMove dt::before {
-  border: 2px solid var(--graphite);
+  border: 2px solid var(--ink);
   background: transparent;
 }
 
@@ -148,7 +148,7 @@
 }
 
 .readoutMove .delta {
-  color: var(--graphite);
+  color: var(--ink);
 }
 
 .readoutNode .delta {
@@ -217,18 +217,19 @@
   margin: 0;
   padding: 1.25rem 0;
   overflow-x: auto;
+  border: 1px solid var(--pane-line);
   border-radius: 6px;
   /* scroll shadows: a light edge shows where a long line runs on, and goes once it is scrolled to */
-  background: linear-gradient(to right, var(--graphite) 30%, transparent) left / 2.5rem 100% no-repeat local,
-    linear-gradient(to left, var(--graphite) 30%, transparent) right / 2.5rem 100% no-repeat local,
+  background: linear-gradient(to right, var(--pane) 30%, transparent) left / 2.5rem 100% no-repeat local,
+    linear-gradient(to left, var(--pane) 30%, transparent) right / 2.5rem 100% no-repeat local,
     linear-gradient(to right, rgb(228 231 235 / 0.28), transparent) left / 1rem 100% no-repeat scroll,
-    linear-gradient(to left, rgb(228 231 235 / 0.28), transparent) right / 1rem 100% no-repeat scroll, var(--graphite);
+    linear-gradient(to left, rgb(228 231 235 / 0.28), transparent) right / 1rem 100% no-repeat scroll, var(--pane);
   color: var(--code-text);
   font-family: var(--mono);
   font-size: 0.8125rem;
   line-height: 1.6;
   white-space: pre;
-  scrollbar-color: var(--slate) var(--graphite);
+  scrollbar-color: var(--slate) var(--pane);
   scrollbar-width: thin;
 }
 
@@ -288,7 +289,7 @@
 .disclosure:hover,
 .disclosure[aria-expanded='true'] {
   border-bottom-color: var(--signal-ink);
-  color: var(--graphite);
+  color: var(--ink);
 }
 
 /* the lines that made the element pointed at, or just changed */
@@ -331,7 +332,7 @@
   right: 0;
   left: 0;
   padding: 0.125rem 1.25rem;
-  background: var(--graphite);
+  background: var(--pane);
   color: var(--code-text);
   font-family: var(--mono);
   font-size: 0.8125rem;
@@ -457,7 +458,8 @@
 /* On a pit band the meter takes the band's tones: no white panel, light ink, its tiles a step above the pit. */
 .pit {
   --panel: var(--pit);
-  --graphite: var(--asphalt);
+  --ink: var(--asphalt);
+  --ground: var(--pit);
   --slate: var(--pit-slate);
   --line: var(--pit-line);
   --signal-ink: var(--signal);

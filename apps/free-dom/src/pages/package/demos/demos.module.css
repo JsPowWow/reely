@@ -20,6 +20,7 @@
 
 .screens [data-lead='true'] {
   background: var(--signal);
+  color: var(--graphite);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -37,7 +38,7 @@
 }
 
 .screens [data-status='done'] {
-  border-color: var(--graphite);
+  border-color: var(--ink);
 }
 
 .ticker {
@@ -54,7 +55,7 @@
   min-width: 2.25rem;
   padding: 0.3rem 0.6rem;
   border-radius: 4px;
-  background: var(--graphite);
+  background: var(--plate);
   color: var(--asphalt);
   font-family: var(--display);
   font-size: 1.25rem;
@@ -74,7 +75,7 @@
   width: 2.25rem;
   height: 2.25rem;
   border-radius: 50%;
-  background: var(--slate);
+  background: var(--tile-shine);
 }
 
 .lights [data-lit='true'] {

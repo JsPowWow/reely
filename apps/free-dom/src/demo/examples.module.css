@@ -19,10 +19,10 @@
 /* The one filled button of a demo: the action it is about. */
 .solid {
   padding: 0.75rem 1.25rem;
-  border: 1px solid var(--graphite);
+  border: 1px solid var(--ink);
   border-radius: 4px;
-  background: var(--graphite);
-  color: var(--asphalt);
+  background: var(--ink);
+  color: var(--ground);
   font-family: var(--display);
   font-size: 1.5rem;
   font-weight: 800;
@@ -48,7 +48,7 @@
   border: 1px solid var(--slate);
   border-radius: 4px;
   background: var(--panel);
-  color: var(--graphite);
+  color: var(--ink);
   font: inherit;
   font-weight: 400;
 }
@@ -64,6 +64,7 @@
   padding: 0.6rem 0.9rem;
   border-radius: 4px;
   background: var(--signal);
+  color: var(--graphite);
   font-family: var(--display);
   font-size: 2rem;
   font-weight: 800;
@@ -107,7 +108,7 @@
   display: block;
   padding: 0.3rem 0.55rem;
   border-radius: 3px;
-  background: var(--graphite);
+  background: var(--pane);
   color: var(--code-text);
   font-family: var(--mono);
   font-size: 0.9375rem;
