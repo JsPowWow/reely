@@ -25,6 +25,7 @@ const en = {
   },
   board: {
     madeWith: 'The board is made with',
+    source: 'The board’s source on GitHub',
     parts: {
       signals: 'the race in one signal, the standings computed from it',
       dommy: 'the rows, kept by key and moved when a car passes',

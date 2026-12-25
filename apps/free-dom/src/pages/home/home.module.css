@@ -29,7 +29,12 @@
   outline-offset: 3px;
 }
 
-.creditList a {
+.boardSource {
+  display: inline-block;
+  margin-top: 0.5rem;
+}
+
+.credits a {
   padding-block: 3px;
   color: var(--asphalt);
   font-weight: 700;
