@@ -6,11 +6,11 @@ import { sitePaths } from '../../site/site.paths';
 import { siteText } from '../../site/site.text';
 import { LikeButton } from '../docs/demos/like.button';
 import { StartSnippet } from '../package/start.snippet';
-import { DommyCompare } from './dommy.compare';
 import { Example } from './dommy.example';
 import { dommyExamples } from './dommy.examples';
 import { DommyHeader } from './dommy.header';
 import { DommyNumbers } from './dommy.numbers';
+import { DommyStatus } from './dommy.status';
 import { dommyText } from './dommy.text';
 
 import css from './dommy.module.css';
@@ -51,9 +51,6 @@ export const DommyPage = (): Node => {
               <a className={band.link} href={sitePaths.dommyApi}>
                 {() => siteText().reference.link}
               </a>
-              <a className={band.link} href='#compare'>
-                {() => dommyText().compare.link}
-              </a>
             </div>
             <p className={band.builtWith}>{() => dommyText().builtWith}</p>
           </div>
@@ -64,7 +61,7 @@ export const DommyPage = (): Node => {
             {index === 0 && <StartSnippet name='dommy' />}
           </>
         ))}
-        <DommyCompare />
+        <DommyStatus />
         <DommyNumbers />
       </main>
     </>

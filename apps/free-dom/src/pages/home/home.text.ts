@@ -15,7 +15,7 @@ const en = {
   lead: (jsxApp: string): string =>
     `@reely/dommy updates only the text or attribute a signal is bound to. No virtual DOM, no compiler plugin: typed JSX or plain functions, no third-party dependencies, ${jsxApp} gzip for a JSX app.`,
   seeDommy: 'See @reely/dommy',
-  compare: 'Compare with React, Solid and Lit',
+  gettingStarted: 'Getting started',
   allPackages: 'All packages',
   facts: {
     jsxApp: 'a JSX app with For, Show and mount, gzipped',

@@ -32,11 +32,11 @@ describe('HomePage', () => {
     expect(document.title).toBe('reely: small TypeScript packages, no dependencies');
   });
 
-  it('leads to dommy, to how it compares and to the packages, with what the build measured', () => {
+  it('leads to dommy, to its first docs page and to the packages, with what the build measured', () => {
     const facts = Array.from(host.querySelectorAll(`main .${band.facts} dd`), (fact) => fact.textContent);
 
     expect(host.querySelector('main a[href="/dommy"]')?.textContent).toBe('See @reely/dommy');
-    expect(host.querySelector('main a[href="/dommy#compare"]')?.textContent).toBe('Compare with React, Solid and Lit');
+    expect(host.querySelector('main a[href="/dommy/docs/getting-started"]')?.textContent).toBe('Getting started');
     expect(host.querySelector('a[href="#packages"]')?.textContent).toBe('All packages');
     expect(facts).toEqual([measured.jsxApp, '0', '13']);
   });

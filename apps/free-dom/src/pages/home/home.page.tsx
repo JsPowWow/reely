@@ -10,7 +10,7 @@ import { packagesText } from '../../site/packages.text';
 import { showHead } from '../../site/page.head';
 import { SiteHeader } from '../../site/site.header';
 import { sitePackages } from '../../site/site.packages';
-import { packageHref, sitePaths } from '../../site/site.paths';
+import { docHref, packageHref, sitePaths } from '../../site/site.paths';
 import { boardPackages, homeText } from './home.text';
 import { Scoreboard } from './scoreboard/scoreboard';
 
@@ -123,8 +123,8 @@ export const HomePage = (): Node => {
             <a className={band.primary} href={sitePaths.dommy}>
               {() => homeText().seeDommy}
             </a>
-            <a className={band.link} href={`${sitePaths.dommy}#compare`}>
-              {() => homeText().compare}
+            <a className={band.link} href={docHref('getting-started')}>
+              {() => homeText().gettingStarted}
             </a>
             <a className={band.link} href='#packages'>
               {() => homeText().allPackages}

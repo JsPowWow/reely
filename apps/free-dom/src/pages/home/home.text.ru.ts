@@ -8,7 +8,7 @@ export const ru: HomeText = {
   lead: (jsxApp) =>
     `@reely/dommy меняет только тот текст или атрибут, к которому привязан сигнал. Без виртуального DOM и плагинов компилятора: типизированный JSX или обычные функции, без сторонних зависимостей, JSX-приложение — ${jsxApp} после gzip.`,
   seeDommy: 'Открыть @reely/dommy',
-  compare: 'Сравнить с React, Solid и Lit',
+  gettingStarted: 'Начало работы',
   allPackages: 'Все пакеты',
   facts: {
     jsxApp: 'JSX-приложение с For, Show и mount, gzip',
