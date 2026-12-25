@@ -55,6 +55,7 @@
 /* The details read as prose: one measure, headings closer to what they head than to what came before. */
 .details {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
 }
 
@@ -86,6 +87,7 @@
 
 .details > ul {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.5rem;
   padding-left: 1.25rem;
 }
@@ -191,5 +193,13 @@
   .topicLink[aria-current='page'] {
     border: 2px solid var(--graphite);
     background: var(--signal);
+  }
+}
+
+/* The narrowest phones are shorter than some snippets: there a snippet breaks rather than push the page sideways. */
+@media (max-width: 24em) {
+  .details :not(pre) > code {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }
