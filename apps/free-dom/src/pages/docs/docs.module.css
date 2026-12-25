@@ -155,12 +155,24 @@
   text-align: right;
 }
 
-/* Phones: each group's topics wrap as plates, so the whole map fits above the page. */
-@media (max-width: 45em) {
+/* A finger needs a row it can hit. */
+@media (pointer: coarse) {
+  .topicLink {
+    display: grid;
+    box-sizing: border-box;
+    align-content: center;
+    min-height: 2.75rem;
+  }
+}
+
+/* Phones and tablets held upright: the rail folds, and each group's topics wrap as plates, so the whole map fits
+   above the page. */
+@media (max-width: 60em) {
   .foldToggle {
     display: list-item;
-    padding: 0.6rem 0;
+    padding: 0.625rem 0;
     font-weight: 700;
+    line-height: 1.5rem;
     cursor: pointer;
   }
 

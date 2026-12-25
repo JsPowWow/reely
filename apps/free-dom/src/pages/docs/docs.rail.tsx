@@ -3,6 +3,7 @@ import { isNil } from '@reely/utils';
 
 import { Localized } from '../../i18n/localized.view';
 import guide from '../../site/guide.module.css';
+import { revealCurrent } from '../../site/rail.reveal';
 import { docHref, sitePaths } from '../../site/site.paths';
 import { docsText } from './docs.text';
 import { docGroups, docTopics } from './docs.topics';
@@ -13,12 +14,15 @@ import type { DocTopic } from './docs.topics';
 
 export const titleOf = (topic: DocTopic): string => docsText().topics[topic.slug].title;
 
-/** The docs topics by group, `topic` marked; on a phone they wait in a disclosure, so the page has the screen. */
+/**
+ * The docs topics by group, `topic` marked; on a phone or a tablet held upright they wait in a disclosure, so the
+ * page has the screen.
+ */
 export const DocsRail = ({ topic }: { topic?: DocTopic }): Node => {
-  const phone = media('(max-width: 45em)');
-  return (
+  const narrow = media('(max-width: 60em)');
+  return revealCurrent(
     <nav className={guide.rail} aria={{ ariaLabel: () => docsText().railLabel }}>
-      <details className={css.fold} open={() => !phone.value}>
+      <details className={css.fold} open={() => !narrow.value}>
         <summary className={css.foldToggle}>
           {() => (isNil(topic) ? docsText().home : docsText().railSummary(titleOf(topic)))}
         </summary>

@@ -7,6 +7,7 @@ import { Localized } from '../../i18n/localized.view';
 import css from '../../site/guide.module.css';
 import { showHead } from '../../site/page.head';
 import { Pager } from '../../site/pager';
+import { revealCurrent } from '../../site/rail.reveal';
 import { sitePaths, stepHref } from '../../site/site.paths';
 import { siteText } from '../../site/site.text';
 import { DommyHeader } from '../dommy/dommy.header';
@@ -52,28 +53,30 @@ export const EvolutionPage = ({ slug }: { slug?: string }): Node => {
     <>
       <DommyHeader current='evolution' />
       <div className={css.guide}>
-        <nav className={css.rail} aria={{ ariaLabel: () => evolutionText().railLabel }}>
-          <a className={css.home} href={sitePaths.evolution}>
-            {() => evolutionText().home}
-          </a>
-          <ol className={css.steps}>
-            {evolutionSteps.map((item, itemIndex) => (
-              <li>
-                <a
-                  className={css.stepLink}
-                  href={stepHref(item.slug)}
-                  aria={itemIndex === index ? { ariaCurrent: 'step' } : {}}
-                >
-                  <span className={css.stepNumber}>{itemIndex + 1}</span>
-                  <span className={css.stepTitle}>{() => titleOf(item)}</span>
-                </a>
-              </li>
-            ))}
-          </ol>
-          <p className={css.keys}>
-            <Localized view={() => evolutionText().Keys} />
-          </p>
-        </nav>
+        {revealCurrent(
+          <nav className={css.rail} aria={{ ariaLabel: () => evolutionText().railLabel }}>
+            <a className={css.home} href={sitePaths.evolution}>
+              {() => evolutionText().home}
+            </a>
+            <ol className={css.steps}>
+              {evolutionSteps.map((item, itemIndex) => (
+                <li>
+                  <a
+                    className={css.stepLink}
+                    href={stepHref(item.slug)}
+                    aria={itemIndex === index ? { ariaCurrent: 'step' } : {}}
+                  >
+                    <span className={css.stepNumber}>{itemIndex + 1}</span>
+                    <span className={css.stepTitle}>{() => titleOf(item)}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+            <p className={css.keys}>
+              <Localized view={() => evolutionText().Keys} />
+            </p>
+          </nav>
+        )}
         <main id='main' className={css.main}>
           {isNil(step) ? (
             <header className={css.missing}>

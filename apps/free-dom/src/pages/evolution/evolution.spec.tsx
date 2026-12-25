@@ -268,6 +268,18 @@ describe('evolution', () => {
       return host;
     };
 
+    it('scrolls the rail to a current step that starts below the screen', () => {
+      vi.useFakeTimers();
+      vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 2000, 200, 44));
+      const page = renderPage(evolutionSteps.at(-1)?.slug);
+
+      vi.advanceTimersByTime(0);
+
+      expect(page.querySelector('nav [aria-current="step"]')?.closest('nav')?.scrollTop).toBeGreaterThan(0);
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+    });
+
     it('shows the first step by default and marks it as current', () => {
       const page = renderPage();
 

@@ -47,13 +47,13 @@ describe('docs', () => {
     expect(new Set(slugs).size).toBe(slugs.length);
   });
 
-  describe('the rail on a phone', () => {
-    const phoneQuery = '(max-width: 45em)';
-    let phone = new EventTarget();
+  describe('the rail on a phone or a tablet held upright', () => {
+    const narrowQuery = '(max-width: 60em)';
+    let screen = new EventTarget();
     const widthMatches = (matches: boolean): void => {
-      phone = new EventTarget();
+      screen = new EventTarget();
       vi.stubGlobal('matchMedia', (query: string) =>
-        Object.assign(query === phoneQuery ? phone : new EventTarget(), { matches: query === phoneQuery && matches })
+        Object.assign(query === narrowQuery ? screen : new EventTarget(), { matches: query === narrowQuery && matches })
       );
     };
     const rail = (page: Element): [boolean | undefined, string | null | undefined] => {
@@ -87,10 +87,24 @@ describe('docs', () => {
       const page = renderPage('lists');
       const wide = rail(page)[0];
 
-      phone.dispatchEvent(Object.assign(new Event('change'), { matches: true }));
+      screen.dispatchEvent(Object.assign(new Event('change'), { matches: true }));
 
       expect([wide, rail(page)[0]]).toEqual([true, false]);
     });
+  });
+
+  it('scrolls the rail to a current topic that starts below the screen', () => {
+    vi.useFakeTimers();
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 2000, 200, 44));
+    const host = document.body.appendChild(document.createElement('div'));
+    disposers.push(mount(host, () => <DocsPage slug='performance' />));
+
+    vi.advanceTimersByTime(0);
+
+    expect(host.querySelector('nav a[href="/dommy/docs/performance"]')?.closest('nav')?.scrollTop).toBeGreaterThan(0);
+    host.remove();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   describe('DocsPage', () => {
