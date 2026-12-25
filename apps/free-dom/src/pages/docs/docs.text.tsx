@@ -387,7 +387,7 @@ const en = {
     },
     async: {
       title: 'Async',
-      lead: 'Await shows the fallback while a promise is pending, then its result or its error. Give it a getter and it loads again when a signal it reads changes; only the latest promise ever renders. Press Refresh the rate: Asking the bank… stays until the answer comes, a little under a second later.',
+      lead: 'Await shows the fallback while a promise is pending, then its result or its error. Give it a getter and it loads again when a signal it reads changes; only the latest promise ever renders. Press Refresh the rate: Asking the bank… stays until the answer comes, a little under a second later. Tick Keep the last rate while refreshing to see reload="keep": the old rate stays up until the new one replaces it.',
       Details: (): Node => (
         <>
           <h2>The props</h2>
