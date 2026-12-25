@@ -92,7 +92,11 @@ const PackagePlate = ({ name, pointed }: { name: SitePackage; pointed: Signal<Si
   );
 };
 
-export const homeHead = (): PageHead => ({ title: homeText().documentTitle, description: homeText().description });
+export const homeHead = (): PageHead => ({
+  title: homeText().documentTitle,
+  description: homeText().description,
+  canonical: sitePaths.home,
+});
 
 export const HomePage = (): Node => {
   const pointed = signal<SitePackage | null>(null);

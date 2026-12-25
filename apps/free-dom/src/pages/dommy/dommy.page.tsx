@@ -17,7 +17,11 @@ import css from './dommy.module.css';
 
 import type { PageHead } from '../../site/head.html';
 
-export const dommyHead = (): PageHead => ({ title: dommyText().documentTitle, description: dommyText().pitch });
+export const dommyHead = (): PageHead => ({
+  title: dommyText().documentTitle,
+  description: dommyText().pitch,
+  canonical: sitePaths.dommy,
+});
 
 export const DommyPage = (): Node => {
   showHead(dommyHead);

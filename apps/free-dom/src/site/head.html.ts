@@ -1,15 +1,38 @@
+import type { Locale } from '../i18n/locale';
+
 /** A page's words: the tab's title and the description a search result or a link preview shows. */
 export interface PageHead {
   readonly title: string;
   readonly description: string;
+  /** The path search engines index this page under; a page without one, the not-found page, names no address. */
+  readonly canonical?: string;
 }
 
 /** A page's head as it stands in its HTML file, before any script runs. */
 export interface StaticHead extends PageHead {
-  readonly lang: string;
-  /** The page's own address; a page without one, the not-found page, names none. */
-  readonly url?: string;
+  readonly lang: Locale;
 }
+
+/** How a link preview names each language. */
+export const ogLocales: Readonly<Record<Locale, string>> = { en: 'en_US', ru: 'ru_RU' };
+
+/** A page's address in its language, and the address of the page in each language (`x-default` for any other). */
+export const addressesOf = (
+  canonical: string,
+  lang: Locale,
+  origin: string
+): { url: string; alternates: readonly (readonly [string, string])[] } => {
+  const en = `${origin}${canonical}`;
+  const ru = `${en}?lang=ru`;
+  return {
+    url: lang === 'ru' ? ru : en,
+    alternates: [
+      ['en', en],
+      ['ru', ru],
+      ['x-default', en],
+    ],
+  };
+};
 
 const entities: Readonly<Record<string, string>> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 
@@ -25,8 +48,8 @@ const fill = (html: string, place: RegExp, text: string, tag: string): string =>
 
 const metaContent = (key: string): RegExp => new RegExp(`(<meta\\s+(?:name|property)="${key}"\\s+content=")[^"]*(")`);
 
-/** `html` with the page's own head: its title, description and language, and its address when it has one. */
-export const withHead = (html: string, { title, description, lang, url }: StaticHead): string => {
+/** `html` with the page's own head: its title, description and language, and its addresses when it has them. */
+export const withHead = (html: string, { title, description, lang, canonical }: StaticHead, origin: string): string => {
   const filled = (
     [
       [/(<html lang=")[^"]*(")/, lang, '<html lang>'],
@@ -34,15 +57,20 @@ export const withHead = (html: string, { title, description, lang, url }: Static
       [metaContent('description'), description, 'description'],
       [metaContent('og:title'), title, 'og:title'],
       [metaContent('og:description'), description, 'og:description'],
+      [metaContent('og:locale'), ogLocales[lang], 'og:locale'],
     ] as const
   ).reduce((made, [place, text, tag]) => fill(made, place, escaped(text), tag), html);
 
-  if (!url) {
+  if (!canonical) {
     return filled;
   }
-  const address = escaped(url);
-  const links = `  <meta property="og:url" content="${address}" />\n    <link rel="canonical" href="${address}" />\n  </head>`;
-  return filled.replace('</head>', () => links);
+  const { url, alternates } = addressesOf(canonical, lang, origin);
+  const links = [
+    `<meta property="og:url" content="${escaped(url)}" />`,
+    `<link rel="canonical" href="${escaped(url)}" />`,
+    ...alternates.map(([hreflang, href]) => `<link rel="alternate" hreflang="${hreflang}" href="${escaped(href)}" />`),
+  ];
+  return filled.replace('</head>', () => `  ${links.join('\n    ')}\n  </head>`);
 };
 
 /** The heads of every page and of the not-found page, in one language. */
@@ -65,13 +93,13 @@ export const headFiles = (
 ): { pages: Record<string, string>; redirects: string } => {
   const english = en.pages.map(({ path, ...head }): [string, string] => [
     fileOf(path),
-    withHead(template, { ...head, lang: 'en', url: `${origin}${path}` }),
+    withHead(template, { ...head, lang: 'en' }, origin),
   ]);
   const russian = ru.pages.map(({ path, ...head }): [string, string] => [
     `ru/${fileOf(path)}`,
-    withHead(template, { ...head, lang: 'ru', url: `${origin}${path}?lang=ru` }),
+    withHead(template, { ...head, lang: 'ru' }, origin),
   ]);
-  const missing: [string, string] = ['404.html', withHead(template, { ...en.notFound, lang: 'en' })];
+  const missing: [string, string] = ['404.html', withHead(template, { ...en.notFound, lang: 'en' }, origin)];
   return {
     pages: Object.fromEntries([...english, ...russian, missing]),
     redirects: ru.pages.map(({ path }) => `${path}  lang=ru  /ru/${fileOf(path)}  200!\n`).join(''),

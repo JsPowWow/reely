@@ -47,6 +47,7 @@ const Example = ({ example, children }: { example: PackageExample; children?: Re
 export const packageHead = (name: PagedPackage): PageHead => ({
   title: `@reely/${name} | reely`,
   description: packagesText().why[name],
+  canonical: packageHref(name),
 });
 
 /** A package's page: what it is for, how to install it, its measured facts, its live examples and its API. */
