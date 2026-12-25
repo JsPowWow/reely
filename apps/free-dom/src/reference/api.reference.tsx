@@ -1,6 +1,7 @@
 import { computed, signal } from '@reely/dommy';
 
 import { siteText } from '../site/site.text';
+import { absentIdeaOf } from './reference.absent';
 import { valueGroups } from './reference.groups';
 import { references } from './references';
 
@@ -104,7 +105,15 @@ const TagFactories = ({
   </article>
 );
 
-const Filter = ({ query, shown, total }: { query: { value: string }; shown: () => number; total: number }): Node => (
+interface FilterProps {
+  query: { value: string };
+  shown: () => number;
+  total: number;
+  /** Answers a query for what dommy names otherwise or leaves out, when nothing matches. */
+  answersAbsent: boolean;
+}
+
+const Filter = ({ query, shown, total, answersAbsent }: FilterProps): Node => (
   <div className={css.filter}>
     <label htmlFor={filterId}>{() => siteText().reference.filter}</label>
     <input
@@ -126,6 +135,14 @@ const Filter = ({ query, shown, total }: { query: { value: string }; shown: () =
         shown() === 0 ? siteText().reference.nothing(query.value.trim()) : siteText().reference.shown(shown(), total)
       }
     </p>
+    {answersAbsent && (
+      <p role='status' className={css.absent} data-absent=''>
+        {() => {
+          const idea = shown() === 0 ? absentIdeaOf(query.value) : undefined;
+          return idea === undefined ? '' : siteText().reference.absent[idea];
+        }}
+      </p>
+    )}
   </div>
 );
 
@@ -158,7 +175,9 @@ export const ApiReference = ({ name, page = false }: { name: SitePackage; page?:
         </Title>
         <p className={exampleCss.claim}>{() => siteText().reference.note}</p>
       </header>
-      {entries.length >= filterFrom && <Filter query={query} shown={() => countOf(entries)} total={entries.length} />}
+      {entries.length >= filterFrom && (
+        <Filter query={query} shown={() => countOf(entries)} total={entries.length} answersAbsent={name === 'dommy'} />
+      )}
       <nav
         className={css.index}
         aria={{ ariaLabel: () => siteText().reference.index }}

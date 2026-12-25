@@ -1,5 +1,7 @@
 import { localized } from '../i18n/localized';
 
+import type { AbsentIdea } from '../reference/reference.absent';
+
 const en = {
   nav: { label: 'Site', packages: 'Packages', games: 'Games', labs: 'Labs' },
   dommyNav: { overview: 'Overview', docs: 'Docs', evolution: 'Evolution', api: 'API' },
@@ -25,6 +27,21 @@ const en = {
     filter: 'Filter by name',
     shown: (count: number, total: number): string => `Showing ${count} of ${total}`,
     nothing: (query: string): string => `Nothing matches “${query}”`,
+    absent: {
+      context:
+        'dommy has no context: pass what a component needs as a prop, or import the module that holds its signal.',
+      store: 'No store: a signal of an object, or a module of signals with the functions that write them.',
+      portal: 'No portal: onCleanup(mount(layer, () => <Toast />)) in a component renders elsewhere and goes with it.',
+      boundary: 'No error boundary: Await and Router take a catch view; a binding that throws keeps what it showed.',
+      server: 'No server rendering: dommy renders in the browser.',
+      suspense:
+        'Suspense is Await: a promise, a fallback and a catch view; a lazy page is a route that returns import().',
+      state: 'useState and createSignal are signal.',
+      effect: 'useEffect and createEffect are effect; a cleanup goes to onCleanup.',
+      memo: 'useMemo and createMemo are computed.',
+      index: 'Index is For over the positions: each={() => cells.value.map((_cell, at) => at)}.',
+      switch: 'Switch and Match are Keyed over the case, or nested Show.',
+    } satisfies Record<AbsentIdea, string>,
     groups: {
       values: 'Functions and values',
       elements: 'Elements',

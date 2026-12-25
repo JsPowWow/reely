@@ -34,6 +34,17 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* what dommy names otherwise, under a query that found nothing */
+.absent {
+  grid-column: 1 / -1;
+  max-width: 60ch;
+  margin: 0;
+}
+
+.absent:empty {
+  display: none;
+}
+
 /* The index: every value a link to its entry, a row per group. */
 .index {
   display: grid;
