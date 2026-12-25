@@ -1,4 +1,4 @@
-/* Trackers, crews: a name and what it shows, one per row. */
+/* Trackers, crews, standings: a name and what it shows, one per row. */
 .screens {
   display: grid;
   gap: 0.35rem;
@@ -14,6 +14,18 @@
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--line);
   border-radius: 4px;
+  /* opaque, so rows sliding past each other do not show through */
+  background: var(--panel);
+}
+
+.screens [data-lead='true'] {
+  background: var(--signal);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .screens li {
+    transition: background-color 200ms ease-out;
+  }
 }
 
 .screens output {

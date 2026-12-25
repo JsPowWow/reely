@@ -54,7 +54,7 @@ const packages: Record<string, Record<string, string>> = {
     'files.browser.tsx': "'/drive/*path'",
     'issues.board.tsx': "query.get('state')",
   },
-  'dommy-kit': { 'reader.settings.tsx': 'persisted<' },
+  'dommy-kit': { 'reader.settings.tsx': 'persisted<', 'live.standings.tsx': 'throttled(' },
   emitter: { 'app.notices.tsx': 'new EventEmitter' },
   queue: { 'pit.crews.tsx': 'new AsyncQueue' },
   'state-machine': { 'start.lights.tsx': 'createStateMachine<' },
