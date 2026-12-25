@@ -28,37 +28,18 @@
   color: var(--asphalt);
 }
 
-/* The wordmark is posted as the board posts a name: one split-flap tile a letter, standing still. */
+/* The logo: "reely" posted on split-flap tiles, the first lit. */
 .wordmark {
-  display: inline-flex;
+  display: flex;
   align-self: center;
-  gap: 2px;
-  color: var(--asphalt);
-  font-family: var(--display);
-  font-size: 1.5rem;
-  font-weight: 800;
-  line-height: 1;
+  padding-block: 0.4rem;
   text-decoration: none;
 }
 
-.letter {
-  display: grid;
-  place-items: center;
-  width: 1.15em;
-  height: 1.55em;
-  border-radius: 2px;
-  background: linear-gradient(var(--pit-raised) 0 calc(50% - 0.5px), var(--pit) 0 calc(50% + 0.5px), color-mix(in srgb, var(--pit-raised) 70%, var(--pit)) 0);
-  text-transform: uppercase;
-}
-
-/* the last tile is lit: the name is posted */
-.letter:last-child {
-  background: linear-gradient(var(--signal) 0 calc(50% - 0.5px), color-mix(in srgb, var(--signal) 70%, black) 0 calc(50% + 0.5px), var(--signal) 0);
-  color: var(--pit);
-}
-
-.wordmark:hover .letter:not(:last-child) {
-  background: linear-gradient(var(--pit-line) 0 calc(50% - 0.5px), var(--pit) 0 calc(50% + 0.5px), var(--pit-raised) 0);
+.logo {
+  display: block;
+  width: auto;
+  height: 2.25rem;
 }
 
 .nav {
@@ -200,8 +181,8 @@
     margin-left: auto;
   }
 
-  .wordmark {
-    font-size: 1.25rem;
+  .logo {
+    height: 1.875rem;
   }
 
   .language {
