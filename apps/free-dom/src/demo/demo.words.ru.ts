@@ -41,6 +41,7 @@ export const ru = {
   'Asking the bank…': 'Спрашиваем банк…',
   'The bank timed out. Refresh again.': 'Банк не ответил вовремя. Обновите ещё раз.',
   'Refresh the rate': 'Обновить курс',
+  'Keep the last rate while refreshing': 'Держать прежний курс при обновлении',
   'Mount a stopwatch': 'Смонтировать секундомер',
   'Stop and unmount': 'Остановить и размонтировать',
   'Timers running:': 'Работает таймеров:',

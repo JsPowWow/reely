@@ -309,6 +309,27 @@ describe('docs', () => {
       expect(host.querySelectorAll('p')).toHaveLength(1);
       dispose();
     });
+
+    it('keeps the last rate up while it refreshes, once asked to', async () => {
+      const host = document.createElement('div');
+      const dispose = mount(host, () => <ExchangeRate />);
+
+      clickButton(host, 'Refresh the rate');
+      await vi.advanceTimersByTimeAsync(quoteDelay);
+      const keep = host.querySelector<HTMLInputElement>('input[type="checkbox"]');
+      if (keep) {
+        keep.checked = true;
+        keep.dispatchEvent(new Event('change'));
+      }
+      await vi.advanceTimersByTimeAsync(quoteDelay);
+      clickButton(host, 'Refresh the rate');
+      const refreshing = shown(host);
+      await vi.advanceTimersByTimeAsync(quoteDelay);
+
+      expect(refreshing).toBe('1 EUR = 1.084 USD');
+      expect(shown(host)).toBe('1 EUR = 1.086 USD');
+      dispose();
+    });
   });
 
   describe('demo "lifecycle"', () => {
