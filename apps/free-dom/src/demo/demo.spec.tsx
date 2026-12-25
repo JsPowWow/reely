@@ -209,6 +209,16 @@ describe('demo', () => {
   });
 
   describe('SourceView', () => {
+    // one snippet may be listed twice on a page: as landmarks the two would be told apart by nothing
+    it('names a listing a keyboard can scroll, without making it a landmark', () => {
+      const view = SourceView({ source: [], caption: 'main.ts' });
+      const listing = view.querySelector('pre');
+
+      expect(listing?.getAttribute('role')).toBe('group');
+      expect(listing?.tabIndex).toBe(0);
+      expect(listing?.getAttribute('aria-labelledby')).not.toBeNull();
+    });
+
     // a source without colors, one token per line
     const plain = (text: string): SourceLines => text.split('\n').map((line) => [{ content: line }]);
 

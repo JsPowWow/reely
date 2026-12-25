@@ -53,7 +53,7 @@ export const ru: SiteText = {
     tagFactories: 'Фабрики тегов',
     types: 'Типы',
     source: 'Исходник',
-    sourceOf: (name) => `Исходный код ${name}`,
+    sourceOf: (name) => `Исходник ${name}`,
     from: 'из',
     deprecated: 'Устарело',
   },

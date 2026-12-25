@@ -72,6 +72,15 @@ describe('labs', () => {
     expect(texts(size ?? page, 'td')).toEqual(['1509 B', '1720 B', '1825 B']);
   });
 
+  it('lets a keyboard scroll the figures sheet, which a phone cannot show whole', () => {
+    const page = render(() => <LabsPage />);
+    const sheet = page.querySelector('table')?.parentElement;
+
+    expect(sheet?.tabIndex).toBe(0);
+    expect(sheet?.getAttribute('role')).toBe('group');
+    expect(sheet?.getAttribute('aria-label')).toBe(page.querySelector('table caption')?.textContent);
+  });
+
   it('builds a list with `for`, `continue`, `switch` and `if` between `begin` and `end`', () => {
     const list = render(OrdersDml);
 
