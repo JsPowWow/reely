@@ -2,7 +2,7 @@ import { MutationMeter } from '../../demo/mutation.meter';
 import band from '../../site/band.module.css';
 import { showHead } from '../../site/page.head';
 import { SiteHeader } from '../../site/site.header';
-import { packageHref } from '../../site/site.paths';
+import { packageHref, sitePaths } from '../../site/site.paths';
 import { gamesText, memoryPackages } from './games.text';
 import { MemoryGame } from './memory/memory.game';
 import { MemoryStory } from './memory.story';
@@ -11,7 +11,11 @@ import css from './games.module.css';
 
 import type { PageHead } from '../../site/head.html';
 
-export const memoryHead = (): PageHead => ({ title: gamesText().documentTitle, description: gamesText().description });
+export const memoryHead = (): PageHead => ({
+  title: gamesText().documentTitle,
+  description: gamesText().description,
+  canonical: sitePaths.memory,
+});
 
 /** The memory game, played on a live write board, then the story of how it is built. */
 export const MemoryPage = (): Node => {

@@ -27,7 +27,11 @@ const toPagerLink = (topic: DocTopic | undefined): Nullable<PagerLink> =>
 export const topicHead = (topic: DocTopic | undefined): PageHead =>
   isNil(topic)
     ? { title: siteText().notFound.documentTitle, description: siteText().notFound.lead }
-    : { title: `${titleOf(topic)} | ${docsText().documentTitle}`, description: docsText().topics[topic.slug].lead };
+    : {
+        title: `${titleOf(topic)} | ${docsText().documentTitle}`,
+        description: docsText().topics[topic.slug].lead,
+        canonical: docHref(topic.slug),
+      };
 
 export const DocsPage = ({ slug }: { slug?: string }): Node => {
   const index = isNil(slug) ? 0 : docTopics.findIndex((item) => item.slug === slug);

@@ -2,6 +2,7 @@ import { Localized } from '../../i18n/localized.view';
 import guide from '../../site/guide.module.css';
 import { showHead } from '../../site/page.head';
 import { SiteHeader } from '../../site/site.header';
+import { sitePaths } from '../../site/site.paths';
 import { labExamples } from './labs.examples';
 import { labsText } from './labs.text';
 
@@ -13,7 +14,11 @@ import type { LabId } from './labs.text';
 
 const labs: readonly LabId[] = ['dml', 'signals-graph', 'signal-cores'];
 
-export const labsHead = (): PageHead => ({ title: labsText().documentTitle, description: labsText().lead });
+export const labsHead = (): PageHead => ({
+  title: labsText().documentTitle,
+  description: labsText().lead,
+  canonical: sitePaths.labs,
+});
 
 export const LabsPage = (): Node => {
   const examples = labExamples();

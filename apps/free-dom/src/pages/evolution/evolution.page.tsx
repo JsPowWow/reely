@@ -30,6 +30,7 @@ export const stepHead = (index: number): PageHead => {
     : {
         title: `${evolutionText().step(index + 1)} ${titleOf(step)} | ${evolutionText().documentTitle}`,
         description: evolutionText().steps[step.slug].lead,
+        canonical: stepHref(step.slug),
       };
 };
 

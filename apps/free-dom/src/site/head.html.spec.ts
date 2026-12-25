@@ -9,6 +9,7 @@ const template = `<!DOCTYPE html>
       content="Small packages."
     />
     <meta property="og:title" content="reely: packages" />
+    <meta property="og:locale" content="en_US" />
     <meta
       property="og:description"
       content="Small packages."
@@ -18,7 +19,8 @@ const template = `<!DOCTYPE html>
 </html>
 `;
 
-const page = { title: 'Signals | reely', description: 'Reactive values.', lang: 'en' };
+const page = { title: 'Signals | reely', description: 'Reactive values.', lang: 'en' } as const;
+const site = 'https://site.test';
 
 const headOf = (html: string): Document => new DOMParser().parseFromString(html, 'text/html');
 
@@ -27,28 +29,43 @@ const content = (document: Document, key: string): string | null | undefined =>
 
 describe('withHead', () => {
   it('gives the built page its own title, description, address and language', () => {
+    const made = headOf(withHead(template, { ...page, lang: 'ru', canonical: '/signals' }, site));
     const url = 'https://site.test/signals?lang=ru';
-    const made = headOf(withHead(template, { ...page, lang: 'ru', url }));
 
     expect(made.title).toBe('Signals | reely');
     expect(content(made, 'description')).toBe('Reactive values.');
     expect(content(made, 'og:title')).toBe('Signals | reely');
     expect(content(made, 'og:description')).toBe('Reactive values.');
+    expect(content(made, 'og:locale')).toBe('ru_RU');
     expect(content(made, 'og:url')).toBe(url);
     expect(made.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(url);
     expect(made.documentElement.lang).toBe('ru');
   });
 
-  it('names no address for a page that has none, the not-found page', () => {
-    const made = headOf(withHead(template, page));
+  it('names the page in both languages, for a search engine to offer each reader theirs', () => {
+    const made = headOf(withHead(template, { ...page, canonical: '/signals' }, site));
+    const alternates = [...made.querySelectorAll('link[rel="alternate"]')].map((link) => [
+      link.getAttribute('hreflang'),
+      link.getAttribute('href'),
+    ]);
 
-    expect(made.querySelector('link[rel="canonical"], meta[property="og:url"]')).toBeNull();
+    expect(alternates).toEqual([
+      ['en', 'https://site.test/signals'],
+      ['ru', 'https://site.test/signals?lang=ru'],
+      ['x-default', 'https://site.test/signals'],
+    ]);
+  });
+
+  it('names no address for a page that has none, the not-found page', () => {
+    const made = headOf(withHead(template, page, site));
+
+    expect(made.querySelector('link[rel="canonical"], link[rel="alternate"], meta[property="og:url"]')).toBeNull();
   });
 
   it('keeps any text it is given as text', () => {
     const text = `a <title> & "quotes" $& $1 </head>`;
     const made = headOf(
-      withHead(template, { ...page, title: text, description: text, url: 'https://site.test/?a="&b' })
+      withHead(template, { ...page, title: text, description: text, canonical: '/?a="&b' }, site)
     );
 
     expect(made.title).toBe(text);
@@ -57,7 +74,7 @@ describe('withHead', () => {
   });
 
   it('fails the build when the template has lost a tag it fills', () => {
-    expect(() => withHead('<html lang="en"><head></head></html>', page)).toThrow('<title>');
+    expect(() => withHead('<html lang="en"><head></head></html>', page, site)).toThrow('<title>');
   });
 });
 
@@ -65,8 +82,8 @@ describe('headFiles', () => {
   const words = (title: string): { title: string; description: string } => ({ title, description: `About ${title}` });
   const heads = (name: string): Parameters<typeof headFiles>[1]['en'] => ({
     pages: [
-      { path: '/', ...words(`${name} home`) },
-      { path: '/dommy/docs', ...words(`${name} docs`) },
+      { path: '/', canonical: '/', ...words(`${name} home`) },
+      { path: '/dommy/docs', canonical: '/dommy/docs/getting-started', ...words(`${name} docs`) },
     ],
     notFound: words(`${name} missing`),
   });
@@ -86,14 +103,14 @@ describe('headFiles', () => {
     expect(titleIn('404.html')).toBe('en missing');
   });
 
-  it('gives each language its own address', () => {
+  it("gives each language its own address, the page's canonical one", () => {
     const canonical = (file: string): string | null | undefined =>
       headOf(files.pages[file] ?? '')
         .querySelector('link[rel="canonical"]')
         ?.getAttribute('href');
 
-    expect(canonical('dommy/docs.html')).toBe('https://site.test/dommy/docs');
-    expect(canonical('ru/dommy/docs.html')).toBe('https://site.test/dommy/docs?lang=ru');
+    expect(canonical('dommy/docs.html')).toBe('https://site.test/dommy/docs/getting-started');
+    expect(canonical('ru/dommy/docs.html')).toBe('https://site.test/dommy/docs/getting-started?lang=ru');
     expect(canonical('404.html')).toBeUndefined();
   });
 

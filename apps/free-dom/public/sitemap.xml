@@ -1,49 +1,91 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://reely-free-dom.netlify.app/</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/dommy</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/dommy?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/dommy/api</loc></url>
-  <url><loc>https://reely-free-dom.netlify.app/dommy/docs</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/dommy/api?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/dommy/docs/getting-started</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/dommy/docs/getting-started?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/dommy/docs/elements</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/dommy/docs/elements?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/dommy/docs/components</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/dommy/docs/components?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/dommy/docs/signals</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/dommy/docs/signals?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/dommy/docs/bindings</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/dommy/docs/bindings?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/dommy/docs/batch</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/dommy/docs/batch?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/dommy/docs/lists</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/dommy/docs/lists?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/dommy/docs/conditions</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/dommy/docs/conditions?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/dommy/docs/async</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/dommy/docs/async?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/dommy/docs/lifecycle</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/dommy/docs/lifecycle?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/dommy/docs/routing</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/dommy/docs/routing?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/dommy/docs/advanced</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/dommy/docs/advanced?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/dommy/docs/testing</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/dommy/docs/testing?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/dommy/docs/performance</loc></url>
-  <url><loc>https://reely-free-dom.netlify.app/dommy/evolution</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/dommy/docs/performance?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/dommy/evolution/factories</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/dommy/evolution/factories?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/dommy/evolution/jsx</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/dommy/evolution/jsx?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/dommy/evolution/components</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/dommy/evolution/components?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/dommy/evolution/dom</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/dommy/evolution/dom?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/dommy/evolution/signal</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/dommy/evolution/signal?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/dommy/evolution/bind-by-hand</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/dommy/evolution/bind-by-hand?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/dommy/evolution/bind</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/dommy/evolution/bind?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/dommy/evolution/derived</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/dommy/evolution/derived?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/dommy/evolution/getter</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/dommy/evolution/getter?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/dommy/evolution/two-signals</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/dommy/evolution/two-signals?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/dommy/evolution/batch</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/dommy/evolution/batch?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/dommy/evolution/keyed-list</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/dommy/evolution/keyed-list?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/dommy/evolution/five-hundred</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/dommy/evolution/five-hundred?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/labs</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/labs?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/games/memory</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/games/memory?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/basics</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/basics?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/signals</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/signals?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/router</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/router?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/dommy-kit</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/dommy-kit?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/emitter</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/emitter?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/queue</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/queue?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/state-machine</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/state-machine?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/simple-store</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/simple-store?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/logger</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/logger?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/async</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/async?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/colors</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/colors?lang=ru</loc></url>
   <url><loc>https://reely-free-dom.netlify.app/strings</loc></url>
+  <url><loc>https://reely-free-dom.netlify.app/strings?lang=ru</loc></url>
 </urlset>
