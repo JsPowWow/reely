@@ -52,16 +52,27 @@ const writeFields = (root: Element): void => {
   }
 };
 
-// what a narrow screen folds is decided before the page is painted, not when the app arrives
-const foldOnNarrow = (root: Element): void => {
-  for (const fold of root.querySelectorAll('details[data-closed-narrow]')) {
+// `code` is run over each element `selector` finds, as `e`, as soon as the reader's browser has parsed it
+const asRead = (root: Element, selector: string, code: string): void => {
+  for (const element of root.querySelectorAll(selector)) {
     const script = document.createElement('script');
-    script.textContent =
-      '{const d=document.currentScript.previousElementSibling;' +
-      "matchMedia(d.dataset.closedNarrow).matches&&d.removeAttribute('open')}";
-    fold.after(script);
+    script.textContent = `{const e=document.currentScript.previousElementSibling;${code}}`;
+    element.after(script);
   }
 };
+
+// what a narrow screen folds is decided before the page is painted, not when the app arrives
+const foldOnNarrow = (root: Element): void =>
+  asRead(root, 'details[data-closed-narrow]', "matchMedia(e.dataset.closedNarrow).matches&&e.removeAttribute('open')");
+
+// and so is whether the page is dark, which the theme's button says (`theme.ts` decides the same way)
+const pressThemeToggle = (root: Element): void =>
+  asRead(
+    root,
+    '[data-theme-toggle]',
+    'const t=document.documentElement.dataset.theme;' +
+      "e.setAttribute('aria-pressed',t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)"
+  );
 
 /**
  * The markup of the page at `path`, as the app renders it first, in the language chosen: what the build writes
@@ -83,6 +94,7 @@ export const renderPage = async (path: string): Promise<string> => {
     await textsLoaded();
     writeFields(stage);
     foldOnNarrow(stage);
+    pressThemeToggle(stage);
     return stage.innerHTML;
   } finally {
     dispose();

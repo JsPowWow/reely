@@ -5,6 +5,9 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
+import { stubDialogs } from '../testing/dom.testing';
+import { renderPage } from './prerender';
+
 const template = readFileSync(resolve(import.meta.dirname, '../../index.html'), 'utf8');
 const head = new DOMParser().parseFromString(template, 'text/html').head;
 
@@ -33,6 +36,29 @@ describe('the page before its first paint', () => {
   it('leaves the theme to the system without a choice it can read', () => {
     expect(openedWith('null')).toBeUndefined();
     expect(openedWith('not JSON')).toBeUndefined();
+  });
+
+  it.each([
+    { chosen: 'dark', system: false, pressed: 'true' },
+    { chosen: 'light', system: true, pressed: 'false' },
+    { chosen: undefined, system: true, pressed: 'true' },
+    { chosen: undefined, system: false, pressed: 'false' },
+  ])('presses the prerendered theme button: $chosen chosen, system dark $system', async (given) => {
+    stubDialogs();
+    const made = new DOMParser().parseFromString(await renderPage('/labs'), 'text/html');
+    const written = made.querySelector('[data-theme-toggle]');
+    const script = document.createElement('script');
+    script.textContent = written?.nextElementSibling?.textContent ?? '';
+    const button = document.body.appendChild(document.createElement('button'));
+    Object.assign(document.defaultView ?? window, { matchMedia: () => ({ matches: given.system }) });
+    given.chosen && (document.documentElement.dataset['theme'] = given.chosen);
+
+    // what the browser does as it parses the page, over the root the head's script has marked
+    document.body.append(script);
+
+    expect(button.getAttribute('aria-pressed')).toBe(given.pressed);
+    document.body.replaceChildren();
+    delete document.documentElement.dataset['theme'];
   });
 
   it('tells the browser both schemes are drawn', () => {
