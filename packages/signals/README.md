@@ -127,7 +127,7 @@ After a throw:
 - An effect whose first run throws is disposed, and `withOwner(fn)` releases all it holds when `fn` throws.
 - A `computed` rethrows what it threw on every read, until something it read changes.
 
-For React and Preact users: what an effect returns is ignored, and TypeScript does not object. Register a cleanup with `onCleanup`.
+For React and Preact users: an effect that returns a function is a type error, since that cleanup would never run. Register it with `onCleanup`.
 
 ## Testing
 

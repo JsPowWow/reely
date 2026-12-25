@@ -620,8 +620,8 @@ const en = {
             until the next value; a <code>For</code> whose new row threw keeps the list as it was. Only{' '}
             <code>Await</code> and <code>Router</code> take a <code>catch</code> view: for a rejected promise or a
             result view that throws, and for a page that fails to load or to render; what a page’s bindings throw later
-            goes to the write. For React and Preact users: what an effect returns is ignored, so register a cleanup with{' '}
-            <code>onCleanup</code>.
+            goes to the write. For React and Preact users: an effect that returns a function does not type-check, since
+            that cleanup would never run; register it with <code>onCleanup</code>.
           </p>
         </>
       ),

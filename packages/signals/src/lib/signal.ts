@@ -41,11 +41,20 @@ export const signal = <T>(init: T, options?: SignalOptions<T>): Signal<T> =>
  */
 export const computed = <T>(fn: () => T): Computed<T> => setPrototype<Computed<T>>(computedProto, reelx.computed(fn));
 
+/** The type error of an effect that returns a function: its cleanup goes to `onCleanup` inside it. */
+interface RegisterTheCleanupWithOnCleanup {
+  readonly effectIgnoresWhatItReturns: never;
+}
+
+/** A body that returns a function does not type-check: an effect would ignore that cleanup. */
+type NoReturnedCleanup<T> = T extends (...args: never[]) => unknown ? RegisterTheCleanupWithOnCleanup : unknown;
+
 /**
  * Runs `fn` now and after every change of what it reads; what a run registers is released before
- * the next one. Returns `dispose`, also reachable as `this.dispose()` inside `fn`.
+ * the next one. Returns `dispose`, also reachable as `this.dispose()` inside `fn`. A cleanup is
+ * registered with `onCleanup`, not returned.
  */
-export const effect = (fn: (this: { dispose(): void }) => void): (() => void) => {
+export const effect = <T>(fn: (this: { dispose(): void }) => T & NoReturnedCleanup<T>): (() => void) => {
   const parent = getOwner();
   let disposeRun: () => void = noop;
   let runOwner: Nullable<Owner> = null;
