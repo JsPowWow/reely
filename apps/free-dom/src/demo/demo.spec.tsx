@@ -40,6 +40,52 @@ describe('demo', () => {
       ]);
     });
 
+    it('tints the written node and draws no line around it, which is what focus looks like', async () => {
+      const animate = vi.fn<Element['animate']>();
+      Element.prototype.animate = animate;
+      const output = document.createElement('output');
+      MutationMeter({ children: output });
+
+      output.textContent = 'written';
+      await flushMutations();
+      const [from, to] = animate.mock.calls[0]?.[0] as Keyframe[];
+
+      expect(animate.mock.contexts).toEqual([output]);
+      expect([Object.keys(from ?? {}), Object.keys(to ?? {})]).toEqual([['boxShadow'], ['boxShadow']]);
+      expect(from?.['boxShadow']).toMatch(/^inset /);
+      expect(to?.['boxShadow']).toMatch(/ transparent$/);
+      expect(animate.mock.calls[0]?.[1]).toMatchObject({ duration: 600 });
+    });
+
+    it('holds the tint still under reduced motion', async () => {
+      const animate = vi.fn<Element['animate']>();
+      Element.prototype.animate = animate;
+      vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(prefers-reduced-motion: reduce)' }));
+      const output = document.createElement('output');
+      MutationMeter({ children: output });
+
+      output.textContent = 'written';
+      await flushMutations();
+      const [from, to] = animate.mock.calls[0]?.[0] as Keyframe[];
+      vi.unstubAllGlobals();
+
+      expect(to).toEqual(from);
+    });
+
+    it('marks a count still at zero, so the board can keep it quiet', async () => {
+      const text = document.createTextNode('');
+      const meter = MutationMeter({ children: <div>{text}</div> });
+      await flushMutations();
+      const zeros = (): (string | undefined)[] =>
+        Array.from(meter.querySelectorAll<HTMLElement>('figcaption dl > div[data-zero]'), (item) => item.dataset['zero']);
+      expect(zeros()).toEqual(['true', 'true', 'true', 'true']);
+
+      text.data = 'written';
+      await flushMutations();
+
+      expect(zeros()).toEqual(['false', 'true', 'true', 'true']);
+    });
+
     it('counts a node removed and added back in one change as moved, not as a node write', async () => {
       const list = document.createElement('ul');
       list.append(document.createElement('li'), document.createElement('li'));

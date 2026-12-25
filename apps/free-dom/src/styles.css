@@ -11,6 +11,9 @@
   /* signal yellow for marks on light surfaces: 4.6:1 on the panel */
   --signal-ink: #9c6d00;
   --flag: #d64545;
+  /* the write flash, laid over what was written: slate text stays 4.5:1 under either on the panel */
+  --tint-edit: rgb(232 130 0 / 0.2);
+  --tint-node: rgb(214 69 69 / 0.13);
   --code-text: #e4e7eb;
   --display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
   --body: 'Atkinson Hyperlegible', system-ui, sans-serif;

@@ -12,6 +12,7 @@ import ticketsSource from '../pages/evolution/steps/step10.two-signals.ts?highli
 import { Board } from '../pages/evolution/steps/step12.keyed-list';
 import boardSource from '../pages/evolution/steps/step12.keyed-list.tsx?highlight';
 import { clickButton, flushMutations } from '../testing/dom.testing';
+import { flashMs } from './demo.flash';
 import { pointing } from './demo.pointing';
 import { DemoWithSource } from './demo.with.source';
 import { MutationMeter } from './mutation.meter';
@@ -143,7 +144,7 @@ describe('pointing at a demo', () => {
     const button = linesLit(host);
 
     clickButton(host, 'Update prices');
-    await vi.advanceTimersByTimeAsync(699);
+    await vi.advanceTimersByTimeAsync(flashMs - 1);
     const changed = linesLit(host);
     await vi.advanceTimersByTimeAsync(1);
 
@@ -152,11 +153,11 @@ describe('pointing at a demo', () => {
     expect(linesLit(host)).toEqual(button);
   });
 
-  it('lights what a change touched for as long as its outline flashes, when nothing is pointed at', async () => {
+  it('lights what a change touched for as long as its tint shows, when nothing is pointed at', async () => {
     const host = render(LikeButton, likeButtonSource);
 
     clickButton(host, 'Like');
-    await vi.advanceTimersByTimeAsync(699);
+    await vi.advanceTimersByTimeAsync(flashMs - 1);
     const flashed = linesLit(host);
     await vi.advanceTimersByTimeAsync(1);
 
@@ -183,7 +184,7 @@ describe('pointing at a demo', () => {
   ])('keeps a %s element lit while the demo ticks by itself', async (_how, reach) => {
     const host = render(StopwatchSlot, stopwatchSource);
     clickButton(host, 'Mount a stopwatch');
-    await vi.advanceTimersByTimeAsync(700);
+    await vi.advanceTimersByTimeAsync(flashMs);
     reach(find(host, 'figure button'));
     const held = linesLit(host);
 
@@ -217,7 +218,7 @@ describe('pointing at a demo', () => {
 
     stop();
     const atDispose = pointed.value;
-    await vi.advanceTimersByTimeAsync(700);
+    await vi.advanceTimersByTimeAsync(flashMs);
     point(find(host, 'button'), 'pointerover');
 
     expect(atDispose).toHaveLength(1);

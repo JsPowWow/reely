@@ -104,22 +104,19 @@ const touchedBy = (record: MutationRecord): Node[] =>
 /** Props of a part that shows its own changes (a split-flap board turning its letters): its writes are counted, not flashed. */
 export const unflashed = { 'data-flash': 'off' } as const;
 
+/* A tint laid over the node's own background: an inset shadow takes no room and, unlike an outline, never reads as focus. */
+const fill = (color: string): string => `inset 0 0 0 100vmax ${color}`;
+
 const flash = (record: MutationRecord, moved: ReadonlySet<Node>): void => {
   for (const node of touchedBy(record)) {
-    const token = record.type === 'childList' && !moved.has(node) ? '--flag' : '--signal-ink';
+    const token = record.type === 'childList' && !moved.has(node) ? '--tint-node' : '--tint-edit';
     const element = isInstanceOf(Element, node) ? node : node.parentElement;
     if (isNil(element) || !isSomeFunction(element.animate) || element.closest('[data-flash="off"]')) {
       continue;
     }
-    const outline = `3px solid ${getComputedStyle(element).getPropertyValue(token)}`;
-    const fadeOut = prefersReducedMotion() ? outline : '3px solid transparent';
-    element.animate(
-      [
-        { outline, outlineOffset: '2px' },
-        { outline: fadeOut, outlineOffset: '2px' },
-      ],
-      { duration: flashMs, easing: 'ease-out' }
-    );
+    const boxShadow = fill(getComputedStyle(element).getPropertyValue(token));
+    const fadeOut = prefersReducedMotion() ? boxShadow : fill('transparent');
+    element.animate([{ boxShadow }, { boxShadow: fadeOut }], { duration: flashMs, easing: 'ease-out' });
   }
 };
 
@@ -195,7 +192,7 @@ export const MutationMeter = ({ children, pointed, beside = false }: MutationMet
 
   const readout = (kind: WriteKind): HTMLElement =>
     div(
-      { className: readoutClass[kind] },
+      { className: readoutClass[kind], 'data-zero': () => String(totals[kind].value === 0) },
       dt(null, () => demoText().meter.labels[kind]),
       // the figure shrinks to fit its column as it grows
       dd(
