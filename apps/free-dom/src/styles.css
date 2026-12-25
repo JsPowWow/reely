@@ -1,10 +1,16 @@
 @import './fonts.css';
 
-/* The race-timing world: asphalt ground, graphite ink, signal yellow, flag red. */
+/* The pit wall: asphalt ground, graphite ink, pit-black bands, signal yellow, flag red. */
 :root {
   --asphalt: #e9edf1;
   --panel: #ffffff;
-  --graphite: #1f2933;
+  --graphite: #182028;
+  /* the timing wall itself: the header, the opening bands, the footer */
+  --pit: #0d1115;
+  --pit-raised: #19212a;
+  --pit-line: #2e3a46;
+  /* secondary text on the pit: 6.9:1 */
+  --pit-slate: #8d9cab;
   --slate: #5b6b7a;
   --line: #cbd2d9;
   --signal: #f5c518;
@@ -18,6 +24,11 @@
   --display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
   --body: 'Atkinson Hyperlegible', system-ui, sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, monospace;
+  /* the start-finish line: hard-stopped squares, no shading */
+  --chequer: repeating-conic-gradient(var(--asphalt) 0 25%, var(--pit) 0 50%) 0 0 / 1rem 1rem;
+  accent-color: var(--signal-ink);
+  caret-color: var(--graphite);
+  scrollbar-color: var(--slate) var(--asphalt);
 }
 
 /* Neither face above has Cyrillic: in Russian the same roles go to a condensed heavy signage face and a

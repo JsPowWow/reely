@@ -1,4 +1,4 @@
-/* The timing screen's top strip: graphite, with the current part of the site marked in signal yellow. */
+/* The timing wall's top strip: pit black, the current part of the site lit in signal yellow. */
 /* Out of sight until a keyboard reaches it, the first stop on every page. */
 .skip {
   position: absolute;
@@ -7,7 +7,7 @@
   z-index: 10;
   padding: 0.5rem 0.9rem;
   background: var(--signal);
-  color: var(--asphalt);
+  color: var(--pit);
   font-weight: 700;
   transform: translateY(-200%);
 }
@@ -19,83 +19,135 @@
 .header {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1.5rem;
-  padding: 0.6rem clamp(1rem, 4vw, 3rem);
-  background: var(--graphite);
+  align-items: stretch;
+  gap: 0 1.75rem;
+  min-height: 3.75rem;
+  padding: 0 clamp(1rem, 4vw, 3rem);
+  border-bottom: 1px solid var(--pit-line);
+  background: var(--pit);
   color: var(--asphalt);
 }
 
+/* The wordmark is posted as the board posts a name: one split-flap tile a letter, standing still. */
 .wordmark {
+  display: inline-flex;
+  align-self: center;
+  gap: 2px;
   color: var(--asphalt);
   font-family: var(--display);
-  font-size: 1.75rem;
+  font-size: 1.5rem;
   font-weight: 800;
   line-height: 1;
   text-decoration: none;
+}
+
+.letter {
+  display: grid;
+  place-items: center;
+  width: 1.15em;
+  height: 1.55em;
+  border-radius: 2px;
+  background: linear-gradient(var(--pit-raised) 0 calc(50% - 0.5px), var(--pit) 0 calc(50% + 0.5px), color-mix(in srgb, var(--pit-raised) 70%, var(--pit)) 0);
+  text-transform: uppercase;
+}
+
+/* the last tile is lit: the name is posted */
+.letter:last-child {
+  background: linear-gradient(var(--signal) 0 calc(50% - 0.5px), color-mix(in srgb, var(--signal) 70%, black) 0 calc(50% + 0.5px), var(--signal) 0);
+  color: var(--pit);
+}
+
+.wordmark:hover .letter:not(:last-child) {
+  background: linear-gradient(var(--pit-line) 0 calc(50% - 0.5px), var(--pit) 0 calc(50% + 0.5px), var(--pit-raised) 0);
 }
 
 .nav {
   display: flex;
   margin-left: auto;
   flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
 }
 
+/* Sections are posted in the display face, in capitals, as a timing screen heads its columns; the current one is
+   the lit row of the tower, a signal plate the strip's full height. */
 .link {
-  padding: 0.35rem 0;
-  border-bottom: 3px solid transparent;
+  display: flex;
+  align-items: center;
+  padding: 0.35rem 0.85rem;
   color: var(--code-text);
-  font-weight: 700;
+  font-family: var(--display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1;
   text-decoration: none;
+  text-transform: uppercase;
 }
 
 .link:hover {
-  border-bottom-color: var(--slate);
+  background: var(--pit-raised);
   color: var(--asphalt);
 }
 
 .link[aria-current='true'] {
-  border-bottom-color: var(--signal);
-  color: var(--asphalt);
+  background: var(--signal);
+  color: var(--pit);
 }
 
-/* The language switch: two plates, the language shown lit in signal yellow. */
+/* The language switch: two tiles, the language shown lit in signal yellow. */
 .languages {
   display: flex;
-  gap: 0.25rem;
+  align-self: center;
+  gap: 2px;
 }
 
 .language {
   min-width: 2.75rem;
+  min-height: 2.25rem;
   padding: 0.3rem 0.5rem;
-  border: 1px solid var(--slate);
-  border-radius: 4px;
+  border: 1px solid var(--pit-line);
+  border-radius: 2px;
   background: transparent;
   color: var(--code-text);
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 700;
+  font-family: var(--display);
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1;
   cursor: pointer;
 }
 
 .language:hover {
-  border-color: var(--asphalt);
+  border-color: var(--code-text);
   color: var(--asphalt);
 }
 
 .language[aria-pressed='true'] {
   border-color: var(--signal);
   background: var(--signal);
-  color: var(--graphite);
+  color: var(--pit);
 }
 
-/* Focus on the graphite strip is signal yellow: graphite would vanish into it. */
+/* Focus on the pit strip is signal yellow: graphite would vanish into it; inset, so the strip's edge never clips it. */
 .wordmark:focus-visible,
 .link:focus-visible,
 .language:focus-visible {
   outline: 3px solid var(--signal);
   outline-offset: 3px;
+}
+
+.link:focus-visible {
+  outline-offset: -3px;
+}
+
+.link[aria-current='true']:focus-visible {
+  outline-color: var(--pit);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .link,
+  .language {
+    transition: background-color 120ms ease-out, color 120ms ease-out, border-color 120ms ease-out;
+  }
 }
 
 /* While the next page's chunk loads, a bar runs along the top; the page shown stays until it is there.
@@ -130,32 +182,46 @@
 }
 
 /* Too narrow for one row: the wordmark and the languages share the first, the sections take the second. */
-@media (max-width: 36em) {
+@media (max-width: 40em) {
+  .header {
+    row-gap: 0;
+    padding-top: 0.4rem;
+  }
+
   .nav {
     order: 1;
     flex-basis: 100%;
-    margin-left: 0;
-    column-gap: 1rem;
+    margin: 0.25rem calc(-1 * clamp(1rem, 4vw, 3rem)) 0;
+    padding: 0 clamp(1rem, 4vw, 3rem);
+    border-top: 1px solid var(--pit-line);
   }
 
   .languages {
     margin-left: auto;
   }
-}
-
-/* Phones: a shorter strip, so more of the page is on the first screen. */
-@media (max-width: 45em) {
-  .header {
-    gap: 0.15rem 1rem;
-    padding-top: 0.4rem;
-    padding-bottom: 0.15rem;
-  }
 
   .wordmark {
-    font-size: 1.5rem;
+    font-size: 1.25rem;
+  }
+
+  .language {
+    min-height: 2rem;
+    padding-block: 0.2rem;
   }
 
   .link {
-    padding: 0.25rem 0;
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 2.125rem;
+    padding-inline: 0.5rem;
+    font-size: 1.125rem;
+  }
+}
+
+@media (max-width: 22em) {
+  .link {
+    padding-inline: 0.3rem;
+    font-size: 1rem;
+    letter-spacing: 0.02em;
   }
 }
