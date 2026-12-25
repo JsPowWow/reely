@@ -2,6 +2,7 @@
 .scoreboard {
   display: grid;
   gap: 0.75rem;
+  container-type: inline-size;
 }
 
 .bar {
@@ -126,5 +127,47 @@
   .place {
     height: 1.35rem;
     font-size: 1rem;
+  }
+}
+
+/*
+ * A board too narrow for its tiles at full size shrinks them so that both words fit: 14 tiles share the width
+ * left by --fixed (the board's padding, the place column, the colour bar and every gap).
+ */
+@container (max-width: 19.25rem) {
+  .board {
+    --fixed: 5.875rem;
+    --tile-width: min(0.95rem, calc((100cqi - var(--fixed)) / 14));
+    --tile-height: min(1.6rem, calc(var(--tile-width) * 1.8));
+  }
+
+  .row:not(.head) > :is(.car, .end) {
+    font-size: min(1rem, calc(var(--tile-width) * 1.25));
+  }
+}
+
+/* Narrower still, the columns around the tiles give way too; the place header stays for screen readers only. */
+@container (max-width: 16rem) {
+  .board {
+    --fixed: 4.25rem;
+  }
+
+  .row {
+    grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+    gap: 0.25rem;
+  }
+
+  .head > :first-child {
+    overflow: hidden;
+    color: transparent;
+    white-space: nowrap;
+  }
+
+  .car {
+    gap: 0.25rem;
+  }
+
+  .dot {
+    width: 0.25rem;
   }
 }
