@@ -3,7 +3,7 @@ import { effect, mount, onCleanup, signal, withOwner } from '@reely/dommy';
 import { getOwner } from '@reely/signals';
 import { subscriberCount } from '@reely/signals/testing';
 
-import { later } from '../index';
+import { flip, later } from '../index';
 
 describe('later, driven from outside any owner', () => {
   beforeEach(() => {
@@ -76,5 +76,36 @@ describe('later, driven from outside any owner', () => {
     expect(releasedWhenOver).toBe(1);
     expect(released).toHaveBeenCalledTimes(3);
     expect([pending, afterDispose]).toEqual([0, 0]);
+  });
+
+  it('lets `flip` follow a signal from an effect, once the effect has written the DOM', () => {
+    const order = signal('ab');
+    const shown = signal('ab');
+    const board = document.createElement('p');
+    const seen: string[] = [];
+    const dispose = mount(document.createElement('div'), () => {
+      effect(() => {
+        const next = order.value;
+        later(0, () =>
+          flip(board, () => {
+            seen.push(board.textContent ?? '');
+            shown.value = next;
+            seen.push(board.textContent ?? '');
+          })
+        );
+      });
+      effect(() => {
+        board.textContent = shown.value;
+      });
+      return board;
+    });
+    vi.advanceTimersByTime(1);
+    seen.length = 0;
+
+    order.value = 'ba';
+    vi.advanceTimersByTime(1);
+    dispose();
+
+    expect(seen).toEqual(['ab', 'ba']);
   });
 });
