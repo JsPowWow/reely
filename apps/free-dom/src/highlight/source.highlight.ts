@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path';
 
 import { codeToTokens } from 'shiki';
 
-import { helpersOf, stripPlumbing } from './source.plumbing';
+import { helpersOf, stripPlumbing } from './source.plumbing.ts';
 
 import type { SourceLines } from './source.types';
 import type { ThemeRegistration } from 'shiki';

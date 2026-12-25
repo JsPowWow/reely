@@ -2,8 +2,8 @@ import { join, relative, sep } from 'node:path';
 
 import ts from 'typescript';
 
-import { readManifest } from '../measure/manifest';
-import { sourceLinks } from './reference.sources';
+import { readManifest } from '../measure/manifest.ts';
+import { sourceLinks } from './reference.sources.ts';
 
 /** One name a package exports, as the site's reference shows it. */
 export interface ReferenceEntry {

@@ -1,6 +1,6 @@
 import { basename, resolve } from 'node:path';
 
-import MagicString from 'magic-string';
+import { MagicString } from 'magic-string';
 import { parseAst, Visitor } from 'vite';
 
 import type { ESTree, Plugin } from 'vite';

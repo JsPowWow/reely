@@ -1,4 +1,4 @@
-import { droppedLine, newlines, stringOf, textOf, write } from './source.rewrite';
+import { droppedLine, newlines, stringOf, textOf, write } from './source.rewrite.ts';
 
 import type { Rewrite } from './source.rewrite';
 import type { ESTree } from 'vite';

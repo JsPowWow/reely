@@ -1,4 +1,4 @@
-import { referencesOf } from './reference.generator';
+import { referencesOf } from './reference.generator.ts';
 
 import type { Plugin } from 'vite';
 

@@ -55,6 +55,8 @@ const proofs: Record<SitePackage, () => void | Promise<void>> = {
 describe('copy-ready starts', () => {
   beforeEach(() => {
     vi.spyOn(console, 'info').mockImplementation(() => undefined);
+    // the router's move scrolls to the top, which jsdom only reports as missing
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
   });
 
   afterEach(() => {
