@@ -104,7 +104,7 @@ describe('layers diagram', () => {
     expect(texts(figure.host, 'path[marker-end] + text')).toEqual([
       'calls',
       'turndeal',
-      'tablebestplace',
+      'tablebestplaceclock',
       'turnBack',
       'wrongPair',
       'best',
@@ -121,7 +121,7 @@ describe('layers diagram', () => {
     expect(description?.id).toBe(svg?.getAttribute('aria-describedby'));
     expect(description?.textContent).toBe(
       'the page sends turn, deal; ' +
-        'the page reads table, best, place; ' +
+        'the page reads table, best, place, clock; ' +
         'time sends turnBack; ' +
         'time reads wrongPair; ' +
         'storage reads best; ' +

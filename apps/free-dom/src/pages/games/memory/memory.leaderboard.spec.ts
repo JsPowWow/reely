@@ -1,4 +1,4 @@
-import { formatDay, isBoard, postResult } from './memory.leaderboard';
+import { formatDay, formatTime, isBoard, postResult } from './memory.leaderboard';
 
 import type { MemoryResult } from './memory.leaderboard';
 
@@ -19,6 +19,27 @@ describe('memory leaderboard', () => {
       { moves: 12, at: day('2026-10-02') },
     ]);
     expect(posted.place).toBe(2);
+  });
+
+  it('ranks equal moves by the faster time, a win without one after those with it', () => {
+    const board: MemoryResult[] = [
+      { moves: 9, at: day('2026-10-01') },
+      { moves: 9, at: day('2026-10-02'), time: 50_000 },
+    ];
+
+    const posted = postResult(board, { moves: 9, at: day('2026-10-03'), time: 30_000 });
+
+    expect(posted.board.map((result) => result.time)).toEqual([30_000, 50_000, undefined]);
+    expect(posted.place).toBe(1);
+  });
+
+  it.each([
+    { time: 0, shown: '0:00' },
+    { time: 9_999, shown: '0:09' },
+    { time: 65_000, shown: '1:05' },
+    { time: 3_600_000, shown: '60:00' },
+  ])('writes $time ms as $shown', ({ time, shown }) => {
+    expect(formatTime(time)).toBe(shown);
   });
 
   it('keeps the ten best, and gives a result outside them no place', () => {
@@ -56,6 +77,8 @@ describe('memory leaderboard', () => {
     { stored: [{ moves: 10, at: 1 }], valid: true },
     { stored: [{ moves: '10', at: 1 }], valid: false },
     { stored: [{ moves: 10 }], valid: false },
+    { stored: [{ moves: 10, at: 1, time: 5 }], valid: true },
+    { stored: [{ moves: 10, at: 1, time: '5' }], valid: false },
     { stored: [null], valid: false },
     { stored: { moves: 10, at: 1 }, valid: false },
     { stored: { board: [] }, valid: false },

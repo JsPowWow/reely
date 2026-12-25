@@ -1,15 +1,22 @@
 import { hasProperty, isNumber } from '@reely/utils';
 
-/** One win: how many moves it took, and when it ended (ms since the epoch). */
+/**
+ * One win: how many moves it took, when it ended (ms since the epoch), and how
+ * long it took in ms, which a win saved before the clock does not tell.
+ */
 export interface MemoryResult {
   readonly moves: number;
   readonly at: number;
+  readonly time?: number;
 }
 
 export const leaderboardSize = 10;
 
+// an unknown time ranks last; two of them differ by NaN, so the day decides
 const byRank = (one: MemoryResult, other: MemoryResult): number =>
-  one.moves - other.moves || one.at - other.at;
+  one.moves - other.moves ||
+  (one.time ?? Infinity) - (other.time ?? Infinity) ||
+  one.at - other.at;
 
 const isOther =
   (result: MemoryResult) =>
@@ -38,6 +45,12 @@ export const postResult = (
 };
 // #endregion
 
+/** `time` in ms as minutes and seconds, m:ss. */
+export const formatTime = (time: number): string => {
+  const seconds = Math.floor(time / 1000);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+};
+
 // a German day is written DD.MM.YYYY, as the leaderboard wants it
 const dayFormat = new Intl.DateTimeFormat('de-DE', {
   day: '2-digit',
@@ -52,7 +65,8 @@ const isMemoryResult = (maybeResult: unknown): maybeResult is MemoryResult =>
   hasProperty('moves', maybeResult) &&
   hasProperty('at', maybeResult) &&
   isNumber(maybeResult.moves) &&
-  isNumber(maybeResult.at);
+  isNumber(maybeResult.at) &&
+  (!hasProperty('time', maybeResult) || isNumber(maybeResult.time));
 
 /** What storage gave back is a board of wins: anything else is dropped. */
 export const isBoard = (

@@ -1,9 +1,9 @@
 import { For, Show } from '@reely/dommy';
 import type { Signal } from '@reely/dommy';
-import { isNonEmpty } from '@reely/utils';
+import { isNonEmpty, mapNullable } from '@reely/utils';
 
 import { gamesText } from '../games.text';
-import { formatDay } from './memory.leaderboard';
+import { formatDay, formatTime } from './memory.leaderboard';
 import { movesOf } from './memory.moments';
 import { Modal } from './modal';
 
@@ -14,20 +14,25 @@ import type { MemoryResult } from './memory.leaderboard';
 interface VictoryProps {
   open: Signal<boolean>;
   moves: () => number;
+  /** How long the game took, in ms. */
+  time: () => number;
   place: () => number | undefined;
   onNewGame: VoidFunction;
 }
 
-/** The win, posted: its moves, and its place when it made the best ten. */
+/** The win, posted: its moves and time, and its place when it made the best ten. */
 export const Victory = ({
   open,
   moves,
+  time,
   place,
   onNewGame,
 }: VictoryProps): Node => (
   <Modal open={open} title={() => gamesText().game.victory.title}>
     <div className={css.score}>
-      <p className={css.posted}>{() => movesOf(moves())}</p>
+      <p className={css.posted}>
+        {() => `${movesOf(moves())}, ${formatTime(time())}`}
+      </p>
       <Show
         when={place}
         fallback={() => (
@@ -79,6 +84,7 @@ export const BestTen = ({ open, best, place }: BestTenProps): Node => (
             <tr>
               <th scope='col'>{() => gamesText().game.best.place}</th>
               <th scope='col'>{() => gamesText().game.best.moves}</th>
+              <th scope='col'>{() => gamesText().game.time}</th>
               <th scope='col'>{() => gamesText().game.best.date}</th>
             </tr>
           </thead>
@@ -95,6 +101,7 @@ export const BestTen = ({ open, best, place }: BestTenProps): Node => (
                     <span className={css.place}>{() => index() + 1}</span>
                   </td>
                   <td>{() => result().moves}</td>
+                  <td>{() => mapNullable(formatTime, result().time) ?? '—'}</td>
                   <td>{() => formatDay(result().at)}</td>
                 </tr>
               )}

@@ -12,6 +12,7 @@ const contextOf = (overrides: Partial<MemoryContext> = {}): MemoryContext => ({
   table: signal(fresh()),
   best: signal([]),
   place: signal(undefined),
+  clock: signal({}),
   deal: fresh,
   now: () => 1_000,
   ...overrides,
@@ -80,8 +81,25 @@ describe('memory machine', () => {
 
     expect(game.state).toBe('won');
     expect(game.send('turn', 0).status).toBe('refused');
-    expect(context.best()).toEqual([{ moves: 2, at: 1_000 }]);
+    expect(context.best()).toEqual([{ moves: 2, at: 1_000, time: 0 }]);
     expect(context.place()).toBe(1);
+  });
+
+  it('starts the clock on the first turn, ends it on the last pair, and clears it for a new game', () => {
+    let time = 0;
+    const game = memoryMachine(contextOf({ now: () => (time += 1_000) }));
+    const { context } = game;
+
+    game.send('turn', 0);
+    game.send('turn', 2);
+    expect(context.clock()).toEqual({ started: 1_000 });
+    game.send('turn', 1);
+    game.send('turn', 3);
+
+    expect(context.clock()).toEqual({ started: 1_000, ended: 2_000 });
+    expect(context.best()).toEqual([{ moves: 2, at: 2_000, time: 1_000 }]);
+    game.send('deal');
+    expect(context.clock()).toEqual({});
   });
 
   it('holds its invariants under any order of fast clicks, new games and turn-backs', () => {
