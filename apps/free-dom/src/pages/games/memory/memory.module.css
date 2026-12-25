@@ -68,9 +68,28 @@
   line-height: 1;
 }
 
+/* a narrow panel keeps its bar short, so the board gets the height: each figure beside its label */
 @container (max-width: 24rem) {
+  .table,
+  .bar {
+    gap: 0.5rem;
+  }
+
+  .counters > div {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.35rem;
+  }
+
   .counters dd {
-    font-size: 2.25rem;
+    min-width: 0;
+    font-size: 1.75rem;
+  }
+
+  /* the two buttons hold one row */
+  .game .controls button {
+    padding-inline: 0.6rem;
+    font-size: 0.9375rem;
   }
 }
 
@@ -102,6 +121,8 @@
 
 .board {
   grid-area: board;
+  justify-self: center;
+  width: min(100%, var(--board, 36rem));
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.5rem;
