@@ -2,6 +2,7 @@
   "name": "@reely/free-dom",
   "version": "0.1.6",
   "private": true,
+  "type": "module",
   "nx": {
     "name": "free-dom",
     "tags": [

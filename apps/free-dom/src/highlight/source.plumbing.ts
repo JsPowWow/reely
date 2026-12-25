@@ -1,8 +1,8 @@
-import MagicString from 'magic-string';
+import { MagicString } from 'magic-string';
 import { parseAst, Visitor } from 'vite';
 
-import { droppedLine, newlines, stringOf, textOf, write } from './source.rewrite';
-import { writeWord } from './source.words';
+import { droppedLine, newlines, stringOf, textOf, write } from './source.rewrite.ts';
+import { writeWord } from './source.words.ts';
 
 import type { Rewrite } from './source.rewrite';
 import type { ESTree } from 'vite';

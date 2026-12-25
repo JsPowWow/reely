@@ -5,14 +5,14 @@ import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import { nxReadySignal } from '@nx/vite/plugins/nx-ready-signal.plugin';
 
-import { sourceHighlight } from './src/highlight/source.highlight';
-import { sourceOrigins } from './src/highlight/source.origins.plugin';
-import { dommyBundles } from './src/measure/measure.cases';
-import { measures } from './src/measure/measure.plugin';
-import { reference } from './src/reference/reference.plugin';
-import { fontPreload } from './src/site/font.preload';
-import { pageHeads } from './src/site/page.heads.plugin';
-import { sitePackages } from './src/site/site.packages';
+import { sourceHighlight } from './src/highlight/source.highlight.ts';
+import { sourceOrigins } from './src/highlight/source.origins.plugin.ts';
+import { dommyBundles } from './src/measure/measure.cases.ts';
+import { measures } from './src/measure/measure.plugin.ts';
+import { reference } from './src/reference/reference.plugin.ts';
+import { fontPreload } from './src/site/font.preload.ts';
+import { pageHeads } from './src/site/page.heads.plugin.ts';
+import { sitePackages } from './src/site/site.packages.ts';
 
 export default defineConfig(() => ({
   root: import.meta.dirname,
@@ -50,6 +50,8 @@ export default defineConfig(() => ({
     outDir: './dist',
     emptyOutDir: true,
     reportCompressedSize: true,
+    // the page heads and the API reference are the build's work, not slow plugins to tune
+    rolldownOptions: { checks: { pluginTimings: false } },
     commonjsOptions: {
       transformMixedEsModules: true,
     },

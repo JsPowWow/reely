@@ -3,7 +3,7 @@ import { gzipSync } from 'node:zlib';
 
 import { build } from 'esbuild';
 
-import { readManifest } from './manifest';
+import { readManifest } from './manifest.ts';
 
 import type { Plugin } from 'vite';
 

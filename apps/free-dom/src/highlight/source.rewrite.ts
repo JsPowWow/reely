@@ -1,4 +1,4 @@
-import type MagicString from 'magic-string';
+import type { MagicString } from 'magic-string';
 import type { ESTree } from 'vite';
 
 /** The line that stands for a dropped one, so the lines shown keep their numbers in the file. */
