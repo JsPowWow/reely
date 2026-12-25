@@ -329,6 +329,31 @@ describe('memory game', () => {
       clickButton(game.host, 'New game');
       expect(stops(game)).toEqual([0]);
     });
+
+    it('moves focus from a card to the first card of the new game, and leaves it on the New game button', () => {
+      const game = playAttached();
+      const button = Array.from(game.host.querySelectorAll('button')).find((b) => b.textContent === 'New game');
+      cards(game)[5]?.focus();
+      // a click that takes no focus of its own, as in Safari
+      button?.click();
+      expect(focused(game)).toBe(0);
+
+      button?.focus();
+      button?.click();
+      expect(document.activeElement).toBe(button);
+    });
+
+    it('moves focus from the victory dialog to the first card of the new game', () => {
+      const game = playAttached();
+      winAll(game);
+      const [victory] = dialogs(game);
+      const again = Array.from(victory?.querySelectorAll('button') ?? []).find((b) => b.textContent === 'New game');
+      again?.focus();
+
+      again?.click();
+
+      expect(focused(game)).toBe(0);
+    });
   });
 
   describe('clock', () => {
