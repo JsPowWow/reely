@@ -139,6 +139,7 @@ describe('site plumbing', () => {
       '<i className={`${css.plate} ${own.pointed}`} />;',
       '<i className={`${css.plate} ${state}`} />;',
       'div({ className: css.tickets }, list.toggle(css.turnB));',
+      '<i className={`${css.plate} ${css[look]}`} />;',
     ].join('\n');
 
     expect(shown(code)).toBe(
@@ -147,6 +148,7 @@ describe('site plumbing', () => {
         "<i className='plate pointed' />;",
         '<i className={`plate ${state}`} />;',
         "div({ className: 'tickets' }, list.toggle('turnB'));",
+        '<i className={`plate ${look}`} />;',
       ].join('\n')
     );
   });
