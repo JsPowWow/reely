@@ -1,36 +1,59 @@
 @import './fonts.css';
 
-/* The pit wall: asphalt ground, graphite ink, pit-black bands, signal yellow, flag red. */
+/* The pit wall: asphalt ground, graphite ink, pit-black bands, signal yellow, flag red.
+   Every colour a surface takes from the theme is a light-dark() pair, followed from the system until the reader
+   names one (`data-theme`); the wall and what stands on it are the same in both. */
 :root {
+  color-scheme: light dark;
+
+  /* the same in both themes: the timing wall (header, opening bands, footer), its tiles and its plates */
   --asphalt: #e9edf1;
-  --panel: #ffffff;
   --graphite: #182028;
-  /* the timing wall itself: the header, the opening bands, the footer */
   --pit: #0d1115;
   --pit-raised: #19212a;
   --pit-line: #2e3a46;
   /* secondary text on the pit: 6.9:1 */
   --pit-slate: #8d9cab;
-  --slate: #5b6b7a;
-  --line: #cbd2d9;
   --signal: #f5c518;
-  /* signal yellow for marks on light surfaces: 4.6:1 on the panel */
-  --signal-ink: #9c6d00;
-  --flag: #d64545;
-  /* flag red as small text: 5.7:1 on the panel */
-  --flag-ink: #b83a3a;
-  /* the write flash, laid over what was written: slate text stays 4.5:1 under either on the panel */
-  --tint-edit: rgb(232 130 0 / 0.2);
-  --tint-node: rgb(214 69 69 / 0.13);
   --code-text: #e4e7eb;
+  /* the lighter squares and flaps of graphite tiles */
+  --tile-shine: #5b6b7a;
+
+  /* the surfaces and what is written on them */
+  --ground: light-dark(#e9edf1, #161d25);
+  --panel: light-dark(#ffffff, #232d38);
+  --ink: light-dark(#182028, #e9edf1);
+  --slate: light-dark(#5b6b7a, #a3b1be);
+  --line: light-dark(#cbd2d9, #3a4754);
+  /* code, a step below the ground in the dark, ruled off there by a hairline */
+  --pane: light-dark(#182028, #0f1418);
+  --pane-line: light-dark(#182028, #3a4754);
+  /* a dark plate that carries a number */
+  --plate: light-dark(#182028, #3f4d5b);
+  /* signal yellow for marks on a surface: 4.6:1 on the light panel */
+  --signal-ink: light-dark(#9c6d00, #f5c518);
+  --flag: light-dark(#d64545, #e56b6b);
+  /* flag red as small text: 5.7:1 on the light panel */
+  --flag-ink: light-dark(#b83a3a, #f08c8c);
+  /* the write flash, laid over what was written: slate text stays 4.5:1 under either on the panel */
+  --tint-edit: light-dark(rgb(232 130 0 / 0.2), rgb(232 130 0 / 0.16));
+  --tint-node: light-dark(rgb(214 69 69 / 0.13), rgb(229 107 107 / 0.16));
   --display: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
   --body: 'Atkinson Hyperlegible', system-ui, sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, monospace;
   /* the start-finish line: hard-stopped squares, no shading */
   --chequer: repeating-conic-gradient(var(--asphalt) 0 25%, var(--pit) 0 50%) 0 0 / 1rem 1rem;
   accent-color: var(--signal-ink);
-  caret-color: var(--graphite);
-  scrollbar-color: var(--slate) var(--asphalt);
+  caret-color: var(--ink);
+  scrollbar-color: var(--slate) var(--ground);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 /* Neither face above has Cyrillic: in Russian the same roles go to a condensed heavy signage face and a
@@ -42,8 +65,8 @@
 
 body {
   margin: 0;
-  background: var(--asphalt);
-  color: var(--graphite);
+  background: var(--ground);
+  color: var(--ink);
   font-family: var(--body);
   font-size: 1.0625rem;
   line-height: 1.5;
@@ -63,9 +86,9 @@ body {
   white-space: nowrap;
 }
 
-/* Focus is graphite on the light surfaces; dark bands set their own. */
+/* Focus is ink on the themed surfaces; the wall sets its own. */
 :focus-visible {
-  outline: 3px solid var(--graphite);
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
 

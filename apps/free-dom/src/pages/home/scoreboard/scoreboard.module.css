@@ -40,7 +40,7 @@
   border: 1px solid var(--slate);
   border-radius: 2px;
   background: var(--panel);
-  color: var(--graphite);
+  color: var(--ink);
   font: inherit;
   font-size: 0.9375rem;
   font-weight: 700;
@@ -48,7 +48,7 @@
 }
 
 .pause:hover {
-  border-color: var(--graphite);
+  border-color: var(--ink);
 }
 
 /* Tiles size with the board: 14 share the width left by --fixed (the padding, the place column, the colour bar

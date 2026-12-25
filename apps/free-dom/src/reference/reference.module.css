@@ -23,7 +23,7 @@
   border: 1px solid var(--slate);
   border-radius: 4px;
   background: var(--panel);
-  color: var(--graphite);
+  color: var(--ink);
   font: inherit;
 }
 
@@ -82,7 +82,7 @@
 .index a {
   /* padding widens an inline link's target to 24px and moves nothing */
   padding-block: 4px;
-  color: var(--graphite);
+  color: var(--ink);
   font-family: var(--mono);
   font-size: 0.8125rem;
   overflow-wrap: anywhere;
@@ -195,7 +195,7 @@
 .source {
   margin: -2px 0 -2px auto;
   padding-block: 2px;
-  color: var(--graphite);
+  color: var(--ink);
   font-size: 0.875rem;
   font-weight: 700;
   text-underline-offset: 0.2em;
@@ -205,8 +205,9 @@
 .signature {
   margin: 0;
   padding: 0.75rem 1rem;
+  border: 1px solid var(--pane-line);
   border-radius: 6px;
-  background: var(--graphite);
+  background: var(--pane);
   color: var(--code-text);
   font-family: var(--mono);
   font-size: 0.8125rem;
@@ -246,7 +247,7 @@
   border: 1px solid var(--line);
   border-radius: 3px;
   background: var(--panel);
-  color: var(--graphite);
+  color: var(--ink);
   font-family: var(--mono);
   font-size: 0.8125rem;
   text-decoration: none;
@@ -254,12 +255,13 @@
 }
 
 .members a:hover {
-  border-color: var(--graphite);
+  border-color: var(--ink);
 }
 
 .members a:target {
-  border-color: var(--graphite);
+  border-color: var(--ink);
   background: var(--signal);
+  color: var(--graphite);
 }
 
 @media (max-width: 45em) {

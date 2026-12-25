@@ -30,7 +30,7 @@
 .home {
   display: block;
   margin-bottom: 2rem;
-  color: var(--graphite);
+  color: var(--ink);
   font-family: var(--display);
   font-size: 2rem;
   font-weight: 800;
@@ -58,7 +58,7 @@
 }
 
 .stepLink:hover {
-  color: var(--graphite);
+  color: var(--ink);
 }
 
 /* The current page is a signal-yellow plate, on the rail as on the timing tower. */
@@ -103,8 +103,8 @@
   display: inline-block;
   padding: 0.6rem 1rem;
   border-radius: 4px;
-  background: var(--graphite);
-  color: var(--asphalt);
+  background: var(--ink);
+  color: var(--ground);
   font-weight: 700;
   text-decoration: none;
 }
@@ -132,7 +132,7 @@ button.start {
 .title {
   margin: 0;
   padding-bottom: 0.75rem;
-  border-bottom: 4px solid var(--graphite);
+  border-bottom: 4px solid var(--ink);
   overflow-wrap: anywhere;
   hyphens: auto;
   font-family: var(--display);
@@ -204,7 +204,7 @@ button.start {
 }
 
 .ending code {
-  color: var(--graphite);
+  color: var(--ink);
   font-family: var(--mono);
   font-size: 0.9em;
 }
@@ -230,7 +230,7 @@ button.start {
 }
 
 .pager a {
-  color: var(--graphite);
+  color: var(--ink);
   font-weight: 700;
   text-decoration: underline;
 }

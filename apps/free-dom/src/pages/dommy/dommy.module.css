@@ -9,7 +9,7 @@
 }
 
 .startDemo {
-  color: var(--graphite);
+  color: var(--ink);
 }
 
 /* The first live proof at full size: a wide read-out and a filled button you cannot miss. */
@@ -20,9 +20,9 @@
 
 .startDemo button {
   padding: 0.9rem 1.5rem;
-  border-color: var(--graphite);
-  background: var(--graphite);
-  color: var(--asphalt);
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--ground);
   font-family: var(--display);
   font-size: 2rem;
   line-height: 1;
@@ -35,7 +35,7 @@
 /* Size and speed: graphite again, the figures as a plain table, and the way into the docs. */
 .numbers {
   padding: clamp(3.5rem, 8vw, 6rem) max(var(--gutter), (100% - var(--measure)) / 2);
-  background: var(--graphite);
+  background: var(--pane);
   color: var(--asphalt);
 }
 

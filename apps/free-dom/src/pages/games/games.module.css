@@ -155,7 +155,7 @@
 }
 
 .index a:hover {
-  color: var(--graphite);
+  color: var(--ink);
   text-decoration-color: var(--signal-ink);
 }
 
@@ -191,7 +191,7 @@
 
 .chapter a,
 .ending a {
-  color: var(--graphite);
+  color: var(--ink);
   font-weight: 700;
   text-decoration-color: var(--signal-ink);
   text-underline-offset: 0.2em;

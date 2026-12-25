@@ -11,7 +11,7 @@
   position: relative;
   margin: 0;
   padding: 0.55rem 0.85rem;
-  background: var(--graphite);
+  background: var(--pane);
   color: var(--code-text);
   font-family: var(--mono);
   font-size: 0.9375rem;
@@ -56,17 +56,18 @@
 .menu a {
   padding: 0.4rem 0.6rem;
   border-radius: 4px;
-  color: var(--graphite);
+  color: var(--ink);
   font-weight: 700;
   text-decoration: none;
 }
 
 .menu a:hover {
-  background: var(--asphalt);
+  background: var(--ground);
 }
 
 .menu a[aria-current='page'] {
   background: var(--signal);
+  color: var(--graphite);
 }
 
 .page {
@@ -95,7 +96,7 @@
 .page a {
   /* a 24px target; `.rows a` sets its own */
   padding-block: 2px;
-  color: var(--graphite);
+  color: var(--ink);
   text-underline-offset: 0.2em;
 }
 
@@ -174,7 +175,7 @@
   border: 1px solid var(--slate);
   border-radius: 4px;
   background: var(--panel);
-  color: var(--graphite);
+  color: var(--ink);
   font: inherit;
 }
 
@@ -239,7 +240,7 @@
 }
 
 .filters a[aria-current='page'] {
-  color: var(--graphite);
+  color: var(--ink);
   font-weight: 700;
   text-decoration: none;
 }

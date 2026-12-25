@@ -39,7 +39,7 @@
 
 /* The core that shipped is the one marked, as a timing screen marks the leader. */
 .cores thead th:last-child {
-  color: var(--graphite);
+  color: var(--ink);
   font-weight: 700;
   border-bottom: 3px solid var(--signal);
 }
