@@ -14,7 +14,6 @@ const en = {
   title: 'Signals wired straight to real DOM.',
   lead: (jsxApp: string): string =>
     `@reely/dommy updates only the text or attribute a signal is bound to. No virtual DOM, no compiler plugin: typed JSX or plain functions, no third-party dependencies, ${jsxApp} gzip for a JSX app.`,
-  builtWith: 'This site is built with reely.',
   seeDommy: 'See @reely/dommy',
   compare: 'Compare with React, Solid and Lit',
   allPackages: 'All packages',

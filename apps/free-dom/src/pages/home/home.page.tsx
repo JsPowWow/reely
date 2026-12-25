@@ -107,45 +107,28 @@ export const HomePage = (): Node => {
     <>
       <SiteHeader current='home' />
       <main id='main'>
-        <section className={`${band.start} ${band.startTop} ${band.split}`} aria={{ ariaLabelledby: 'start-title' }}>
-          <div className={band.startCopy}>
-            <h1 id='start-title' className={`${band.title} ${band.titleLong}`}>
+        <section className={`${band.start} ${css.start}`} aria={{ ariaLabelledby: 'start-title' }}>
+          <div className={`${band.startCopy} ${css.claim}`}>
+            <h1 id='start-title' className={`${band.title} ${css.title}`}>
               {() => homeText().title}
             </h1>
             <p className={band.pitch}>{() => homeText().lead(measured.jsxApp)}</p>
           </div>
-          <div className={`${band.aside} ${css.startBoard}`}>
-            <MutationMeter>
+          <div className={css.startBoard}>
+            <MutationMeter onPit>
               <Scoreboard cars={cars} seed={2026} />
             </MutationMeter>
           </div>
-          <div className={band.startCopy}>
-            <dl className={band.facts}>
-              <div>
-                <dt>{() => homeText().facts.jsxApp}</dt>
-                <dd>{measured.jsxApp}</dd>
-              </div>
-              <div>
-                <dt>{() => homeText().facts.outside}</dt>
-                <dd>{String(outsideDependencies)}</dd>
-              </div>
-              <div>
-                <dt>{() => homeText().facts.packages}</dt>
-                <dd>{String(sitePackages.length)}</dd>
-              </div>
-            </dl>
-            <div className={band.actions}>
-              <a className={band.primary} href={sitePaths.dommy}>
-                {() => homeText().seeDommy}
-              </a>
-              <a className={band.link} href={`${sitePaths.dommy}#compare`}>
-                {() => homeText().compare}
-              </a>
-              <a className={band.link} href='#packages'>
-                {() => homeText().allPackages}
-              </a>
-              <p className={band.builtWith}>{() => homeText().builtWith}</p>
-            </div>
+          <div className={`${band.actions} ${css.actions}`}>
+            <a className={band.primary} href={sitePaths.dommy}>
+              {() => homeText().seeDommy}
+            </a>
+            <a className={band.link} href={`${sitePaths.dommy}#compare`}>
+              {() => homeText().compare}
+            </a>
+            <a className={band.link} href='#packages'>
+              {() => homeText().allPackages}
+            </a>
           </div>
           <div className={css.credits}>
             <p className={css.creditsTitle}>{() => homeText().board.madeWith}</p>
@@ -161,6 +144,20 @@ export const HomePage = (): Node => {
               {() => homeText().board.source}
             </a>
           </div>
+          <dl className={`${band.facts} ${css.facts}`}>
+            <div>
+              <dt>{() => homeText().facts.jsxApp}</dt>
+              <dd>{measured.jsxApp}</dd>
+            </div>
+            <div>
+              <dt>{() => homeText().facts.outside}</dt>
+              <dd>{String(outsideDependencies)}</dd>
+            </div>
+            <div>
+              <dt>{() => homeText().facts.packages}</dt>
+              <dd>{String(sitePackages.length)}</dd>
+            </div>
+          </dl>
         </section>
         <section id='packages' className={css.packages} aria={{ ariaLabelledby: 'packages-title' }}>
           <h2 id='packages-title' className={css.packagesTitle}>
@@ -173,7 +170,10 @@ export const HomePage = (): Node => {
           <ol className={css.layers}>
             {layers.map((names, index) => (
               <li className={css.layer}>
-                <h3 className={css.layerLabel}>{() => `${homeText().packages.layer} ${index + 1}`}</h3>
+                <h3 className={css.layerLabel}>
+                  <span className={css.layerWord}>{() => homeText().packages.layer}</span>{' '}
+                  <span className={css.layerNumber}>{String(index + 1)}</span>
+                </h3>
                 <ul className={css.plates}>
                   {names.map((name) => (
                     <li>

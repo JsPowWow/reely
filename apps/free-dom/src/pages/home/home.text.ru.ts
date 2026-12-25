@@ -7,7 +7,6 @@ export const ru: HomeText = {
   title: 'Сигналы — прямо в настоящий DOM.',
   lead: (jsxApp) =>
     `@reely/dommy меняет только тот текст или атрибут, к которому привязан сигнал. Без виртуального DOM и плагинов компилятора: типизированный JSX или обычные функции, без сторонних зависимостей, JSX-приложение — ${jsxApp} после gzip.`,
-  builtWith: 'Этот сайт сделан на reely.',
   seeDommy: 'Открыть @reely/dommy',
   compare: 'Сравнить с React, Solid и Lit',
   allPackages: 'Все пакеты',

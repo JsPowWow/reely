@@ -453,3 +453,50 @@
     position: static;
   }
 }
+
+/* On a pit band the meter takes the band's tones: no white panel, light ink, its tiles a step above the pit. */
+.pit {
+  --panel: var(--pit);
+  --graphite: var(--asphalt);
+  --slate: var(--pit-slate);
+  --line: var(--pit-line);
+  --signal-ink: var(--signal);
+  --flap-top: color-mix(in srgb, var(--pit-line) 80%, var(--pit));
+  --flap-hinge: color-mix(in srgb, black 60%, var(--pit));
+  --flap-bottom: color-mix(in srgb, var(--pit-line) 60%, var(--pit));
+
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--asphalt);
+}
+
+/* a quiet zero on the pit: an outlined tile, no fill */
+.pit .board [data-zero='true'] dd {
+  --flap-top: transparent;
+  --flap-hinge: var(--pit-line);
+  --flap-bottom: transparent;
+}
+
+.pit .stage {
+  padding: 0;
+}
+
+.pit .readouts {
+  padding: 1.25rem 0 0;
+}
+
+/* beside the live board on a wide pit band, the counts stand in one row under what the first render built */
+@media (min-width: 45.01em) {
+  .pit .board {
+    --figure: 2.5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(6rem, 1fr) minmax(0, 1.15fr);
+    gap: 0.75rem 1rem;
+  }
+
+  .pit .readoutBuilt {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+}

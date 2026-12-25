@@ -1,3 +1,4 @@
+import { isString } from '@reely/basics';
 import type { ReelyNode, Signal } from '@reely/dommy';
 import { batch, computed, dd, div, dl, dt, figcaption, figure, Keyed, onCleanup, p, signal, span } from '@reely/dommy';
 import { exhaustiveGuard, hasSome, isInstanceOf, isNil, isSomeFunction, noop } from '@reely/utils';
@@ -145,13 +146,15 @@ interface MutationMeterProps {
   pointed?: Pointed;
   /** The write board stands beside the demo where the page is wide, and in one compact row under it elsewhere. */
   beside?: boolean;
+  /** The meter stands on a pit band, in the band's own dark tones, with no panel of its own. */
+  onPit?: boolean;
 }
 
 const userActions = ['click', 'input', 'change', 'keydown'] as const;
 const announceAfterActionMs = 1000;
 
 /** Wraps a demo: counts its first-render nodes and its DOM writes by kind, flashes each change and announces what a visitor's action changed. */
-export const MutationMeter = ({ children, pointed, beside = false }: MutationMeterProps): HTMLElement => {
+export const MutationMeter = ({ children, pointed, beside = false, onPit = false }: MutationMeterProps): HTMLElement => {
   const totals = countSignals();
   const deltas = countSignals();
   // kept as figures, so it is said in the language the site is in now
@@ -208,7 +211,7 @@ export const MutationMeter = ({ children, pointed, beside = false }: MutationMet
     );
 
   return figure(
-    { className: beside ? `${css.meter} ${css.beside}` : css.meter },
+    { className: [css.meter, beside && css.beside, onPit && css.pit].filter(isString).join(' ') },
     stage,
     figcaption(
       { className: css.readouts },
