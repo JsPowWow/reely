@@ -19,22 +19,32 @@ interface Imports {
   readonly factories: ReadonlySet<string>;
 }
 
-const isPlumbing = (from: string): boolean => from.endsWith('/demo.words') || from.endsWith('.module.css');
+// the site's language is English to a reader: `say` gives it, and so does the listing's `locale`
+const isPlumbing = (from: string): boolean =>
+  from.endsWith('/demo.words') || from.endsWith('/i18n/locale') || from.endsWith('.module.css');
+
+// the helpers the router's vanilla demos share, listed after each demo that imports them
+const isHelper = (from: string): boolean => /^\.\/(?:frame|vanilla\.dom)$/.test(from);
+
+// `follow` without the languages it follows, on the line that imported it
+const follow = 'const follow = <N extends Node>(node: N, write: (node: N) => void): N => (write(node), node);';
 
 const isFactory = (from: string, name: string): boolean =>
   (from === '@reely/dommy' && /^[a-z]/.test(name)) || (from.endsWith('/vanilla.dom') && name === 'el');
 
 // the lines of an import, and the blank one after it
-const drop = ({ code, output }: Rewrite, { start, end }: ESTree.Span): void => {
+const drop = ({ code, output }: Rewrite, { start, end, specifiers }: ESTree.ImportDeclaration): void => {
   const from = code.lastIndexOf('\n', start) + 1;
   const lineEnd = code.indexOf('\n', end);
   const last = lineEnd === -1 ? code.length : lineEnd;
   const blank = /^\n[ \t\r]*(?=\n)/.exec(code.slice(last));
   const to = last + (blank?.[0].length ?? 0);
+  // `follow` is written where it was imported; everything else just goes
+  const first = specifiers.some(({ local }) => local.name === 'follow') ? follow : droppedLine;
   const dropped = code
     .slice(from, to)
     .split('\n')
-    .map(() => droppedLine);
+    .map((_, index) => (index === 0 ? first : droppedLine));
   output.overwrite(from, to, dropped.join('\n'));
 };
 
@@ -57,7 +67,7 @@ const dropPlumbing = (rewrite: Rewrite, { body }: ESTree.Program): Imports => {
         words.set(name, specifier.imported.name);
       }
     }
-    if (isPlumbing(from)) {
+    if (isPlumbing(from) || isHelper(from)) {
       drop(rewrite, statement);
     }
   }
@@ -65,6 +75,13 @@ const dropPlumbing = (rewrite: Rewrite, { body }: ESTree.Program): Imports => {
 };
 
 const wordHandlers = (rewrite: Rewrite, { words, factories }: Imports): Handlers => {
+  // a `t` called where it stands: what it gives is the word itself
+  const invoked = new Set<ESTree.Node>();
+  const isInvoked = ({ callee, arguments: args }: ESTree.CallExpression): boolean =>
+    args.length === 0 &&
+    callee.type === 'CallExpression' &&
+    callee.callee.type === 'Identifier' &&
+    words.get(callee.callee.name) === 't';
   // what reaching into a string would change its meaning, unless wrapped
   const tight = new Set<number>();
   const holds = (node: ESTree.Node): void => {
@@ -95,14 +112,20 @@ const wordHandlers = (rewrite: Rewrite, { words, factories }: Imports): Handlers
 
   return {
     CallExpression: (call): void => {
+      if (isInvoked(call)) {
+        invoked.add(call.callee);
+      }
       if (call.callee.type === 'Identifier' && factories.has(call.callee.name)) {
         call.arguments.forEach((argument) => argument.type !== 'SpreadElement' && takesString(argument));
       }
     },
     'CallExpression:exit': (call): void => {
       const name = call.callee.type === 'Identifier' ? words.get(call.callee.name) : undefined;
-      if (name !== undefined) {
-        writeWord(rewrite, call, { name, plain: plain.has(call.start), tight: tight.has(call.start) });
+      if (invoked.has(call.callee)) {
+        write(rewrite, { start: call.callee.end, end: call.end }, '');
+      } else if (name !== undefined) {
+        const word = invoked.has(call) ? { name: 'say', plain: true } : { name, plain: plain.has(call.start) };
+        writeWord(rewrite, call, { ...word, tight: tight.has(call.start) });
       }
     },
     JSXElement: (element): void => {
@@ -114,6 +137,12 @@ const wordHandlers = (rewrite: Rewrite, { words, factories }: Imports): Handlers
       holds(left);
       holds(right);
     },
+    LogicalExpression: ({ left, right }): void => {
+      holds(left);
+      holds(right);
+    },
+    UnaryExpression: ({ argument }): void => holds(argument),
+    ConditionalExpression: ({ test }): void => holds(test),
     MemberExpression: ({ object }): void => holds(object),
   };
 };
@@ -179,6 +208,10 @@ const flatten = (rewrite: Rewrite, template: ESTree.TemplateLiteral, styles: Imp
 // the braces go: JSX text for a child, a plain string for an attribute
 const markupHandlers = (rewrite: Rewrite, { styles, words }: Imports): Handlers => ({
   'MemberExpression:exit': (member): void => {
+    if (member.object.type === 'Identifier' && words.get(member.object.name) === 'locale') {
+      write(rewrite, member, "'en'");
+      return;
+    }
     const name = stylesheetClass(member, styles);
     if (name !== undefined) {
       write(rewrite, member, `'${name}'`);
@@ -202,6 +235,14 @@ const markupHandlers = (rewrite: Rewrite, { styles, words }: Imports): Handlers 
     }
   },
 });
+
+/** The helpers next to a module that it imports, by file name. */
+export const helpersOf = (code: string, lang: 'ts' | 'tsx'): string[] =>
+  parseAst(code, { lang }).body.flatMap((statement) =>
+    statement.type === 'ImportDeclaration' && isHelper(statement.source.value)
+      ? [`${statement.source.value.slice('./'.length)}.ts`]
+      : []
+  );
 
 /**
  * A demo module as a reader can paste it into a project of their own: without the site's words and

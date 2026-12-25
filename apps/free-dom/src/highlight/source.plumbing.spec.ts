@@ -1,4 +1,4 @@
-import { stripPlumbing } from './source.plumbing';
+import { helpersOf, stripPlumbing } from './source.plumbing';
 
 const words = "import { say, sayName, t, word, type DemoWord } from '../demo/demo.words';";
 
@@ -95,6 +95,22 @@ describe('site plumbing', () => {
     expect(shown("say(on ? 'a' : 'b').toUpperCase();", 'ts')).toBe("(on ? 'a' : 'b').toUpperCase();");
   });
 
+  it('writes a `t` called on the spot as the word it gives', () => {
+    expect(shown("<p>{() => t(x ? 'a' : 'b')()}</p>;")).toBe("<p>{() => x ? 'a' : 'b'}</p>;");
+    expect(shown("const a = t(x ? 'a' : 'b')().toUpperCase();", 'ts')).toBe("const a = (x ? 'a' : 'b').toUpperCase();");
+    expect(shown("const a = [t(title)(), t('{n} left', { n })()];", 'ts')).toBe('const a = [title, `${n} left`];');
+  });
+
+  it('keeps a word that is not a literal one expression where an operator reaches into it', () => {
+    const code = ['const a = y || t(x);', "const b = !say(x ? 'a' : 'b');", 'const c = say(x || y) ? 1 : 2;'].join(
+      '\n'
+    );
+
+    expect(shown(code, 'ts')).toBe(
+      ['const a = y || (() => x);', "const b = !(x ? 'a' : 'b');", 'const c = (x || y) ? 1 : 2;'].join('\n')
+    );
+  });
+
   it('keeps a call over several lines on the lines it had', () => {
     const code = ['const a = say(', "  n === 1 ? '{n} issue' : '{n} issues',", '  {', '    n,', '  }', ');'].join('\n');
 
@@ -122,12 +138,7 @@ describe('site plumbing', () => {
     ].join('\n');
 
     expect(shown(code, 'ts')).toBe(
-      [
-        "import { el } from './vanilla.dom';",
-        "const a = (): Node => new Text('Home');",
-        "el('a', {}, `${n} left`);",
-        "row(new Text('row'));",
-      ].join('\n')
+      ["const a = (): Node => new Text('Home');", "el('a', {}, `${n} left`);", "row(new Text('row'));"].join('\n')
     );
   });
 
@@ -155,6 +166,29 @@ describe('site plumbing', () => {
 
   it('writes the type of a word as `string`', () => {
     expect(shown('const a: Record<Size, DemoWord> = {};', 'ts')).toBe('const a: Record<Size, string> = {};');
+  });
+
+  it('writes `follow` as a local helper on the line that imported it', () => {
+    const code = "import { follow, say } from '../demo/demo.words';\n\nfollow(a, () => say('x'));";
+
+    expect(stripPlumbing(code, 'ts').split('\n')).toEqual([
+      'const follow = <N extends Node>(node: N, write: (node: N) => void): N => (write(node), node);',
+      '// #drop',
+      "follow(a, () => 'x');",
+    ]);
+  });
+
+  it("writes the site's locale as English", () => {
+    const code = "import { locale } from '../i18n/locale';\n\nplural(n, forms, locale.value);";
+
+    expect(shown(code, 'ts')).toBe("plural(n, forms, 'en');");
+  });
+
+  it("drops the imports of the router demos' helpers, which are listed after them", () => {
+    const code = "import { frame } from './frame';\nimport { el } from './vanilla.dom';\n\nframe([el('a')]);";
+
+    expect(shown(code, 'ts')).toBe("frame([el('a')]);");
+    expect(helpersOf(code, 'ts')).toEqual(['frame.ts', 'vanilla.dom.ts']);
   });
 
   it('leaves everything else byte for byte', () => {

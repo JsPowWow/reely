@@ -1,8 +1,9 @@
 import { readFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 
 import { codeToTokens } from 'shiki';
 
-import { stripPlumbing } from './source.plumbing';
+import { helpersOf, stripPlumbing } from './source.plumbing';
 
 import type { SourceLines } from './source.types';
 import type { ThemeRegistration } from 'shiki';
@@ -57,6 +58,20 @@ const langOf = (file: string): 'ts' | 'tsx' | 'css' => {
   return extension === 'tsx' || extension === 'css' ? extension : 'ts';
 };
 
+/** A module as its listing shows and copies it: rewritten, the helpers it imports after it. */
+export const listedSource = async (file: string, read: (file: string) => Promise<string>): Promise<string> => {
+  const code = (await read(file)).trimEnd();
+  const lang = langOf(file);
+  if (lang === 'css') {
+    return code;
+  }
+  // after the module, so its lines keep their numbers
+  const helpers = helpersOf(code, lang).map(async (name) =>
+    stripPlumbing((await read(join(dirname(file), name))).trimEnd(), 'ts')
+  );
+  return [stripPlumbing(code, lang), ...(await Promise.all(helpers))].join('\n\n');
+};
+
 // the stylesheet behind its own id, or a module behind `?highlight`
 const sourceFile = (id: string): string | undefined => {
   if (id.endsWith(cssSuffix)) {
@@ -81,10 +96,11 @@ export const sourceHighlight = (): Plugin => ({
     if (file === undefined) {
       return null;
     }
-    this.addWatchFile(file);
-    const code = (await readFile(file, 'utf8')).trimEnd();
-    const lang = langOf(file);
-    const lines = await highlightSource(lang === 'css' ? code : stripPlumbing(code, lang), lang);
+    const code = await listedSource(file, (path) => {
+      this.addWatchFile(path);
+      return readFile(path, 'utf8');
+    });
+    const lines = await highlightSource(code, langOf(file));
     return `export default ${JSON.stringify(lines)};`;
   },
 });
