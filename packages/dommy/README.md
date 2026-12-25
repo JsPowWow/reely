@@ -313,7 +313,7 @@ const tracks = (
 playlist.value = [...playlist.value].sort((one, other) => other.plays - one.plays); // most played first: moves rows, rewrites changed text
 ```
 
-`track()` and `index()` follow later updates of that key. `each` is a list that changes: a signal or `computed` kept in a variable, or a getter (`each={() => race.value.laps}`). For a list that never changes, use `.map()`. If `signal(...)` or `computed(...)` is called directly in the `each` attribute, TypeScript types the item as `unknown`: keep it in a variable. If `by` or a row throws during an update, the error is rethrown and the list stays as it was.
+`track()` and `index()` follow later updates of that key. `each` is a list that changes: a signal or `computed` kept in a variable, or a getter (`each={() => race.value.laps}`). For a list that never changes, use `.map()`. An array in `each` (`each={laps.value}`) is a type error, which names `PassASignalOrGetterNotAnArray`: pass `laps` itself. If `signal(...)` or `computed(...)` is called directly in the `each` attribute, TypeScript types the item as `unknown`: keep it in a variable. If `by` or a row throws during an update, the error is rethrown and the list stays as it was.
 
 - Keys must differ. Of the items with one key, only the first gets a row; the rest are left out, with no error. The only report is a warning through the [dommy logger](#development-warnings), when one is set: `defineDommyConfig({ useLogger: true, logger })`.
 - Items are compared by `Object.is`, so an item changed in place does not count as changed: its row can move, but it keeps showing the old content until a binding in it reruns for another reason, such as a new `index()`. Give a changed item a new object.
