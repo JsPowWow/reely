@@ -84,6 +84,53 @@ const en = {
             keystroke rewrites the one text node of the counter and nothing else. <code>unmount()</code> removes the
             view with every binding it made.
           </p>
+          <h2>From an empty Vite project</h2>
+          <Code
+            caption='Terminal'
+            source={plain('npm create vite@latest my-app -- --template vanilla-ts\ncd my-app\nnpm i @reely/dommy')}
+          />
+          <p>
+            Add the two JSX options above to <code>tsconfig.json</code>, rename <code>src/main.ts</code> to{' '}
+            <code>src/main.tsx</code> and point the <code>script</code> in <code>index.html</code> at it, then put the
+            view above in it: <code>npm run dev</code> shows it.
+          </p>
+          <h2>Turn on the warnings</h2>
+          <Code
+            caption='main.tsx'
+            source={plain(
+              "import { defineDommyConfig } from '@reely/dommy';\nimport { scopedLogger } from '@reely/logger';\n\ndefineDommyConfig({ useLogger: true, logger: scopedLogger(), warnUnowned: true });"
+            )}
+          />
+          <p>
+            With <code>npm i -D @reely/logger</code>, dommy tells you in the console about what it cannot do for you: a
+            list rendered as text, a binding nobody will release, a <code>For</code> key used twice.
+          </p>
+          <h2>Coming from React</h2>
+          <ul>
+            <li>
+              <code>{'{count.value}'}</code> and <code>{'{`${count.value} left`}'}</code> are read once, when the view
+              is built. Pass the signal, <code>{'{count}'}</code>, or a function,{' '}
+              <code>{'{() => `${count.value} left`}'}</code>.
+            </li>
+            <li>
+              <code>todos.value.push(todo)</code> changes the array but tells nobody: write a new one,{' '}
+              <code>todos.value = [...todos.value, todo]</code>.
+            </li>
+            <li>
+              A list is <code>For</code> with <code>by</code>, not <code>.map()</code> with <code>key</code>; a branch
+              is <code>Show</code>, whose <code>when</code> takes a signal or a function.
+            </li>
+            <li>
+              A cleanup goes to <code>onCleanup</code>: an effect that returns one does not type-check.
+            </li>
+          </ul>
+          <p>
+            The rest, React and Solid side by side:{' '}
+            <a href='https://github.com/JsPowWow/reely/tree/main/packages/dommy#coming-from-react-or-solid'>
+              the dommy README
+            </a>
+            .
+          </p>
         </>
       ),
     },
