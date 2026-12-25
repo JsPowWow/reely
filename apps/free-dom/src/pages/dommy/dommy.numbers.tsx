@@ -19,15 +19,15 @@ export const DommyNumbers = (): Node => (
         <tbody>
           <tr>
             <th scope='row'>{() => dommyText().numbers.signalsOnly}</th>
-            <td>{measured.signalsOnly}</td>
+            <td>{() => measured.signalsOnly}</td>
           </tr>
           <tr>
             <th scope='row'>{() => dommyText().numbers.jsxApp}</th>
-            <td>{measured.jsxApp}</td>
+            <td>{() => measured.jsxApp}</td>
           </tr>
           <tr>
             <th scope='row'>{() => dommyText().numbers.wholePackage}</th>
-            <td>{measured.wholePackage}</td>
+            <td>{() => measured.wholePackage}</td>
           </tr>
         </tbody>
       </table>

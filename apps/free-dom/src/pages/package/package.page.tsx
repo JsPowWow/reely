@@ -89,7 +89,7 @@ export const PackagePage = ({ name, examples }: PackagePageProps): Node => {
             </div>
             <div>
               <dt>{() => packagesText().gzip}</dt>
-              <dd>{kB(gzipBytes)}</dd>
+              <dd>{() => kB(gzipBytes)}</dd>
             </div>
             <div>
               <dt>{() => (builtOn.length === 0 ? packagesText().standsAlone : packagesText().builtOn)}</dt>

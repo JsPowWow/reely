@@ -50,6 +50,14 @@ describe('HomePage', () => {
     expect(board && figures && board.compareDocumentPosition(figures) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
+  it('says that the size on dommy’s plate is the whole package, beside the smaller size of an app', () => {
+    const size = (name: string): string | null | undefined =>
+      host.querySelector(`#package-${name} .${css.size}`)?.textContent;
+
+    expect(size('dommy')).toMatch(/kB gzip, whole package$/);
+    expect(size('signals')).toMatch(/kB gzip$/);
+  });
+
   it('names the packages that draw the board, each leading to its plate', () => {
     const credits = Array.from(host.querySelectorAll('a[href^="#package-"]'), (link) => link.getAttribute('href'));
 

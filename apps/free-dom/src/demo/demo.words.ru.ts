@@ -8,6 +8,7 @@ const counted = (values: WordValues, one: string, few: string, many: string): st
 };
 
 export const ru = {
+  '{car} leads': 'Лидирует {car}',
   // evolution: links
   'Where reely lives': 'Где живёт reely',
   'reely on GitHub': 'reely на GitHub',
@@ -342,7 +343,8 @@ export const ru = {
   'karaoke.mp4': 'karaoke.mp4',
   'logo draft.png': 'черновик логотипа.png',
   'read me.txt': 'прочти меня.txt',
-  '{size} kB, shared with your team.': '{size} kB, доступно вашей команде.',
+  '{size} kB': '{size} КБ',
+  '{size} kB, shared with your team.': '{size} КБ, доступно вашей команде.',
   // router: issues
   'Checkout button hides behind the keyboard': 'Кнопка оплаты прячется за клавиатурой',
   'Dark mode for the invoices': 'Тёмная тема для счетов',

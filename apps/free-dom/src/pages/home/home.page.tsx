@@ -80,8 +80,8 @@ const PackagePlate = ({ name, pointed }: { name: SitePackage; pointed: Signal<Si
       </span>
       <span className={css.why}>{() => packagesText().short[name]}</span>
       <span className={css.size}>
-        <span className={css.figure}>{kB(gzipBytes)}</span>
-        <span className={css.sizeLabel}> gzip</span>
+        <span className={css.figure}>{() => kB(gzipBytes)}</span>
+        <span className={css.sizeLabel}>{() => (name === 'dommy' ? ` ${packagesText().wholePackage}` : ' gzip')}</span>
       </span>
       <span className={css.uses}>
         {() =>
@@ -147,7 +147,7 @@ export const HomePage = (): Node => {
           <dl className={`${band.facts} ${css.facts}`}>
             <div>
               <dt>{() => homeText().facts.jsxApp}</dt>
-              <dd>{measured.jsxApp}</dd>
+              <dd>{() => measured.jsxApp}</dd>
             </div>
             <div>
               <dt>{() => homeText().facts.outside}</dt>
