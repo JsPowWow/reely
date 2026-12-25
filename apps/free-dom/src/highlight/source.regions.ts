@@ -6,15 +6,18 @@ import type { SourceLines, SourceToken } from './source.types';
 export const lineText = (line: readonly SourceToken[]): string => line.map((token) => token.content).join('');
 
 // a marker is a comment of its own line, `// #region name` or, in CSS,
-// `/* #region name */`; it ends at its own `#endregion`, past the regions inside it
+// `/* #region name */`; it ends at its own `#endregion`, past the regions inside it.
+// `// #drop` stands for a line the listing drops
 const markerOf = (line: readonly SourceToken[]): string | undefined =>
-  /^(?:\/\/|\/\*) (#region \S+|#endregion)(?: \*\/)?$/.exec(lineText(line).trim())?.[1];
+  /^(?:\/\/|\/\*) (#region \S+|#endregion|#drop)(?: \*\/)?$/.exec(lineText(line).trim())?.[1];
 
 const isMarker = (line: readonly SourceToken[]): boolean => markerOf(line) !== undefined;
 
 // how a line changes the depth of regions: a `#region` opens one, an `#endregion` closes one
-const depthChange = (line: readonly SourceToken[]): number =>
-  markerOf(line) === '#endregion' ? -1 : Number(isMarker(line));
+const depthChange = (line: readonly SourceToken[]): number => {
+  const marker = markerOf(line);
+  return marker === '#endregion' ? -1 : Number(marker?.startsWith('#region') ?? false);
+};
 
 const indentOf = (text: string): number => text.length - text.trimStart().length;
 

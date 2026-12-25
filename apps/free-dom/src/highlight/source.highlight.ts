@@ -2,6 +2,8 @@ import { readFile } from 'node:fs/promises';
 
 import { codeToTokens } from 'shiki';
 
+import { stripPlumbing } from './source.plumbing';
+
 import type { SourceLines } from './source.types';
 import type { ThemeRegistration } from 'shiki';
 import type { Plugin } from 'vite';
@@ -81,7 +83,8 @@ export const sourceHighlight = (): Plugin => ({
     }
     this.addWatchFile(file);
     const code = (await readFile(file, 'utf8')).trimEnd();
-    const lines = await highlightSource(code, langOf(file));
+    const lang = langOf(file);
+    const lines = await highlightSource(lang === 'css' ? code : stripPlumbing(code, lang), lang);
     return `export default ${JSON.stringify(lines)};`;
   },
 });
