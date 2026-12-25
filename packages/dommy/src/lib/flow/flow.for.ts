@@ -10,8 +10,17 @@ import { reportIfUnowned } from '../utils/element.unowned';
 
 import type { ReactiveValue, ReelyNode } from '../types/dommy.types';
 
+/**
+ * The type error of an array in `each`. Never met: it lets `T` be inferred from the array, so one
+ * error is reported and `by` and `children` stay typed. Callable, so `each` is still a getter.
+ */
+interface PassASignalOrGetterNotAnArray<T> extends ReactiveValue<readonly T[]> {
+  readonly forReadsItsListReactively: never;
+}
+
 export interface ForProps<T> {
-  each: ReactiveValue<readonly T[]>;
+  /** A signal or getter of the list, not the array read from it: the rows follow it. */
+  each: ReactiveValue<readonly T[]> | (readonly T[] & PassASignalOrGetterNotAnArray<T>);
   /** An item with the same key keeps its row. Named `by`, since JSX keeps `key` for itself. */
   by: (item: T) => PropertyKey;
   /** Renders one row, once per key; `item` and `index` follow later updates of that key. */
