@@ -146,6 +146,11 @@
   }
 }
 
+/* No page yet: a footer on its own would open at the top of the screen, then be pushed out by the page. */
+.loading + footer {
+  visibility: hidden;
+}
+
 /* While the next page's chunk loads, a bar runs along the top; the page shown stays until it is there.
    A load quicker than 150 ms never shows it. */
 .loading {
