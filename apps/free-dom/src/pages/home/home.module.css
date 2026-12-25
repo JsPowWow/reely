@@ -30,6 +30,7 @@
 }
 
 .creditList a {
+  padding-block: 3px;
   color: var(--asphalt);
   font-weight: 700;
   text-decoration-color: var(--signal);

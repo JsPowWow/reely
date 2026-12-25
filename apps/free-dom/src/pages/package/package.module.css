@@ -65,6 +65,8 @@
 }
 
 .uses a {
+  margin-block: -4px;
+  padding-block: 4px;
   color: var(--asphalt);
   text-underline-offset: 0.2em;
 }

@@ -93,6 +93,8 @@
 }
 
 .page a {
+  /* a 24px target; `.rows a` sets its own */
+  padding-block: 2px;
   color: var(--graphite);
   text-underline-offset: 0.2em;
 }

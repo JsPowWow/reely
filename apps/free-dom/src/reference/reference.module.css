@@ -69,6 +69,8 @@
 }
 
 .index a {
+  /* padding widens an inline link's target to 24px and moves nothing */
+  padding-block: 4px;
   color: var(--graphite);
   font-family: var(--mono);
   font-size: 0.8125rem;
@@ -180,7 +182,8 @@
 }
 
 .source {
-  margin-left: auto;
+  margin: -2px 0 -2px auto;
+  padding-block: 2px;
   color: var(--graphite);
   font-size: 0.875rem;
   font-weight: 700;
