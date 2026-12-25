@@ -24,8 +24,8 @@ export const PlayCounter = (): Node => {
         />
         {t('Playing')}
       </label>
+      <span>{t('Plays:')}</span>
       <output className={css.value}>{plays}</output>
-      <span>{t('play(s)')}</span>
       <button onClick={() => (plays.value = 0)}>{t('Reset')}</button>
     </div>
   );
