@@ -108,6 +108,19 @@
   place-items: center;
 }
 
+/* The tiles are drawn shorter than a finger: what answers a press reaches 44px round each. */
+.theme,
+.language {
+  position: relative;
+}
+
+.theme::after,
+.language::after {
+  content: '';
+  position: absolute;
+  inset: min(0px, (100% - 2.75rem) / 2);
+}
+
 .theme:hover,
 .language:hover {
   border-color: var(--code-text);
