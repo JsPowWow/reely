@@ -48,6 +48,22 @@ describe('demo', () => {
       expect([...flashed].some((element) => isInstanceOf(HTMLLIElement, element))).toBe(true);
     });
 
+    it('tells each write count how many digits it has, so the board can fit it into its column', async () => {
+      const text = document.createTextNode('');
+      const meter = MutationMeter({ children: <div>{text}</div> });
+      await flushMutations();
+      const digits = (): string | undefined =>
+        meter.querySelectorAll<HTMLElement>('figcaption dd')[1]?.style.getPropertyValue('--digits');
+      expect(digits()).toBe('1');
+
+      for (let write = 0; write < 10; write++) {
+        text.data = String(write);
+        await flushMutations();
+      }
+
+      expect(digits()).toBe('2');
+    });
+
     it('counts but does not flash the writes inside a part that animates itself', async () => {
       const animate = vi.fn();
       Element.prototype.animate = animate;

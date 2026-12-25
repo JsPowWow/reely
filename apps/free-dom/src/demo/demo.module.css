@@ -45,6 +45,10 @@
   margin: 0;
 }
 
+.board {
+  --figure: 2.75rem;
+}
+
 .board dt {
   order: 1;
   color: var(--slate);
@@ -55,7 +59,7 @@
 .board dd {
   margin: 0;
   font-family: var(--display);
-  font-size: 2.75rem;
+  font-size: var(--figure);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -68,6 +72,19 @@
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
+}
+
+.readoutEdit,
+.readoutMove,
+.readoutNode {
+  container-type: inline-size;
+}
+
+/* a long count with its delta shrinks to its column: a tile is 0.68em a digit, the delta about 1.4em */
+.board .readoutEdit dd,
+.board .readoutMove dd,
+.board .readoutNode dd {
+  font-size: min(var(--figure), 100cqi / (var(--digits, 1) * 0.72 + 1.4));
 }
 
 /* a write is posted on split-flap tiles, as a timing tower posts a time; the tiles size with the figure */
@@ -136,12 +153,12 @@
   gap: 0.75rem 1rem;
 }
 
-.beside .board > div {
-  grid-column: auto;
+.beside .board {
+  --figure: 2.25rem;
 }
 
-.beside .board dd {
-  font-size: 2.25rem;
+.beside .board > div {
+  grid-column: auto;
 }
 
 @media (min-width: 68.76em) {
@@ -367,7 +384,7 @@
   }
 }
 
-/* Phones: the board is a strip under the demo, the first render's figure on a line and the four writes on a row. */
+/* Phones: the board is a strip under the demo, the first render's figure on a line and the writes in pairs. */
 @media (max-width: 45em) {
   .readouts {
     padding: 0.5rem 0.75rem;
@@ -375,18 +392,14 @@
 
   .board,
   .beside .board {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.35rem 0.5rem;
+    --figure: 1.5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.35rem 1rem;
   }
 
   .board dt {
     font-size: 0.75rem;
     line-height: 1.2;
-  }
-
-  .board dd,
-  .beside .board dd {
-    font-size: 1.5rem;
   }
 
   .readoutBuilt,
@@ -396,7 +409,8 @@
     gap: 0.2rem;
   }
 
-  .board .readoutBuilt {
+  .board .readoutBuilt,
+  .beside .board > .readoutBuilt {
     flex-direction: row;
     grid-column: 1 / -1;
     align-items: center;
