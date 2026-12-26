@@ -1,6 +1,6 @@
 {
   "name": "@reely/dommy",
-  "version": "0.7.9",
+  "version": "0.7.10",
   "description": "DOM elements from tag factories and JSX, bound to signals: no virtual DOM, one DOM node updated per change.",
   "keywords": [
     "signals",
