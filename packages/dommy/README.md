@@ -530,7 +530,7 @@ There is no error boundary. `Show`, `Keyed` and `For` catch nothing:
 | A branch of `Keyed` | An empty place, until the next value. |
 | `by` or a new row of `For` | The list as it was. |
 
-The other bindings and effects of the same write still run, and the first error is rethrown after them. The [`@reely/signals`](https://www.npmjs.com/package/@reely/signals) README covers the rest: what an effect keeps after a throw, and how computeds behave.
+The other bindings and effects of the same write still run; the first error is rethrown after them, and every later one is reported as uncaught. The [`@reely/signals`](https://www.npmjs.com/package/@reely/signals) README covers the rest: what an effect keeps after a throw, and how computeds behave.
 
 Two components take a `catch` prop, the view shown for an error:
 
