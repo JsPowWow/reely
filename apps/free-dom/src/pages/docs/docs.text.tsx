@@ -546,6 +546,11 @@ const en = {
             <li>
               A route gets the query after its params: <code>{"'/search': (_params, query) => …"}</code>.
             </li>
+            <li>
+              Search as you type: put <code>q</code> in <code>keep</code>, write each keystroke with{' '}
+              <code>{'navigate(url, { replace: true })'}</code> and show the results from{' '}
+              <code>currentQuery().get('q')</code>. The page is not built again, so the input keeps the focus.
+            </li>
           </ul>
           <p>
             A router inside part of the page, the loading state and apps without dommy:{' '}
