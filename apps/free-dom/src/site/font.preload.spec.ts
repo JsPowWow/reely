@@ -1,4 +1,4 @@
-import { fontPreload } from './font.preload';
+import { codeFacePreload, fontPreload } from './font.preload';
 
 const preload = fontPreload('display-latin-800-normal');
 
@@ -37,5 +37,23 @@ describe('the font preload', () => {
 
   it('adds nothing in development, where there is no bundle', () => {
     expect(preload.transformIndexHtml('', {})).toEqual([]);
+  });
+});
+
+describe('the preload of the code face', () => {
+  const link = (href: string): string => `<link rel="preload" as="font" type="font/woff2" crossorigin href="${href}">`;
+  const page = (body: string): string => `<head>\n    ${link('/body.woff2')}\n    ${link('/mono.woff2')}\n</head>${body}`;
+
+  it('stays on a page that shows code', () => {
+    for (const body of ['<p><code>a</code></p>', '<pre class="x">a</pre>', '<kbd>a</kbd>']) {
+      expect(codeFacePreload(page(body), 'mono.woff2')).toBe(page(body));
+    }
+  });
+
+  it('leaves a page that shows none, so that nothing is fetched beside what is painted', () => {
+    const made = codeFacePreload(page('<p>codex and prefix</p>'), 'mono.woff2');
+
+    expect(made).not.toContain('/mono.woff2');
+    expect(made).toContain(link('/body.woff2'));
   });
 });

@@ -13,6 +13,17 @@ export const fontFile = (bundle: Record<string, unknown>, face: string): string 
   return file;
 };
 
+const code = /<(?:code|pre|kbd)[\s>]/;
+
+/**
+ * `html` without the preload of `file`, the face code is set in, unless the page shows code: a face no line of the
+ * page is set in would only be fetched in the way of what is.
+ */
+export const codeFacePreload = (html: string, file: string): string =>
+  code.test(html)
+    ? html
+    : html.replace(/<link rel="preload"[^>]*>/g, (link) => (link.includes(`href="/${file}"`) ? '' : link));
+
 /**
  * Vite plugin: preloads the font file of the build whose name holds each of `faces`, under its hashed name.
  * The development server has no bundle and preloads nothing.
