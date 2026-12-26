@@ -25,6 +25,7 @@ export const ru: SiteText = {
   copy: {
     copy: 'Копировать',
     done: 'Скопировано',
+    byHand: 'Нажмите Ctrl+C / ⌘C, чтобы скопировать',
     code: (name) => `Копировать код: ${name}`,
     command: 'Копировать команду установки',
   },

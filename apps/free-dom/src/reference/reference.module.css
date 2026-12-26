@@ -275,3 +275,13 @@
     font-size: 0.75rem;
   }
 }
+
+@media (pointer: coarse) {
+  .source {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+}

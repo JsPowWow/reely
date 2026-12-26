@@ -2,17 +2,26 @@ import { isInstanceOf } from '@reely/utils';
 
 import { evolutionSteps } from '../pages/evolution/evolution.steps';
 import { clickButton, flushMutations, readWrites } from '../testing/dom.testing';
-import { MutationMeter, unflashed, unmetered } from './mutation.meter';
+import { firstRenderMs, MutationMeter, unflashed, unmetered } from './mutation.meter';
 import { SourceView } from './source.view';
 
 import type { SourceLines } from '../highlight/source.types';
 
-const renderStep = (slug: string): HTMLElement => {
+/** What `make` renders, once its first render is over: what is written from then on is counted. */
+const pastFirstRender = async <T,>(make: () => T): Promise<T> => {
+  vi.useFakeTimers();
+  const made = make();
+  await vi.advanceTimersByTimeAsync(firstRenderMs);
+  vi.useRealTimers();
+  return made;
+};
+
+const renderStep = (slug: string): Promise<HTMLElement> => {
   const step = evolutionSteps.find((item) => item.slug === slug);
   if (!step) {
     throw new Error(`No "${slug}" step`);
   }
-  return MutationMeter({ children: step.Demo() });
+  return pastFirstRender(() => MutationMeter({ children: step.Demo() }));
 };
 
 describe('demo', () => {
@@ -21,11 +30,53 @@ describe('demo', () => {
       Reflect.deleteProperty(Element.prototype, 'animate');
     });
 
+    it('counts nothing of a first page that arrives after the mount, and tells it as built', async () => {
+      vi.useFakeTimers();
+      const list = document.createElement('ul');
+      const meter = MutationMeter({ children: list });
+      setTimeout(() => list.append(document.createElement('li'), document.createElement('li')), 400);
+
+      await vi.advanceTimersByTimeAsync(400);
+      const first = readWrites(meter);
+      await vi.advanceTimersByTimeAsync(firstRenderMs);
+      list.append(document.createElement('li'));
+      await vi.advanceTimersByTimeAsync(0);
+      vi.useRealTimers();
+
+      expect(first).toEqual(['3', '0', '0', '0', '0']);
+      expect(readWrites(meter)).toEqual(['3', '0', '0', '0', '1+1']);
+    });
+
+    it.each(['click', 'pointerdown', 'keydown', 'input', 'change'])(
+      'counts what a reader does with `%s` at once, the first render still going',
+      async (type) => {
+        const text = document.createTextNode('0');
+        const box = document.createElement('div');
+        box.append(text);
+        box.addEventListener(type, () => (text.data = '1'));
+        const meter = MutationMeter({ children: box });
+
+        box.dispatchEvent(new Event(type, { bubbles: true }));
+        await flushMutations();
+
+        expect(readWrites(meter)[1]).toBe('1+1');
+      }
+    );
+
+    it('explains once, behind a disclosure, what a node is', () => {
+      const meter = MutationMeter({ children: <p>demo</p> });
+      const details = meter.querySelector('figcaption details');
+
+      expect(details?.hasAttribute('open')).toBe(false);
+      expect(details?.querySelector('summary')?.textContent).toContain('What is a node?');
+      expect(details?.textContent).toContain('one element or one piece of text');
+    });
+
     it('announces what a click changed, and keeps quiet about what a timer writes', async () => {
       const output = document.createElement('output');
       const button = document.createElement('button');
       button.addEventListener('click', () => (output.textContent = 'clicked'));
-      const meter = MutationMeter({ children: [output, button] });
+      const meter = await pastFirstRender(() => MutationMeter({ children: [output, button] }));
       const announced = (): string => meter.querySelector('[aria-live]')?.textContent ?? '';
 
       output.textContent = 'tick';
@@ -45,7 +96,7 @@ describe('demo', () => {
       status.setAttribute('aria-live', 'polite');
       const button = document.createElement('button');
       button.addEventListener('click', () => (status.textContent = 'found'));
-      const meter = MutationMeter({ children: [status, button] });
+      const meter = await pastFirstRender(() => MutationMeter({ children: [status, button] }));
       const sentence = meter.querySelector('figcaption p');
 
       button.click();
@@ -59,7 +110,7 @@ describe('demo', () => {
       const text = document.createElement('p');
       const button = document.createElement('button');
       button.addEventListener('click', () => (text.textContent = 'started'));
-      const meter = MutationMeter({ children: [text, button] });
+      const meter = await pastFirstRender(() => MutationMeter({ children: [text, button] }));
       const announced = (): string | null | undefined => meter.querySelector('[aria-live]')?.textContent;
 
       button.click();
@@ -75,7 +126,7 @@ describe('demo', () => {
       const animate = vi.fn<Element['animate']>();
       Element.prototype.animate = animate;
       const output = document.createElement('output');
-      MutationMeter({ children: output });
+      await pastFirstRender(() => MutationMeter({ children: output }));
 
       output.textContent = 'written';
       await flushMutations();
@@ -93,7 +144,7 @@ describe('demo', () => {
       Element.prototype.animate = animate;
       vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(prefers-reduced-motion: reduce)' }));
       const output = document.createElement('output');
-      MutationMeter({ children: output });
+      await pastFirstRender(() => MutationMeter({ children: output }));
 
       output.textContent = 'written';
       await flushMutations();
@@ -113,7 +164,7 @@ describe('demo', () => {
 
     it('marks a count still at zero, so the board can keep it quiet', async () => {
       const text = document.createTextNode('');
-      const meter = MutationMeter({ children: <div>{text}</div> });
+      const meter = await pastFirstRender(() => MutationMeter({ children: <div>{text}</div> }));
       await flushMutations();
       const zeros = (): (string | undefined)[] =>
         Array.from(
@@ -131,7 +182,7 @@ describe('demo', () => {
     it('counts a node removed and added back in one change as moved, not as a node write', async () => {
       const list = document.createElement('ul');
       list.append(document.createElement('li'), document.createElement('li'));
-      const meter = MutationMeter({ children: list });
+      const meter = await pastFirstRender(() => MutationMeter({ children: list }));
       await flushMutations();
 
       list.prepend(list.lastChild ?? list);
@@ -145,7 +196,7 @@ describe('demo', () => {
     it('flashes the rows an update moved, not the list that holds them', async () => {
       const animate = vi.fn();
       Element.prototype.animate = animate;
-      const meter = renderStep('keyed-list');
+      const meter = await renderStep('keyed-list');
 
       clickButton(meter, 'Update prices');
       await flushMutations();
@@ -157,7 +208,7 @@ describe('demo', () => {
 
     it('tells each write count how many digits it has, so the board can fit it into its column', async () => {
       const text = document.createTextNode('');
-      const meter = MutationMeter({ children: <div>{text}</div> });
+      const meter = await pastFirstRender(() => MutationMeter({ children: <div>{text}</div> }));
       await flushMutations();
       const digits = (): string | undefined =>
         meter.querySelectorAll<HTMLElement>('figcaption dd')[1]?.style.getPropertyValue('--digits');
@@ -177,7 +228,7 @@ describe('demo', () => {
       const tile = document.createElement('span');
       tile.append('A');
       const board = <div {...unflashed}>{tile}</div>;
-      const meter = MutationMeter({ children: board });
+      const meter = await pastFirstRender(() => MutationMeter({ children: board }));
       await flushMutations();
 
       tile.firstChild?.replaceWith('B');
@@ -196,7 +247,7 @@ describe('demo', () => {
       Object.entries(unmetered).forEach(([name, value]) => aside.setAttribute(name, value));
       aside.append('about');
       const list = document.createElement('ul');
-      const meter = MutationMeter({ children: [list, aside] });
+      const meter = await pastFirstRender(() => MutationMeter({ children: [list, aside] }));
       await flushMutations();
 
       aside.setAttribute('open', '');
@@ -214,7 +265,7 @@ describe('demo', () => {
 
     it('posts each count of writes on split-flap tiles, one tile per digit', async () => {
       const text = document.createTextNode('0');
-      const meter = MutationMeter({ children: text });
+      const meter = await pastFirstRender(() => MutationMeter({ children: text }));
       const tiles = (): string =>
         Array.from(meter.querySelectorAll('figcaption dd'))[1]?.querySelector('[aria-hidden="true"]')?.textContent ??
         '';
@@ -233,8 +284,8 @@ describe('demo', () => {
     it('flashes the nodes a small change touched, and leaves a large change to the counts', async () => {
       const animate = vi.fn();
       Element.prototype.animate = animate;
-      const small = renderStep('bind');
-      const large = renderStep('keyed-list');
+      const small = await renderStep('bind');
+      const large = await renderStep('keyed-list');
 
       clickButton(small, '+1');
       await flushMutations();

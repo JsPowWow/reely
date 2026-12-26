@@ -15,3 +15,16 @@
   border-bottom-color: var(--copy-hover-rule, var(--signal-ink));
   color: var(--copy-hover-ink, var(--ink));
 }
+
+/* where the clipboard refuses, the text is selected and this says what to press */
+.hint {
+  color: var(--copy-ink, var(--slate));
+  font-size: 0.875rem;
+}
+
+@media (pointer: coarse) {
+  .copy {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+}
