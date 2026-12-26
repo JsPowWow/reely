@@ -215,6 +215,70 @@ describe('startRouter', () => {
     expect(document.activeElement).toBe(place);
   });
 
+  describe('a place pushed away by fonts that arrive after the scroll to it', () => {
+    let fonts: PromiseWithResolvers<void>;
+    const arrive = async (): Promise<void> => {
+      fonts.resolve();
+      await settle();
+    };
+    const openDelivery = async (): Promise<void> => {
+      await start();
+      clickLink('Delivery of order 7');
+      await settle();
+    };
+    const scrolls = (): number => vi.mocked(Element.prototype.scrollIntoView).mock.calls.length;
+
+    beforeEach(() => {
+      fonts = Promise.withResolvers<void>();
+      Object.defineProperty(document, 'fonts', { configurable: true, value: { ready: fonts.promise } });
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(document, 'fonts');
+    });
+
+    it('is scrolled to again once they are in', async () => {
+      await openDelivery();
+      expect(scrolls()).toBe(1);
+
+      await arrive();
+
+      expect(scrolls()).toBe(2);
+      expect(vi.mocked(Element.prototype.scrollIntoView).mock.contexts[1]).toBe(document.getElementById('delivery'));
+    });
+
+    it.each(['wheel', 'pointerdown', 'keydown'])(
+      'is left where it is for a reader who has moved since: %s',
+      async (type) => {
+        await openDelivery();
+
+        document.body.dispatchEvent(new Event(type, { bubbles: true }));
+        await arrive();
+
+        expect(scrolls()).toBe(1);
+      }
+    );
+
+    it('is forgotten on the next move', async () => {
+      await openDelivery();
+
+      navigate('/cart');
+      await settle();
+      await arrive();
+
+      expect(scrolls()).toBe(1);
+    });
+
+    it('is forgotten once the router stops', async () => {
+      await openDelivery();
+
+      router?.stop();
+      await arrive();
+
+      expect(scrolls()).toBe(1);
+    });
+  });
+
   it('goes back to the last page where the reader had scrolled it', async () => {
     await start(shop, '/orders/7');
     vi.spyOn(window, 'scrollY', 'get').mockReturnValue(640);
