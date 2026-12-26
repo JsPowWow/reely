@@ -9,6 +9,6 @@ export {
   navigate,
   pageLoading,
 } from '@reely/router';
-export type { HrefParams, NavigateOptions, ParamsOf, RouterHistory, RouteTable, Shown } from '@reely/router';
+export type { HrefParams, NavigateOptions, PageOf, ParamsOf, RouterHistory, RouteTable, Shown } from '@reely/router';
 export { Router, type RouterProps } from './lib/router/router.flow';
 export type { Page, RouteAnswer, Routes } from './lib/router/router.types';
