@@ -24,6 +24,7 @@ export const ru: DocsText = {
   home: 'Документация',
   railLabel: 'Темы документации',
   allTopics: (count) => `Все темы (${count})`,
+  memory: 'Разбор игры «Память»',
   groups: {
     start: 'Начало',
     markup: 'Разметка',

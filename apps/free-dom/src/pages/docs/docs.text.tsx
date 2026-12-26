@@ -42,6 +42,8 @@ const en = {
   railLabel: 'Docs topics',
   /** Opens the rail folded away on a phone or a tablet. */
   allTopics: (count: number): string => `All topics (${count})`,
+  /** The rail's way out to the game's article. */
+  memory: 'Memory game, explained',
   groups: {
     start: 'Start',
     markup: 'Markup',

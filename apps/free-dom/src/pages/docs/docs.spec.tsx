@@ -47,6 +47,13 @@ describe('docs', () => {
     expect(new Set(slugs).size).toBe(slugs.length);
   });
 
+  it('leads from the deeper topics to the article about the Memory game', () => {
+    const page = renderPage('testing');
+    const deeper = page.querySelector('nav section[aria-label="Deeper"]');
+
+    expect(deeper?.querySelector('li:last-child a')?.getAttribute('href')).toBe('/games/memory');
+  });
+
   describe('the rail on a phone or a tablet held upright', () => {
     const narrowQuery = '(max-width: 60em)';
     let screen = new EventTarget();
@@ -73,7 +80,8 @@ describe('docs', () => {
 
       expect(folded).toEqual([false, `All topics (${docTopics.length}) · Keyed lists`]);
       expect(rail(page)[1]).toBe(`Все темы (${docTopics.length}) · Списки с ключами`);
-      expect(page.querySelectorAll('nav details li a')).toHaveLength(docTopics.length);
+      // and the game's article beside the deeper topics
+      expect(page.querySelectorAll('nav details li a')).toHaveLength(docTopics.length + 1);
     });
 
     it('names no topic on a page that has none', () => {
