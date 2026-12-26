@@ -45,3 +45,17 @@ export const pageAddress = (
 
 /** Any address parses against it where only its path and query matter, never its origin. */
 export const anyOrigin = 'https://reely.invalid';
+
+/**
+ * An address read as a path with its query, so a leading `//` names no host (a full http URL keeps its
+ * own); undefined for a full URL that cannot be read.
+ */
+export const addressUrl = (address: string): URL | undefined => {
+  // appended to the origin, not resolved against it: resolving reads `//evil.example` as a host
+  const full = /^https?:\/\//i.test(address) ? address : `${anyOrigin}/${address.replace(/^\//, '')}`;
+  try {
+    return new URL(full);
+  } catch {
+    return undefined;
+  }
+};

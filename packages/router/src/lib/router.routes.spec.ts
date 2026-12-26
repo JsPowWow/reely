@@ -141,3 +141,98 @@ describe('defineRoutes', () => {
     expectTypeOf(routes).returns.resolves.toEqualTypeOf<{ title: string } | undefined>();
   });
 });
+
+describe('defineRoutes, given whatever a server receives', () => {
+  const routes = defineRoutes({
+    '/': () => named('home'),
+    '/admin': () => named('admin'),
+    '/api/users/:id': ({ id }) => named(`user ${id}`),
+    '/*rest': ({ rest }) => named(`missing ${rest}`),
+  });
+
+  it.each(['//', '//[', '//a b/', '\\\\', '/\\[', '\t//[', 'https://[', 'https://a b/', '*', '?', '#', '', '%', '/%'])(
+    'never rejects the address %j',
+    async (address) => {
+      await expect(routes(address)).resolves.not.toThrow();
+    }
+  );
+
+  it('matches no route to a full URL that cannot be read', async () => {
+    expect(await routes('https://[')).toBeUndefined();
+  });
+
+  it.each([
+    ['//evil.example/admin', 'missing evil.example/admin'],
+    ['//evil/api/users/1', 'missing evil/api/users/1'],
+    ['\\\\evil\\admin', 'missing evil/admin'],
+    ['/\t/evil/admin', 'missing evil/admin'],
+  ])('reads %j as a path, never as a host', async (address, page) => {
+    expect(await answerAt(routes, address)).toBe(page);
+  });
+
+  it('ignores a doubled leading slash as it ignores any empty segment', async () => {
+    expect(await answerAt(routes, '//')).toBe('home');
+    expect(await answerAt(routes, '//admin')).toBe('admin');
+    expect(await answerAt(routes, '/api//users//1')).toBe('user 1');
+  });
+
+  it('takes a full http URL, as `request.url` of a fetch handler is, by its path and query', async () => {
+    expect(await answerAt(routes, 'https://shop.example/api/users/1?full=1')).toBe('user 1');
+  });
+});
+
+describe('defineRoutes, the params of an address', () => {
+  const routes = defineRoutes({
+    '/users/:id': ({ id }) => named(id),
+    '/files/*path': ({ path }) => named(path),
+    '/*rest': ({ rest }) => named(`missing ${rest}`),
+  });
+
+  it.each([
+    ['/users/a%2Fb', 'a%2Fb'],
+    ['/users/..%2f..%2Fetc%20x', '..%2f..%2Fetc%20x'],
+    ['/files/..%2F..%2Fetc', '..%2F..%2Fetc'],
+    ['/files/my%20docs/..%2Fsecret/a%20b', 'my docs/..%2Fsecret/a b'],
+    ['/files/caf%C3%A9/100%', 'café/100%'],
+  ])('keeps a segment of %j that would decode into a slash as it came', async (address, param) => {
+    expect(await answerAt(routes, address)).toBe(param);
+  });
+
+  it.each([
+    ['/files/../users/1', '1'],
+    ['/files/a/%2e%2e/b', 'b'],
+    ['/files/a/.%2E/./b', 'b'],
+    ['/users/..', 'missing '],
+  ])('resolves the `.` and `..` segments of %j before matching, so no param is one', async (address, param) => {
+    expect(await answerAt(routes, address)).toBe(param);
+  });
+});
+
+describe('defineRoutes, on a server', () => {
+  it('passes the address on from a route that answers nothing, whatever it did', async () => {
+    const ran: string[] = [];
+    const routes = defineRoutes({
+      '/a': () => {
+        ran.push('/a');
+      },
+      '/*rest': () => {
+        ran.push('/*rest');
+        return named('missing');
+      },
+    });
+
+    expect(await answerAt(routes, '/a')).toBe('missing');
+    expect(ran).toEqual(['/a', '/*rest']);
+  });
+
+  it('hands a route its params and query only, and takes any value for a page, such as a handler per method', async () => {
+    const routes = defineRoutes({
+      '/users/:id': (...received) => {
+        expect(received).toEqual([{ id: '1' }, new URLSearchParams('v=2')]);
+        return { GET: (): string => 'read', DELETE: (): string => 'gone' };
+      },
+    });
+
+    expect((await routes('/users/1?v=2'))?.DELETE()).toBe('gone');
+  });
+});
