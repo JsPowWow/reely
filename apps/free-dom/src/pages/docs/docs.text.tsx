@@ -13,6 +13,7 @@ import {
   noBuildText,
   productsSource,
   productsSpecSource,
+  routingAnchorSource,
   routingSource,
   signalsSource,
   testingSource,
@@ -625,6 +626,11 @@ const en = {
             </li>
             <li>
               A route gets the query after its params: <code>{"'/search': (_params, query) => …"}</code>.
+          <p>
+            That place has to be in the page when it is shown. For an anchor inside loaded data, load the data in the
+            route, an <code>async</code> one, not with <code>Await</code> inside the page.
+          </p>
+          <Code caption='orders.tsx' source={routingAnchorSource} />
             </li>
           </ul>
           <h2 id='url-search'>Search kept in the address</h2>

@@ -12,6 +12,7 @@ import {
   noBuildText,
   productsSource,
   productsSpecSource,
+  routingAnchorSource,
   routingSource,
   signalsSource,
   testingSource,
@@ -621,6 +622,11 @@ export const ru: DocsText = {
               а <code>{'{ replace: true }'}</code> заменяет запись, с которой ушли, как это делает редирект.
             </li>
             <li>
+          <p>
+            Это место должно быть на странице в момент показа. Если якорь внутри загружаемых данных, загружайте их в
+            маршруте (<code>async</code>), а не через <code>Await</code> внутри страницы.
+          </p>
+          <Code caption='orders.tsx' source={routingAnchorSource} />
               Маршрут получает query после параметров: <code>{"'/search': (_params, query) => …"}</code>.
             </li>
           </ul>

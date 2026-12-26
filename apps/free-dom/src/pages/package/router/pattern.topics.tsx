@@ -1,7 +1,7 @@
 import { Prose } from '../../../site/prose';
 import { AddressParts } from './diagrams/address.parts';
 import { PatternParams } from './diagrams/pattern.params';
-import { searchSource } from './router.snippets';
+import { anchorSource, searchSource } from './router.snippets';
 import { routerText } from './router.text';
 import { Code, Topic } from './router.topic';
 import { TryUrl } from './try.url';
@@ -64,6 +64,10 @@ export const PatternTopics = (): Node => (
       <p className={css.note}>
         <Prose text={() => routerText().address.note} />
       </p>
+      <p className={css.note}>
+        <Prose text={() => routerText().address.anchor} />
+      </p>
+      <Code source={anchorSource} caption='orders.ts' />
     </Topic>
   </>
 );
