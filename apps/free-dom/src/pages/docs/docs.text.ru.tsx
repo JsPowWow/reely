@@ -8,6 +8,8 @@ import {
   listsSource,
   mountSource,
   noBuildText,
+  productsSource,
+  productsSpecSource,
   routingSource,
   signalsSource,
   testingSource,
@@ -597,12 +599,27 @@ export const ru: DocsText = {
             <li>
               Маршрут получает query после параметров: <code>{"'/search': (_params, query) => …"}</code>.
             </li>
-            <li>
-              Поиск по мере ввода: добавьте <code>q</code> в <code>keep</code>, записывайте каждое нажатие через{' '}
-              <code>{'navigate(url, { replace: true })'}</code> и стройте результаты по{' '}
-              <code>currentQuery().get('q')</code>. Страница не собирается заново, и фокус остаётся в поле.
-            </li>
           </ul>
+          <h2 id='url-search'>Поиск, записанный в адрес</h2>
+          <p>
+            Добавьте <code>q</code> в <code>keep</code>, записывайте каждое нажатие через{' '}
+            <code>{'navigate(url, { replace: true })'}</code> и стройте результаты по{' '}
+            <code>currentQuery().get('q')</code>. Страница не собирается заново, поэтому фокус остаётся в поле, а
+            скопированная ссылка открывает тот же поиск.
+          </p>
+          <Code caption='products.search.tsx' source={productsSource} />
+          <p>
+            Параметр <code>q</code> из <code>keep</code> переезжает с читателем на каждую страницу: после поиска ссылка
+            на <code>/about</code> откроет <code>/about?q=lamp</code>. Там, где ссылка должна его сбросить, укажите его
+            пустым: <code>/about?q=</code>.
+          </p>
+          <p>
+            Если поиск обращается к серверу, дождитесь, пока человек перестанет печатать:{' '}
+            <DocLink slug='advanced' at='search'>
+              Поиск по мере ввода
+            </DocLink>
+            .
+          </p>
           <p>
             Роутер внутри части страницы, состояние загрузки и приложения без dommy:{' '}
             <a href={packageHref('router')}>@reely/router</a>.
@@ -621,8 +638,8 @@ export const ru: DocsText = {
       Details: () => (
         <>
           <h2>Настройте Vitest</h2>
-          <Code caption='Терминал' source={plain('npm i -D vitest jsdom')} />
-          <Code caption='vitest.config.js' source={plain("export default {\n  test: { environment: 'jsdom' },\n};")} />
+          <Code caption='Терминал' source={plain('npm i -D vitest jsdom @reely/signals')} />
+          <Code caption='vitest.config.mjs' source={plain("export default {\n  test: { environment: 'jsdom' },\n};")} />
           <p>
             Для JSX в тестах нужны те же две опции, что и в приложении (см.{' '}
             <DocLink slug='getting-started'>Начало работы</DocLink>). Отдельный файл может назвать своё окружение
@@ -644,6 +661,29 @@ export const ru: DocsText = {
               <code>dispose()</code> там должен быть 0, иначе представление что-то за собой оставило.
             </li>
           </ul>
+          <h2 id='routed-pages'>Тест страницы с маршрутами</h2>
+          <p>
+            В jsdom есть <code>location</code> и <code>history</code>, поэтому браузерный роутер работает в тесте как
+            есть. Задайте адрес, смонтируйте <code>{'<App />'}</code> и читайте DOM и <code>location</code>. Это тест{' '}
+            <DocLink slug='routing' at='url-search'>
+              поиска, записанного в адрес
+            </DocLink>
+            .
+          </p>
+          <Code caption='products.search.spec.tsx' source={productsSpecSource} />
+          <p>
+            <code>currentPath()</code>, <code>currentQuery()</code>, <code>navigate()</code> и{' '}
+            <code>pageLoading()</code> следят только за браузерным роутером, поэтому страницу, которая их использует,
+            проверяют именно так.
+          </p>
+          <p>
+            Представлению, ссылкам и страницам которого они не нужны, подойдёт история в памяти:{' '}
+            <code>{'<Router history={history}>'}</code>, где <code>{"const history = memoryHistory('/orders')"}</code>,
+            и <code>followLinks(host, history.navigate)</code> для ссылок. Читайте <code>history.path()</code> и{' '}
+            <code>history.query()</code>. Адрес из <code>history.url()</code> начинается с{' '}
+            <code>https://reely.invalid</code>: у URL должен быть origin, а имя <code>.invalid</code> зарезервировано и
+            никогда не существует.
+          </p>
         </>
       ),
     },
