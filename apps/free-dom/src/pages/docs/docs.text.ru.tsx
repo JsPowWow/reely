@@ -541,6 +541,11 @@ export const ru: DocsText = {
             <li>
               Маршрут получает query после параметров: <code>{"'/search': (_params, query) => …"}</code>.
             </li>
+            <li>
+              Поиск по мере ввода: добавьте <code>q</code> в <code>keep</code>, записывайте каждое нажатие через{' '}
+              <code>{'navigate(url, { replace: true })'}</code> и стройте результаты по{' '}
+              <code>currentQuery().get('q')</code>. Страница не собирается заново, и фокус остаётся в поле.
+            </li>
           </ul>
           <p>
             Роутер внутри части страницы, состояние загрузки и приложения без dommy:{' '}
