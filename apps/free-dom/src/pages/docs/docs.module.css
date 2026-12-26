@@ -176,9 +176,13 @@
 /* Phones and tablets held upright: the rail folds, and each group's topics wrap as plates, so the whole map fits
    above the page. */
 @media (max-width: 60em) {
+  /* a bordered button the width of the page: it must not pass for a breadcrumb */
   .foldToggle {
     display: list-item;
-    padding: 0.625rem 0;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--slate);
+    border-radius: 4px;
+    background: var(--panel);
     font-weight: 700;
     line-height: 1.5rem;
     cursor: pointer;

@@ -63,7 +63,7 @@ describe('docs', () => {
 
     afterEach(() => vi.unstubAllGlobals());
 
-    it('is one closed disclosure that names the current topic, in either language', async () => {
+    it('is one closed disclosure that counts the topics and names the current one, in either language', async () => {
       widthMatches(true);
       const page = renderPage('lists');
       const folded = rail(page);
@@ -71,15 +71,15 @@ describe('docs', () => {
       chooseLocale('ru');
       await textsLoaded();
 
-      expect(folded).toEqual([false, 'Docs: Keyed lists']);
-      expect(rail(page)[1]).toBe('Документация: Списки с ключами');
+      expect(folded).toEqual([false, `All topics (${docTopics.length}) · Keyed lists`]);
+      expect(rail(page)[1]).toBe(`Все темы (${docTopics.length}) · Списки с ключами`);
       expect(page.querySelectorAll('nav details li a')).toHaveLength(docTopics.length);
     });
 
     it('names no topic on a page that has none', () => {
       widthMatches(true);
 
-      expect(rail(renderPage('nope'))).toEqual([false, 'Docs']);
+      expect(rail(renderPage('nope'))).toEqual([false, `All topics (${docTopics.length})`]);
     });
 
     it('stands open where the page is wide, and follows the width', () => {

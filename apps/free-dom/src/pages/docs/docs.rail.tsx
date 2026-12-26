@@ -14,6 +14,11 @@ import type { DocTopic } from './docs.topics';
 
 export const titleOf = (topic: DocTopic): string => docsText().topics[topic.slug].title;
 
+const foldLabel = (topic?: DocTopic): string => {
+  const all = docsText().allTopics(docTopics.length);
+  return isNil(topic) ? all : `${all} · ${titleOf(topic)}`;
+};
+
 /**
  * The docs topics by group, `topic` marked; on a phone or a tablet held upright they wait in a disclosure, so the
  * page has the screen.
@@ -24,9 +29,7 @@ export const DocsRail = ({ topic }: { topic?: DocTopic }): Node => {
   return revealCurrent(
     <nav className={guide.rail} aria={{ ariaLabel: () => docsText().railLabel }}>
       <details className={css.fold} open={() => !narrow.value} data-closed-narrow={narrowQuery}>
-        <summary className={css.foldToggle}>
-          {() => (isNil(topic) ? docsText().home : docsText().railSummary(titleOf(topic)))}
-        </summary>
+        <summary className={css.foldToggle}>{() => foldLabel(topic)}</summary>
         <a className={guide.home} href={sitePaths.docs}>
           {() => docsText().home}
         </a>

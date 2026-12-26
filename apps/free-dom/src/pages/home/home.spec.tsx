@@ -147,7 +147,7 @@ describe('HomePage', () => {
     chooseLocale('ru');
     await textsLoaded();
 
-    expect(host.querySelector('h1')?.textContent).toBe('Сигналы — прямо в настоящий DOM.');
+    expect(host.querySelector('h1')?.textContent).toBe('Сигналы\u00a0— прямо в настоящий DOM.');
     expect(host.querySelector('#packages h2')?.textContent).toBe('Пакеты');
     expect(host.querySelector('#packages h3')?.textContent).toBe('Слой 1');
   });
