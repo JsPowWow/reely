@@ -22,6 +22,28 @@
       "async",
       "colors",
       "strings"
-    ]
+    ],
+    "targets": {
+      "build": {
+        "inputs": [
+          "production",
+          "^production",
+          {
+            "externalDependencies": [
+              "vite",
+              "@fontsource/atkinson-hyperlegible",
+              "@fontsource/big-shoulders-display",
+              "@fontsource/fira-sans-extra-condensed",
+              "@fontsource/golos-text",
+              "@fontsource/jetbrains-mono"
+            ]
+          },
+          {
+            "dependentTasksOutputFiles": "**/*",
+            "transitive": true
+          }
+        ]
+      }
+    }
   }
 }
