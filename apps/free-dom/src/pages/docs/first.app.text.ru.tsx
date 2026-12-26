@@ -43,7 +43,7 @@ export const firstAppTextRu: DocsText['topics']['first-app'] = {
         <code>visible</code>. <code>Show</code> выводит строку, когда показывать нечего. Приложение в начале страницы —
         и есть этот шаг, а его листинг открыт на этих строках.
       </p>
-      <h2>6. Сохраняем между перезагрузками</h2>
+      <h2 id='saving'>6. Сохраняем между перезагрузками</h2>
       <p>
         Положить сигнал в <code>localStorage</code> как есть не получится: <code>JSON.stringify</code> запишет только
         значение, и <code>done</code> вернётся обычным <code>true</code>, у которого нет <code>.value</code>. Поэтому
