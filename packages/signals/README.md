@@ -110,7 +110,7 @@ standings.value = { leader: 'Ada', lap: 4 }; // the same leader: nothing is noti
 
 ## Owners
 
-An owner holds what a piece of work must release: the effects created under it, `onCleanup` callbacks and nested owners. Disposing it releases all of them. `withOwner(fn)` runs `fn` under a new owner and passes it `dispose`.
+An owner holds what a piece of work must release: the effects created under it, `onCleanup` callbacks and nested owners. Disposing it releases all of them, the last registered first; if some cleanups throw, the rest still run, the first error is rethrown and every later one is reported as uncaught. `withOwner(fn)` runs `fn` under a new owner and passes it `dispose`.
 
 ```ts
 import { effect, onCleanup, signal, withOwner } from '@reely/signals';

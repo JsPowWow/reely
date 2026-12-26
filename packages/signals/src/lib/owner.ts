@@ -1,4 +1,4 @@
-import { hasSome } from '@reely/basics';
+import { hasSome, reportUncaught } from '@reely/basics';
 import type { Nullable } from '@reely/utils';
 import { isNil } from '@reely/utils';
 
@@ -34,7 +34,7 @@ export class OwnerNode {
     }
   }
 
-  /** Runs every cleanup, the last held first, even when one throws; the first error is rethrown. */
+  /** Runs every cleanup, the last held first, even when one throws; the first error is rethrown, the others are reported. */
   public static dispose(owner: OwnerNode): void {
     const held = owner.#cleanups;
     owner.#disposed = true;
@@ -49,7 +49,11 @@ export class OwnerNode {
       try {
         cleanup();
       } catch (error) {
-        failure ??= { error };
+        if (isNil(failure)) {
+          failure = { error };
+        } else {
+          reportUncaught(error);
+        }
       }
     }
     if (hasSome(failure)) {
@@ -76,8 +80,9 @@ export const onCleanup = (cleanup: () => void): void => {
 
 /**
  * Runs `fn` under a new owner nested in `parent` and passes it `dispose`. Every cleanup runs even
- * when one throws; the first error is rethrown after all have run. Under a disposed `parent`, the
- * new owner is disposed at once, and so is everything `fn` registers with it.
+ * when one throws; the first error is rethrown after all have run and later ones are reported as
+ * uncaught. Under a disposed `parent`, the new owner is disposed at once, and so is everything `fn`
+ * registers with it.
  */
 export const withOwner = <T>(fn: (dispose: () => void) => T, parent: Nullable<Owner> = currentOwner): T => {
   const owner = new OwnerNode();

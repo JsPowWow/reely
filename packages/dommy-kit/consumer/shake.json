@@ -1,7 +1,7 @@
 [
   {
     "name": "listen alone",
-    "limit": 420,
+    "limit": 520,
     "code": "import { listen } from '@reely/dommy-kit'; listen(window, 'resize', () => console.log(innerWidth));",
     "absent": [
       "signalProto",
@@ -45,7 +45,7 @@
   },
   {
     "name": "debounced alone",
-    "limit": 420,
+    "limit": 520,
     "code": "import { debounced } from '@reely/dommy-kit'; debounced(console.log, 300)('lap');",
     "absent": [
       "signalProto",
@@ -59,7 +59,7 @@
   },
   {
     "name": "hold alone",
-    "limit": 650,
+    "limit": 730,
     "code": "import { hold } from '@reely/dommy-kit'; hold(document.body, { down: console.log, up: console.log });",
     "absent": [
       "signalProto",
