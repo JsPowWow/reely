@@ -31,7 +31,12 @@ describe('a page in Russian', () => {
     localStorage.clear();
   });
 
-  it.each(addresses)('shows no English words on %s', async (address) => {
+  // JSX drops a line break between a word and the element beside it
+  const written = (node: Node | null): string => (node?.nodeType === Node.TEXT_NODE ? (node.textContent ?? '') : '');
+  const glued = (element: Element): boolean =>
+    /[\p{L},.;:!?»)]$/u.test(written(element.previousSibling)) || /^[\p{L}«(—]/u.test(written(element.nextSibling));
+
+  it.each(addresses)('shows no English words, and no words glued to code or a link, on %s', async (address) => {
     const view = await siteRoutes(address);
     if (isNil(view)) {
       throw new Error(`No page at ${address}`);
@@ -42,9 +47,13 @@ describe('a page in Russian', () => {
     await vi.dynamicImportSettled();
 
     const english = englishIn(page.host);
+    const stuck = Array.from(page.host.querySelectorAll(':is(p, li) > :is(code, a)'))
+      .filter(glued)
+      .map((element) => element.parentElement?.textContent);
 
     page.dispose();
     page.host.remove();
     expect(english).toEqual([]);
+    expect(stuck).toEqual([]);
   });
 });
