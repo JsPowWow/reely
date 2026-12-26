@@ -19,6 +19,9 @@ const factoriesId = 'tag-factories';
 
 const filterId = 'reference-filter';
 
+/** The anchor of an export: its name alone may be an id the page has, as the `main` tag factory's is. */
+const entryId = (name: string): string => `api-${name}`;
+
 type Matches = (name: string) => boolean;
 
 const Notes = ({ entry, name }: { entry: ReferenceEntry; name: SitePackage }): Node => (
@@ -47,7 +50,7 @@ interface EntryProps {
 }
 
 const Entry = ({ entry, name, matches, Heading }: EntryProps): Node => (
-  <article id={entry.name} className={css.entry} hidden={() => !matches(entry.name)}>
+  <article id={entryId(entry.name)} className={css.entry} hidden={() => !matches(entry.name)}>
     <header className={css.entryHeading}>
       <Heading className={css.name} lang='en'>
         {entry.name}
@@ -90,7 +93,7 @@ const TagFactories = ({
           <ul className={css.members} lang='en'>
             {tags.map((tag) => (
               <li hidden={() => !matches(tag.name)}>
-                <a id={tag.name} href={tag.source}>
+                <a id={entryId(tag.name)} href={tag.source}>
                   <code>{tag.name}</code>
                 </a>
               </li>
@@ -161,7 +164,7 @@ export const ApiReference = ({ name, page = false }: { name: SitePackage; page?:
   const countOf = (list: readonly ReferenceEntry[]): number => list.filter((entry) => matches(entry.name)).length;
 
   // an address that names a type opens them, so the router finds its entry on screen
-  const targeted = types.some((entry) => `#${entry.name}` === location.hash);
+  const targeted = types.some((entry) => `#${entryId(entry.name)}` === location.hash);
   const typesOpen = computed(() => (needle.value === '' ? targeted : countOf(types) > 0));
 
   return (
@@ -188,7 +191,7 @@ export const ApiReference = ({ name, page = false }: { name: SitePackage; page?:
                 .filter((entry) => entry.family === '')
                 .map((entry) => (
                   <li>
-                    <a href={`#${entry.name}`} lang='en'>
+                    <a href={`#${entryId(entry.name)}`} lang='en'>
                       {entry.name}
                     </a>
                   </li>
