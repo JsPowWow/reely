@@ -18,7 +18,11 @@ export const Search = ({ find }: { find: Find }): Node => {
   };
   return (
     <div>
-      <input onInput={(event) => (typed.value = event.currentTarget.value)} />
+      <input
+        type='search'
+        aria={{ ariaLabel: 'Search' }}
+        onInput={(event) => (typed.value = event.currentTarget.value)}
+      />
       <Await promise={load} reload='keep' catch={(error) => error.message}>
         {(found) => <p>{found}</p>}
       </Await>
