@@ -4,6 +4,7 @@ import type { Nullable } from '@reely/utils';
 
 import { textsLoaded } from '../i18n/localized';
 import { pageEnd, pageStart } from './head.html';
+import { russianFaces } from './language.faces';
 import { painted } from './painted';
 
 const focusable = 'a[href], button, summary, input, textarea, select, [tabindex]';
@@ -36,7 +37,9 @@ export const staticPage = (body: HTMLElement): Nullable<VoidFunction> => {
     const active = document.activeElement;
     const held = shown
       .flatMap((node) =>
-        isInstanceOf(Element, node) ? [node, ...node.querySelectorAll('*')].filter((each) => each.matches(focusable)) : []
+        isInstanceOf(Element, node)
+          ? [node, ...node.querySelectorAll('*')].filter((each) => each.matches(focusable))
+          : []
       )
       .findIndex((element) => element === active);
     // the document never gets shorter on the way, or the browser would move the reader up
@@ -84,10 +87,14 @@ export const handover = (body: HTMLElement, routes: Routes): Handover => {
     },
     ready: async (address): Promise<void> => {
       // a page held for another language has nothing to paint
-      const onScreen = shown && !('pending' in document.documentElement.dataset) ? painted() : undefined;
+      const held = 'pending' in document.documentElement.dataset;
+      const onScreen = shown && !held ? painted() : undefined;
+      // opened at a place, such a page is first seen there: text in faces that came later would push it away
+      const faces = held && location.hash !== '' ? russianFaces() : undefined;
       // a page that does not load is the router's to say
       await Promise.resolve(routes(address)).then(noop, noop).then(textsLoaded);
       await onScreen;
+      await faces;
     },
   };
 };
