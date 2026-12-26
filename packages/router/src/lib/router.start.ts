@@ -108,7 +108,9 @@ export const startRouter = <Page>(
       return;
     }
     const address = addressOf(url);
-    const settingOnly = address === addressOf(last) && url.hash === last.hash;
+    // a move to the very place followed last is a link to it clicked again: the reader is sent there again
+    const placeAgain = url.hash !== '' && url.href === last.href;
+    const settingOnly = address === addressOf(last) && url.hash === last.hash && !placeAgain;
     last = url;
     if (address === failedAt) {
       requested = address;
