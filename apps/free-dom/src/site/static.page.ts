@@ -4,6 +4,7 @@ import type { Nullable } from '@reely/utils';
 
 import { textsLoaded } from '../i18n/localized';
 import { pageEnd, pageStart } from './head.html';
+import { painted } from './painted';
 
 const focusable = 'a[href], button, summary, input, textarea, select, [tabindex]';
 
@@ -59,12 +60,16 @@ export interface Handover {
   readonly routes: Routes;
   /** Takes the file's page away for what is shown instead of a route's page, a failure. */
   readonly takeOver: VoidFunction;
-  /** Loads the chunk and the words of the page at `address`, so that the app mounts and shows it at once. */
+  /**
+   * Loads the chunk and the words of the page at `address`, so that the app mounts and shows it at once, and lets
+   * the file's page be painted first.
+   */
   readonly ready: (address: string) => Promise<void>;
 }
 
 export const handover = (body: HTMLElement, routes: Routes): Handover => {
-  const takeOver = staticPage(body) ?? release;
+  const shown = staticPage(body);
+  const takeOver = shown ?? release;
   return {
     takeOver,
     routes: async (address): Promise<Awaited<ReturnType<Routes>>> => {
@@ -77,7 +82,12 @@ export const handover = (body: HTMLElement, routes: Routes): Handover => {
         })
       );
     },
-    // a page that does not load is the router's to say
-    ready: (address) => Promise.resolve(routes(address)).then(noop, noop).then(textsLoaded),
+    ready: async (address): Promise<void> => {
+      // a page held for another language has nothing to paint
+      const onScreen = shown && !('pending' in document.documentElement.dataset) ? painted() : undefined;
+      // a page that does not load is the router's to say
+      await Promise.resolve(routes(address)).then(noop, noop).then(textsLoaded);
+      await onScreen;
+    },
   };
 };
