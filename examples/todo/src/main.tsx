@@ -45,6 +45,7 @@ const TodoApp = (): Node => {
   let lastId = Math.max(0, ...todos.peek().map((todo) => todo.id));
   const filter = signal<Filter>('all');
   const draft = signal('');
+  let field: HTMLInputElement | undefined;
 
   // `done` is read only when a filter needs it, so in "all" a tick leaves the list alone
   const visible = computed(() =>
@@ -62,8 +63,12 @@ const TodoApp = (): Node => {
     draft.value = '';
   };
 
-  const remove = (id: number): void => {
+  const remove = (id: number, button: Element): void => {
+    const row = button.closest('li');
+    const near = row?.nextElementSibling ?? row?.previousElementSibling;
     todos.value = todos.value.filter((todo) => todo.id !== id);
+    // the button has gone with its row: hand the focus on
+    (near?.querySelector('button') ?? field)?.focus();
   };
 
   return (
@@ -75,6 +80,7 @@ const TodoApp = (): Node => {
           placeholder='What needs doing?'
           value={draft}
           onInput={(event) => (draft.value = event.currentTarget.value)}
+          elementRef={(element) => (field = element)}
         />
         <button>Add</button>
       </form>
@@ -92,7 +98,11 @@ const TodoApp = (): Node => {
                   />{' '}
                   {title}
                 </label>
-                <button type='button' aria={{ ariaLabel: `Remove ${title}` }} onClick={() => remove(id)}>
+                <button
+                  type='button'
+                  aria={{ ariaLabel: `Remove ${title}` }}
+                  onClick={(event) => remove(id, event.currentTarget)}
+                >
                   Remove
                 </button>
               </li>

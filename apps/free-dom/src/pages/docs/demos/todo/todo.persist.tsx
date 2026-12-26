@@ -51,6 +51,7 @@ const keepSaved = (todos: Signal<readonly Todo[]>): void => {
 export const TodoPersist = (): Node => {
   const todos = signal(load());
   const draft = signal('');
+  let field: HTMLInputElement | undefined;
   let lastId = Math.max(0, ...todos.peek().map((todo) => todo.id));
 
   keepSaved(todos);
@@ -66,8 +67,12 @@ export const TodoPersist = (): Node => {
     draft.value = '';
   };
 
-  const remove = (id: number): void => {
+  const remove = (id: number, button: Element): void => {
+    const row = button.closest('li');
+    const near = row?.nextElementSibling ?? row?.previousElementSibling;
     todos.value = todos.value.filter((todo) => todo.id !== id);
+    // the button has gone with its row: hand the focus on
+    (near?.querySelector('button') ?? field)?.focus();
   };
 
   return (
@@ -79,6 +84,7 @@ export const TodoPersist = (): Node => {
           placeholder={t('What needs doing?')}
           value={draft}
           onInput={(event) => (draft.value = event.currentTarget.value)}
+          elementRef={(element) => (field = element)}
         />
         <button>{t('Add')}</button>
       </form>
@@ -108,7 +114,7 @@ export const TodoPersist = (): Node => {
                     ariaLabel: () =>
                       say('Remove {title}', { title: sayName(title) }),
                   }}
-                  onClick={() => remove(id)}
+                  onClick={(event) => remove(id, event.currentTarget)}
                 >
                   {t('Remove')}
                 </button>
