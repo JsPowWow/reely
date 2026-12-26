@@ -35,7 +35,7 @@ export const DommyNumbers = (): Node => (
         <Localized view={() => dommyText().numbers.Note} />
       </p>
       <div className={band.actions}>
-        <a className={css.primary} href={sitePaths.docs}>
+        <a className={band.primary} href={sitePaths.docs}>
           {() => siteText().openDocs}
         </a>
         <a className={band.link} href={sitePaths.evolution}>

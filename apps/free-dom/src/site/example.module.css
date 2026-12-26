@@ -32,11 +32,6 @@
   font-size: 1.125rem;
 }
 
-/* The live demo stays in view beside a long source while it is read. */
-.panels {
-  composes: panels from './guide.module.css';
-}
-
 /* Phones: the demo comes right under its title, and what it shows is told below it, above its source. */
 @media (max-width: 45em) {
   .demoFirst {

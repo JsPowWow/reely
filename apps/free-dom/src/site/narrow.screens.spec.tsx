@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { mount } from '@reely/dommy';
@@ -35,5 +35,20 @@ describe('a narrow phone', () => {
 
     expect(rule(file, '@container (max-width: 24rem)')).toMatch(/\.game \.controls \{[^}]*flex-wrap: nowrap/);
     expect(rule(file, '@container (max-width: 18rem)')).toContain('flex-direction: column');
+  });
+
+  // Vite copies a composed sheet into the composing page's chunk, where it loads again and undoes the narrow rules
+  it('keeps the shared sheets of the site in one copy, so no later one undoes a page on a phone', () => {
+    const src = resolve(__dirname, '..');
+    const copied = readdirSync(src, { recursive: true, encoding: 'utf8' })
+      .filter((file) => file.endsWith('.css'))
+      .flatMap((file) =>
+        [...readFileSync(resolve(src, file), 'utf8').matchAll(/composes:[^;]*from '([^']+)'/g)]
+          .map(([, from = '']) => resolve(src, file, '..', from))
+          .filter((from) => from.startsWith(__dirname))
+          .map((from) => `${file} composes ${from.slice(src.length + 1)}`)
+      );
+
+    expect(copied).toEqual([]);
   });
 });

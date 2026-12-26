@@ -44,7 +44,7 @@ export const DommyPage = (): Node => {
           </div>
           <div className={band.startCopy}>
             <div className={band.actions}>
-              <a className={css.primary} href={sitePaths.docs}>
+              <a className={band.primary} href={sitePaths.docs}>
                 {() => siteText().openDocs}
               </a>
               <a className={band.link} href={todoExample.stackBlitz}>

@@ -3,11 +3,6 @@
   --measure: 80rem;
 }
 
-/* The page's primary action; a class of its own here, so the figures band can leave it out. */
-.primary {
-  composes: primary from '../../site/band.module.css';
-}
-
 .startDemo {
   color: var(--ink);
 }
