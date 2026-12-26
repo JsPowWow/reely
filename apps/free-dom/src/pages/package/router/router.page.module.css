@@ -102,6 +102,36 @@
   text-underline-offset: 0.2em;
 }
 
+/* A live demo, closed until asked for: its title and one line, then the demo itself. */
+.fold {
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 1rem;
+}
+
+.foldToggle {
+  padding: 1.25rem max(clamp(1rem, 4vw, 3rem), (100% - 80rem) / 2);
+  cursor: pointer;
+}
+
+.foldTitle {
+  display: inline;
+  font-family: var(--display);
+  font-size: clamp(1.75rem, 3.2vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.shows {
+  display: block;
+  max-width: 62ch;
+  color: var(--slate);
+}
+
+.demo {
+  padding-top: 0.5rem;
+  padding-bottom: clamp(2rem, 4vw, 3rem);
+}
+
 /* the way back after a block that brings no gutter of its own */
 .backRow {
   display: grid;
