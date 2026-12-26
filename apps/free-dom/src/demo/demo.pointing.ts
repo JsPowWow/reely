@@ -50,7 +50,7 @@ const flashing = (show: () => void): { lines: () => readonly SourceOrigin[]; lig
 /**
  * Sets `pointed` to the lines of the element under the pointer, else in keyboard focus, inside
  * `stage`. The returned call takes changed nodes: what the reader's own action changed shows for a
- * moment over that; other changes show only while nothing is pointed at.
+ * moment over that; later changes show only while nothing is pointed at.
  */
 export const pointFrom = (stage: HTMLElement, pointed: Pointed): ((changed: readonly Node[]) => void) => {
   let pointer: Nullable<SourceOrigin> = null;
@@ -64,6 +64,8 @@ export const pointFrom = (stage: HTMLElement, pointed: Pointed): ((changed: read
   const other = flashing(show);
   const under = ({ target }: Event): Nullable<SourceOrigin> => (isInstanceOf(Node, target) ? originOf(target) : null);
 
+  // until the reader does something, a change is the page's own doing (a text loading, a mount): not shown
+  let used = false;
   // set from an action until the next task: the mutation observer reports its changes in between
   let acting = false;
   let settle: VoidFunction = noop;
@@ -73,6 +75,7 @@ export const pointFrom = (stage: HTMLElement, pointed: Pointed): ((changed: read
     actions,
     () => {
       settle();
+      used = true;
       acting = true;
       settle = later(0, () => (acting = false));
     },
@@ -99,7 +102,7 @@ export const pointFrom = (stage: HTMLElement, pointed: Pointed): ((changed: read
 
   return (changed) => {
     const origins = unique(changed.map(originOf).filter(hasSome));
-    if (origins.length > 0) {
+    if (used && origins.length > 0) {
       (acting ? own : other).light(origins);
     }
   };

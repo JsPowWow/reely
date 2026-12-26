@@ -8,14 +8,13 @@ import { lineText, listingOf } from '../highlight/source.regions';
 import { CopyButton } from '../site/copy.button';
 import { siteText } from '../site/site.text';
 import { demoText } from './demo.text';
-import { watchBeyond } from './source.beyond';
 import { collapsedWindow } from './source.collapse';
+import { framed } from './source.frame';
 
 import css from './demo.module.css';
 
 import type { SourceLines, SourceToken } from '../highlight/source.types';
 import type { Pointed } from './demo.pointing';
-import type { Beyond } from './source.beyond';
 import type { LineWindow } from './source.collapse';
 
 /** Marks the lines of `current` outside its longest common subsequence with `previous`. */
@@ -78,29 +77,6 @@ interface SourceViewProps {
 
 const renderToken = ({ content, color }: SourceToken): HTMLSpanElement =>
   span(isNil(color) ? null : { styles: { color } }, content);
-
-// a marker on the side of the listing where lit lines lie off the screen or folded away; it sticks
-// to the screen's edge. It is hidden from assistive technology: its click is the disclosure's again
-const beyondCue = (edge: Beyond['edge'], beyond: Signal<Nullable<Beyond>>, open: VoidFunction): HTMLElement => {
-  const shown = (): Nullable<Beyond> => (beyond.value?.edge === edge ? beyond.value : null);
-  return div(
-    { className: edge === 'above' ? css.beyondAbove : css.beyondBelow, aria: { ariaHidden: 'true' } },
-    span(
-      {
-        'data-beyond': edge,
-        className: () => (shown()?.collapsed ? css.beyondFolded : ''),
-        onClick: () => shown()?.collapsed && open(),
-      },
-      () => {
-        const at = shown();
-        return isNil(at) ? '' : demoText().source.line(at.line);
-      }
-    )
-  );
-};
-
-const framed = (listing: HTMLElement, beyond: Signal<Nullable<Beyond>>, open: VoidFunction): HTMLElement =>
-  div({ className: css.sourceFrame }, beyondCue('above', beyond, open), listing, beyondCue('below', beyond, open));
 
 /** The button under a long listing that shows all of it, and folds it again. */
 const disclosure = (expanded: Signal<boolean>, listingId: string, count: number): HTMLElement => {
@@ -172,6 +148,7 @@ export const SourceView = ({ source, caption, previous, pointed, fold = false }:
       : span(propsOf(css.line, index + 1), line.map(renderToken), '\n')
   );
   const hiddenAbove = isNil(shut) ? 0 : shut.from - 1;
+  const content = code(null, rows);
   const listing = pre(
     // focusable, so a keyboard can scroll a long line into view
     {
@@ -185,7 +162,7 @@ export const SourceView = ({ source, caption, previous, pointed, fold = false }:
       div({ className: css.above, 'data-above': '' }, () =>
         expanded.value ? '' : demoText().source.above(hiddenAbove)
       ),
-    code(null, rows)
+    content
   );
   return div(
     { className: css.sourcePanel },
@@ -198,7 +175,11 @@ export const SourceView = ({ source, caption, previous, pointed, fold = false }:
       ),
       CopyButton({ text: () => lines.join('\n'), label: () => siteText().copy.code(captioned()) })
     ),
-    isNil(pointed) ? listing : framed(listing, watchBeyond(rows, litLines, folded), () => (expanded.value = true)),
+    framed(
+      listing,
+      content,
+      isNil(pointed) ? undefined : { rows, lit: litLines, folded, open: () => (expanded.value = true) }
+    ),
     hasSome(shut) && disclosure(expanded, listingId, lines.length)
   );
 };

@@ -203,6 +203,15 @@ describe('pointing at a demo', () => {
     expect(linesLit(host).join('')).toContain("<output className='value'>");
   });
 
+  it('lights nothing for a change nobody asked for, such as one made as the page loads', async () => {
+    const host = render(LikeButton, likeButtonSource);
+
+    find(host, 'figure output').textContent = 'loaded';
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(linesLit(host)).toEqual([]);
+  });
+
   it('stops listening and timing with its owner', async () => {
     const pointed = pointing();
     let meter: Nullable<HTMLElement> = null;

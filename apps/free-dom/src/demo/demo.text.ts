@@ -39,12 +39,12 @@ const en = {
   source: {
     title: 'Source',
     /** Names a lit line that is off the screen. */
-    line: (number: number): string => `line ${number}`,
+    line: (number: number): string => `highlighted: line ${number}`,
     /** Opens a folded listing. */
     all: (count: number): string => `Show all ${count} lines`,
     fewer: 'Show fewer lines',
     /** Stands where a folded listing leaves out its first lines. */
-    above: (count: number): string => `${count} ${plural(count, { one: 'line', other: 'lines' }, language)} above`,
+    above: (count: number): string => `Lines 1–${count} folded`,
   },
   /** Names the section that holds a page's demo and its source. */
   panelsLabel: 'Demo and source',
