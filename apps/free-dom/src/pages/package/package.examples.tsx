@@ -38,7 +38,7 @@ export interface PackageExample {
   source: SourceLines;
 }
 
-/** The examples of every package but the router, whose nine are a chunk of their own (`router.examples`). */
+/** The examples of every package but the router, whose demos are a chunk of their own (`router.examples`). */
 export const packageExamples: Readonly<Record<Exclude<PagedPackage, 'router'>, readonly PackageExample[]>> = {
   basics: [{ id: 'basics', file: 'analytics.trackers.tsx', Demo: AnalyticsTrackers, source: analyticsTrackersSource }],
   signals: [{ id: 'signals', file: 'order.total.tsx', Demo: OrderTotal, source: orderTotalSource }],

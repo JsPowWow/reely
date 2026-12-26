@@ -1,5 +1,6 @@
 import { computed, signal } from '@reely/dommy';
 
+import { prose } from '../site/prose';
 import { siteText } from '../site/site.text';
 import { absentIdeaOf } from './reference.absent';
 import { valueGroups } from './reference.groups';
@@ -19,10 +20,6 @@ const factoriesId = 'tag-factories';
 const filterId = 'reference-filter';
 
 type Matches = (name: string) => boolean;
-
-/** A summary as the source wrote it, with what it puts in backticks set as code. */
-const prose = (summary: string): (string | Node)[] =>
-  summary.split('`').map((part, index) => (index % 2 === 0 ? part : <code>{part}</code>));
 
 const Notes = ({ entry, name }: { entry: ReferenceEntry; name: SitePackage }): Node => (
   <>

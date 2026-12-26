@@ -1,0 +1,245 @@
+/* Flat drawings on a white panel: hairline boxes, graphite ink, signal yellow for the part that answers. */
+.figure {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  max-width: 46rem;
+  margin: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  overflow-wrap: anywhere;
+}
+
+.title {
+  font-weight: 700;
+}
+
+.figure code,
+.url,
+.value {
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  font-variant-ligatures: none;
+  white-space: normal;
+}
+
+.flow,
+.routes,
+.parts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* one column of steps; what branches off stands beside its step, and under it on a phone */
+.step {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  column-gap: 1rem;
+  align-items: center;
+}
+
+.step + .step::before {
+  content: '↓';
+  grid-column: 1;
+  justify-self: center;
+  padding-block: 0.15rem;
+  color: var(--slate);
+}
+
+.box {
+  display: grid;
+  grid-column: 1;
+  gap: 0.35rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--slate);
+  border-radius: 4px;
+}
+
+.side {
+  grid-column: 2;
+  margin: 0;
+  padding-left: 0.75rem;
+  border-left: 2px dashed var(--line);
+  color: var(--slate);
+  font-size: 0.9375rem;
+}
+
+.chip {
+  overflow-wrap: anywhere;
+}
+
+.routes {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.route,
+.wins {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+  padding: 0.15rem 0.4rem;
+  border-radius: 3px;
+  color: var(--slate);
+  font-size: 0.875rem;
+}
+
+.wins {
+  background: var(--signal);
+  color: var(--graphite);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  align-items: baseline;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.label {
+  color: var(--slate);
+  font-size: 0.875rem;
+}
+
+.url span {
+  white-space: nowrap;
+}
+
+.first,
+.second,
+.kept,
+.place {
+  padding: 0.05em 0.25em;
+  border-radius: 3px;
+  font-weight: 700;
+}
+
+.first {
+  background: var(--signal);
+  color: var(--graphite);
+}
+
+.second {
+  background: var(--plate);
+  color: var(--asphalt);
+}
+
+.kept {
+  border: 1px dashed var(--ink);
+}
+
+.place {
+  border-bottom: 3px solid var(--signal-ink);
+  border-radius: 0;
+}
+
+.pageName {
+  font-family: var(--body);
+  font-weight: 700;
+}
+
+.url {
+  margin: 0 0 0.75rem;
+  line-height: 2;
+}
+
+.parts {
+  display: grid;
+}
+
+.parts li {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  align-items: baseline;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.parts code {
+  justify-self: start;
+}
+
+.shared {
+  justify-self: center;
+  width: max-content;
+  margin: 0 auto;
+  padding: 0.5rem 1.25rem;
+  border-radius: 4px;
+  background: var(--signal);
+  color: var(--graphite);
+  font-weight: 700;
+}
+
+.sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+/* a short rule down from the table to each side */
+.sideBox {
+  position: relative;
+  margin-top: 1.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--slate);
+  border-radius: 4px;
+}
+
+.sideBox::before {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  height: 1.5rem;
+  border-left: 2px solid var(--slate);
+  content: '';
+}
+
+.sideBox ol {
+  margin: 0.35rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.both {
+  margin: 0.75rem 0 0;
+  color: var(--slate);
+  text-align: center;
+}
+
+@media (max-width: 34em) {
+  .figure {
+    padding: 0.85rem;
+  }
+
+  .step {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side {
+    grid-column: 1;
+    margin: 0.35rem 0 0 1rem;
+  }
+
+  .row,
+  .parts li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sideBox {
+    margin-top: 0.75rem;
+  }
+
+  .sideBox::before {
+    height: 0.75rem;
+  }
+}
