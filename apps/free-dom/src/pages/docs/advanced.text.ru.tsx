@@ -516,7 +516,11 @@ export const advancedTextRu: DocsText['topics']['advanced'] = {
       <h3 id='search'>{titles.search}</h3>
       <p>
         Дождитесь, пока человек перестанет печатать, потом загружайте и отменяйте устаревший запрос. <code>later</code>{' '}
-        внутри эффекта — это debounce для сигнала.
+        внутри эффекта — это debounce для сигнала. Чтобы слова остались в адресе:{' '}
+        <DocLink slug='routing' at='url-search'>
+          Маршруты
+        </DocLink>
+        .
       </p>
       <Code caption='search.tsx' source={searchSource} />
 

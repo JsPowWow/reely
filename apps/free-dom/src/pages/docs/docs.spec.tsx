@@ -266,6 +266,27 @@ describe('docs', () => {
     });
   });
 
+  it('shows search bound to the address beside its routes, linked with the debounced recipe both ways', () => {
+    const routing = renderPage('routing');
+    const advanced = renderPage('advanced');
+    const linked = (page: Element, target: string): boolean =>
+      page.querySelector(`article a[href$="${target}"]`) !== null;
+
+    expect(routing.querySelector('#url-search')).not.toBeNull();
+    expect(routing.querySelector('article')?.textContent).toContain("keep={['q']}");
+    expect(linked(routing, '/advanced#search')).toBe(true);
+    expect(linked(advanced, '/routing#url-search')).toBe(true);
+  });
+
+  it('shows how a routed page is tested, and installs what its tests import', () => {
+    const article = renderPage('testing').querySelector('article')?.textContent;
+
+    expect(article).toContain('npm i -D vitest jsdom @reely/signals');
+    expect(article).toContain('vitest.config.mjs');
+    expect(article).toContain('<App />');
+    expect(article).toContain('https://reely.invalid');
+  });
+
   describe('demo "async"', () => {
     const shown = (root: Element): string | null | undefined => root.querySelector('p')?.textContent;
 

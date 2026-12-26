@@ -9,6 +9,8 @@ import {
   listsSource,
   mountSource,
   noBuildText,
+  productsSource,
+  productsSpecSource,
   routingSource,
   signalsSource,
   testingSource,
@@ -602,12 +604,26 @@ const en = {
             <li>
               A route gets the query after its params: <code>{"'/search': (_params, query) => …"}</code>.
             </li>
-            <li>
-              Search as you type: put <code>q</code> in <code>keep</code>, write each keystroke with{' '}
-              <code>{'navigate(url, { replace: true })'}</code> and show the results from{' '}
-              <code>currentQuery().get('q')</code>. The page is not built again, so the input keeps the focus.
-            </li>
           </ul>
+          <h2 id='url-search'>Search kept in the address</h2>
+          <p>
+            Put <code>q</code> in <code>keep</code>, write each keystroke with{' '}
+            <code>{'navigate(url, { replace: true })'}</code> and show the results from{' '}
+            <code>currentQuery().get('q')</code>. The page is not built again, so the input keeps the focus, and a
+            copied link opens the same search.
+          </p>
+          <Code caption='products.search.tsx' source={productsSource} />
+          <p>
+            A kept <code>q</code> follows the reader to every page: after a search, a link to <code>/about</code> opens{' '}
+            <code>/about?q=lamp</code>. Where a link should drop it, name it empty: <code>/about?q=</code>.
+          </p>
+          <p>
+            A search that asks a server should wait until the typing stops:{' '}
+            <DocLink slug='advanced' at='search'>
+              Search as you type
+            </DocLink>
+            .
+          </p>
           <p>
             A router inside part of the page, the loading state and apps without dommy:{' '}
             <a href={packageHref('router')}>@reely/router</a>.
@@ -626,8 +642,8 @@ const en = {
       Details: (): Node => (
         <>
           <h2>Set up Vitest</h2>
-          <Code caption='Terminal' source={plain('npm i -D vitest jsdom')} />
-          <Code caption='vitest.config.js' source={plain("export default {\n  test: { environment: 'jsdom' },\n};")} />
+          <Code caption='Terminal' source={plain('npm i -D vitest jsdom @reely/signals')} />
+          <Code caption='vitest.config.mjs' source={plain("export default {\n  test: { environment: 'jsdom' },\n};")} />
           <p>
             JSX in tests needs the same two options as the app (see{' '}
             <DocLink slug='getting-started'>Getting started</DocLink>). A single file can name its environment in a
@@ -649,6 +665,28 @@ const en = {
               After <code>dispose()</code> it is 0, or the view left something behind.
             </li>
           </ul>
+          <h2 id='routed-pages'>Test a routed page</h2>
+          <p>
+            jsdom has <code>location</code> and <code>history</code>, so the browser’s router runs in a test as it is.
+            Set the address, mount <code>{'<App />'}</code>, and read the DOM and <code>location</code>. This is the
+            spec of{' '}
+            <DocLink slug='routing' at='url-search'>
+              the search kept in the address
+            </DocLink>
+            .
+          </p>
+          <Code caption='products.search.spec.tsx' source={productsSpecSource} />
+          <p>
+            <code>currentPath()</code>, <code>currentQuery()</code>, <code>navigate()</code> and{' '}
+            <code>pageLoading()</code> follow only the browser’s router, so a page that uses them is tested this way.
+          </p>
+          <p>
+            A view whose links and pages need none of them can take a history in memory:{' '}
+            <code>{'<Router history={history}>'}</code> with <code>{"const history = memoryHistory('/orders')"}</code>,
+            and <code>followLinks(host, history.navigate)</code> for its links. Read <code>history.path()</code> and{' '}
+            <code>history.query()</code>. Its <code>history.url()</code> starts with <code>https://reely.invalid</code>:
+            a URL needs an origin, and <code>.invalid</code> is a name reserved never to exist.
+          </p>
         </>
       ),
     },

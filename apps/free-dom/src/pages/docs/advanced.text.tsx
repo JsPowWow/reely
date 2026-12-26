@@ -504,7 +504,11 @@ export const advancedText: ExamplesText<AdvancedExamples> = {
       <h3 id='search'>{titles.search}</h3>
       <p>
         Wait until the typing stops, then load, and abort the request that a newer one replaced. <code>later</code> in
-        an effect is a debounce of a signal.
+        an effect is a debounce of a signal. To keep the words in the address:{' '}
+        <DocLink slug='routing' at='url-search'>
+          Routing
+        </DocLink>
+        .
       </p>
       <Code caption='search.tsx' source={searchSource} />
 
