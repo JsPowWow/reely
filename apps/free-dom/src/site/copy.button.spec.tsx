@@ -1,3 +1,5 @@
+import { mount } from '@reely/dommy';
+
 import { SourceView } from '../demo/source.view';
 import { chooseLocale } from '../i18n/locale';
 import { textsLoaded } from '../i18n/localized';
@@ -23,7 +25,10 @@ describe('CopyButton', () => {
     chooseLocale('en');
   });
 
-  const view = () => mounted(() => <CopyButton text={() => 'npm i @reely/queue'} label={() => 'Copy the command'} />);
+  const view = () =>
+    mounted(() => (
+      <CopyButton text={() => 'npm i @reely/queue'} label={() => 'Copy the command'} shown={() => document.body} />
+    ));
 
   it('writes the text to the clipboard, says so for a while and announces it', async () => {
     const page = view();
@@ -59,18 +64,47 @@ describe('CopyButton', () => {
     page.dispose();
   });
 
-  it('reports a clipboard that refuses, and claims nothing', async () => {
+  it('selects the text itself where the clipboard refuses, and says how to copy it', async () => {
     const reported = vi.fn();
     vi.stubGlobal('reportError', reported);
-    const refused = new Error('denied');
-    writeText.mockRejectedValue(refused);
-    const page = view();
+    writeText.mockRejectedValueOnce(new DOMException('denied', 'NotAllowedError'));
+    const host = document.body.appendChild(document.createElement('div'));
+    const code = document.createElement('code');
+    code.textContent = 'npm i @reely/queue';
+    host.append(code);
+    const dispose = mount(host, () => (
+      <CopyButton text={() => 'npm i @reely/queue'} label={() => 'Copy the command'} shown={() => code} />
+    ));
+    const said = host.querySelector('[aria-live="polite"]');
 
-    await press(page.host);
+    await press(host);
+    const refused = [getSelection()?.toString(), said?.textContent, host.querySelector('button')?.textContent];
+    await press(host);
 
-    expect(reported).toHaveBeenCalledWith(refused);
-    expect(page.host.querySelector('button')?.textContent).toBe('Copy');
-    page.dispose();
+    expect(refused).toEqual(['npm i @reely/queue', 'Press Ctrl+C / ⌘C to copy', 'Copy']);
+    expect(said?.textContent).toBe('Copied');
+    expect(reported).not.toHaveBeenCalled();
+    dispose();
+    host.remove();
+  });
+
+  it('says how to copy in Russian, and shows a folded listing whole to be selected', async () => {
+    writeText.mockRejectedValue(new Error('denied'));
+    chooseLocale('ru');
+    await textsLoaded();
+    const lines = Array.from({ length: 40 }, (_, index) => `const v${index + 1} = 0;`);
+    const host = document.body.appendChild(document.createElement('div'));
+    const dispose = mount(host, () => (
+      <SourceView source={lines.map((content) => [{ content }])} caption='long' fold />
+    ));
+
+    await press(host);
+
+    expect(host.querySelector('[aria-live]')?.textContent).toBe('Нажмите Ctrl+C / ⌘C, чтобы скопировать');
+    expect(getSelection()?.toString()).toBe(`${lines.join('\n')}\n`);
+    expect(host.querySelectorAll('code > [hidden]')).toHaveLength(0);
+    dispose();
+    host.remove();
   });
 
   it.each([

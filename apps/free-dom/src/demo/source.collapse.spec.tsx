@@ -187,7 +187,9 @@ describe('a long listing', () => {
   });
 
   it('opens at the first line when only a few would be folded above', () => {
-    const lines = source(60).map((line, index) => (index === 9 ? [{ content: 'export const Demo = () => null;' }] : line));
+    const lines = source(60).map((line, index) =>
+      index === 9 ? [{ content: 'export const Demo = () => null;' }] : line
+    );
     const host = render(() => <SourceView source={lines} caption='long' fold />);
 
     expect(shownLines(host)).toHaveLength(29);
@@ -198,13 +200,32 @@ describe('a long listing', () => {
     const current = source(60);
     const previous = current.filter((_line, index) => index < 39 || index > 41);
     const host = render(() => <SourceView source={current} previous={previous} caption='grown' fold />);
-    const above = (): string => host.querySelector('[data-above]')?.textContent ?? '';
+    const above = (): HTMLButtonElement | null => host.querySelector<HTMLButtonElement>('button[data-above]');
 
-    const folded = [shownLines(host), above()];
+    const folded = [shownLines(host), above()?.textContent, above()?.hidden];
     disclosure(host).click();
 
-    expect(folded).toEqual([span(37, 56), 'Lines 1–36 folded']);
-    expect(above()).toBe('');
+    expect(folded).toEqual([span(37, 56), 'Lines 1–36 folded. Show them', false]);
+    expect(above()?.hidden).toBe(true);
+  });
+
+  it('opens from the line that stands for the folded ones, and keeps the keyboard on the listing', () => {
+    const current = source(60);
+    const host = render(() => <SourceView source={current} previous={current.toSpliced(39, 3)} caption='grown' fold />);
+
+    host.querySelector<HTMLButtonElement>('button[data-above]')?.click();
+
+    expect(shownLines(host)).toHaveLength(60);
+    expect(document.activeElement).toBe(host.querySelector('pre'));
+  });
+
+  it('tells each line how far it is indented, for a narrow screen to wrap it under its own start', () => {
+    const host = render(() => <SourceView source={[[{ content: 'a(' }], [{ content: '    b' }]]} caption='c' />);
+    const indents = Array.from(host.querySelectorAll<HTMLElement>('code > *'), (row) =>
+      row.style.getPropertyValue('--indent')
+    );
+
+    expect(indents).toEqual(['', '4']);
   });
 
   it('speaks Russian once it is chosen', async () => {

@@ -27,6 +27,7 @@ const en = {
   copy: {
     copy: 'Copy',
     done: 'Copied',
+    byHand: 'Press Ctrl+C / ⌘C to copy',
     code: (name: string): string => `Copy the code: ${name}`,
     command: 'Copy the install command',
   },

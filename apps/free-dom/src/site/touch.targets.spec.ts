@@ -36,6 +36,19 @@ describe('a finger on the chrome', () => {
     expect(declarations(file, selector)).toContain(wide);
   });
 
+  it.each([
+    ['copy.button.module.css', '.copy'],
+    ['../demo/demo.module.css', '.disclosure'],
+    ['../demo/demo.module.css', '.above'],
+    ['../reference/reference.module.css', '.source'],
+  ])('makes %s %s tall and wide enough on a touch screen', (file, selector) => {
+    const touch = readFileSync(resolve(__dirname, file), 'utf8').split('@media (pointer: coarse)')[1] ?? '';
+
+    expect(touch).toContain(selector);
+    expect(touch).toContain(tall);
+    expect(touch).toContain(wide);
+  });
+
   it('has a row tall enough for the pager and the folded docs topics', () => {
     expect(declarations('guide.module.css', '.pager a')).toContain(tall);
     expect(readFileSync(resolve(__dirname, '../pages/docs/docs.module.css'), 'utf8')).toContain(

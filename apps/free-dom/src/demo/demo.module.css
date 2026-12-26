@@ -167,8 +167,10 @@
   gap: 0.75rem 1rem;
 }
 
-.beside .board > div {
+.beside .board .readoutBuilt {
+  flex-direction: column;
   grid-column: auto;
+  align-items: flex-start;
 }
 
 @media (min-width: 68.76em) {
@@ -222,10 +224,12 @@
   border: 1px solid var(--pane-line);
   border-radius: 6px;
   /* scroll shadows: a light edge shows where a long line runs on, and goes once it is scrolled to */
-  background: linear-gradient(to right, var(--pane) 30%, transparent) left / 2.5rem 100% no-repeat local,
+  background:
+    linear-gradient(to right, var(--pane) 30%, transparent) left / 2.5rem 100% no-repeat local,
     linear-gradient(to left, var(--pane) 30%, transparent) right / 2.5rem 100% no-repeat local,
     linear-gradient(to right, rgb(228 231 235 / 0.28), transparent) left / 1rem 100% no-repeat scroll,
-    linear-gradient(to left, rgb(228 231 235 / 0.28), transparent) right / 1rem 100% no-repeat scroll, var(--pane);
+    linear-gradient(to left, rgb(228 231 235 / 0.28), transparent) right / 1rem 100% no-repeat scroll,
+    var(--pane);
   color: var(--code-text);
   font-family: var(--mono);
   font-size: 0.8125rem;
@@ -264,15 +268,40 @@
   display: none;
 }
 
-/* where a folded listing starts past its first line */
+/* where a folded listing starts past its first line: the line that stands for the rest, and opens it */
 .above {
+  position: sticky;
+  left: 0;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
   padding: 0 1.25rem 0.5rem calc(1.25rem + 4px);
+  border: 0;
+  background: transparent;
   color: var(--code-text);
+  font: inherit;
   font-style: italic;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
 }
 
-.above:empty {
+.above[hidden] {
   display: none;
+}
+
+.above:focus-visible {
+  outline-color: var(--signal);
+  outline-offset: -3px;
+}
+
+@media (pointer: coarse) {
+  .above,
+  .disclosure {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
 }
 
 /* opens a long listing and folds it again: the quiet disclosure */
@@ -464,6 +493,27 @@
   }
 }
 
+/* what the counts are of, told on request */
+.counted {
+  color: var(--slate);
+  font-size: 0.8125rem;
+}
+
+.counted summary {
+  width: fit-content;
+  padding-top: 0.5rem;
+  cursor: pointer;
+}
+
+.counted p {
+  max-width: 34rem;
+  margin: 0.5rem 0 0;
+}
+
+.short {
+  display: none;
+}
+
 /* On a pit band the meter takes the band's tones: no white panel, light ink, its tiles a step above the pit. */
 .pit {
   --panel: var(--pit);
@@ -515,5 +565,102 @@
     --figure: 2.5rem;
     grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(6rem, 1fr) minmax(0, 1.15fr);
     gap: 0.75rem 1rem;
+  }
+}
+
+/* A phone: the five counts in one row of short labels, and listings that wrap under the start of each line. */
+@media (max-width: 30em) {
+  .readouts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.25rem;
+  }
+
+  /* a row that wraps on the narrowest screens rather than squeeze a label out of its column */
+  .board,
+  .beside .board,
+  .pit .board {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    min-width: 0;
+    gap: 0.25rem 0.5rem;
+    --figure: 1.25rem;
+  }
+
+  /* each count as wide as its label and figure: a size container would have no width of its own here */
+  .board .readoutEdit,
+  .board .readoutMove,
+  .board .readoutNode {
+    container-type: normal;
+  }
+
+  .board .readoutBuilt,
+  .beside .board .readoutBuilt {
+    flex-direction: column;
+    grid-column: auto;
+    align-items: flex-start;
+    gap: 0.2rem;
+  }
+
+  .board dt {
+    font-size: 0.6875rem;
+  }
+
+  .board dt::before {
+    display: none;
+  }
+
+  .long {
+    display: none;
+  }
+
+  .short {
+    display: inline;
+  }
+
+  .counted[open] {
+    flex-basis: 100%;
+  }
+
+  .counted summary {
+    display: grid;
+    place-items: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .counted summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .counted summary .short {
+    display: grid;
+    place-items: center;
+    width: 1.375rem;
+    height: 1.375rem;
+    border: 1px solid;
+    border-radius: 50%;
+    font-weight: 700;
+  }
+
+  .source {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  /* as wide as the pane, not as its longest line */
+  .source code {
+    width: auto;
+  }
+
+  .line,
+  .added {
+    padding-left: calc(0.75rem + (var(--indent, 0) + 2) * 1ch);
+    text-indent: calc(-1 * (var(--indent, 0) + 2) * 1ch);
   }
 }

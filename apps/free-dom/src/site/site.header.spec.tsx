@@ -85,7 +85,7 @@ describe('SiteHeader', () => {
 
     expect(host.querySelector('output')).toBe(output);
     expect(output?.textContent).toBe('42');
-    expect(host.querySelector('dt')?.textContent).toBe('Создано при первой отрисовке');
+    expect(host.querySelector('dt span')?.textContent).toBe('Создано при первой отрисовке');
     expect(host.textContent).toContain('Правки текста');
     unmount();
   });

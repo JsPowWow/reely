@@ -1,6 +1,23 @@
 import { isString } from '@reely/basics';
 import type { ReelyNode, Signal } from '@reely/dommy';
-import { batch, computed, dd, div, dl, dt, figcaption, figure, Keyed, onCleanup, p, signal, span } from '@reely/dommy';
+import {
+  batch,
+  computed,
+  dd,
+  details,
+  div,
+  dl,
+  dt,
+  figcaption,
+  figure,
+  Keyed,
+  onCleanup,
+  p,
+  signal,
+  span,
+  summary,
+} from '@reely/dommy';
+import { later } from '@reely/dommy-kit';
 import { exhaustiveGuard, hasSome, isInstanceOf, isNil, isSomeFunction, noop } from '@reely/utils';
 
 import { FlapText } from '../flap/flap.text';
@@ -150,13 +167,27 @@ interface MutationMeterProps {
   onPit?: boolean;
 }
 
-const userActions = ['click', 'input', 'change', 'keydown'] as const;
+/**
+ * How long after its mount a demo's writes still belong to its first render, a first page or answer that
+ * arrives late included; a reader's first action ends it sooner.
+ */
+export const firstRenderMs = 1200;
+
+const userActions = ['pointerdown', 'click', 'input', 'change', 'keydown'] as const;
 const announceAfterActionMs = 1000;
 
 // a demo that speaks for itself: the meter does not talk over it
 const ownStatus = '[role="status"], [aria-live]:not([aria-live="off"]), output:not([aria-live="off"])';
 
-/** Wraps a demo: counts its first-render nodes and its DOM writes by kind, flashes each change and announces what a visitor's action changed, unless the demo has a status of its own. */
+/** The label of a count, and the short one a narrow screen shows instead. */
+const term = (kind: 'built' | WriteKind): HTMLElement =>
+  dt(
+    null,
+    span({ className: css.long }, () => (kind === 'built' ? demoText().meter.built : demoText().meter.labels[kind])),
+    span({ className: css.short }, () => demoText().meter.short[kind])
+  );
+
+/** Wraps a demo: counts its first-render nodes and its later DOM writes by kind, flashes each change and announces what a visitor's action changed, unless the demo has a status of its own. */
 export const MutationMeter = ({
   children,
   pointed,
@@ -169,6 +200,12 @@ export const MutationMeter = ({
   const lastChange = signal({ delta: { text: 0, attribute: 0, move: 0, node: 0 }, total: 0 });
 
   const stage = div({ className: css.stage }, children);
+  const built = signal(countNodes(stage));
+  let rendering = true;
+  const rendered = (): void => {
+    rendering = false;
+  };
+  later(firstRenderMs, rendered);
   const quiet = signal(hasSome(stage.querySelector(ownStatus)));
   // a screen reader hears one sentence about the visitor's own action; a timer's writes stay silent
   let actedAt = Number.NEGATIVE_INFINITY;
@@ -176,6 +213,7 @@ export const MutationMeter = ({
   const listening = new AbortController();
   for (const type of userActions) {
     const noteAction = (): void => {
+      rendered();
       actedAt = performance.now();
       unsaid = true;
     };
@@ -188,6 +226,10 @@ export const MutationMeter = ({
     const records = all.filter(isWrite);
     // nothing of the demo changed: the last deltas stay posted
     if (records.length === 0) {
+      return;
+    }
+    if (rendering) {
+      built.value = countNodes(stage);
       return;
     }
     const delta = countWrites(records);
@@ -215,7 +257,7 @@ export const MutationMeter = ({
   const readout = (kind: WriteKind): HTMLElement =>
     div(
       { className: readoutClass[kind], 'data-zero': () => String(totals[kind].value === 0) },
-      dt(null, () => demoText().meter.labels[kind]),
+      term(kind),
       // the figure shrinks to fit its column as it grows
       dd(
         { styles: { '--digits': () => String(String(totals[kind].value).length) } },
@@ -233,15 +275,20 @@ export const MutationMeter = ({
       { className: css.readouts },
       dl(
         { className: css.board },
-        div(
-          { className: css.readoutBuilt },
-          dt(null, () => demoText().meter.built),
-          dd(null, countNodes(stage))
-        ),
+        div({ className: css.readoutBuilt }, term('built'), dd(null, built)),
         writeKinds.map(readout)
       ),
       p({ className: 'visually-hidden', aria: { ariaLive: () => (quiet.value ? 'off' : 'polite') } }, () =>
         describeChange(lastChange.value.delta, lastChange.value.total)
+      ),
+      details(
+        { className: css.counted },
+        summary(
+          null,
+          span({ className: css.long }, () => demoText().meter.what),
+          span({ className: css.short, aria: { ariaHidden: 'true' } }, '?')
+        ),
+        p(null, () => demoText().meter.explained)
       )
     )
   );

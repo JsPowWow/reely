@@ -135,11 +135,18 @@ export const SourceView = ({ source, caption, previous, pointed, fold = false }:
   // bound only when there is something to point from; a line is written when it turns lit or dark
   const classOf = (base: string | undefined, line: number): string | undefined | (() => string) =>
     isNil(pointed) ? base : (): string => (litLines.value.includes(line) ? `${base} ${css.lit}` : String(base));
+  // how far a line starts, for a narrow screen to wrap it under itself
+  const indentOf = (line: number): number => lines[line - 1]?.search(/\S/) ?? 0;
   const propsOf = (
     base: string | undefined,
     line: number
-  ): { className: string | undefined | (() => string); hidden?: () => boolean } => ({
+  ): {
+    className: string | undefined | (() => string);
+    styles?: Record<'--indent', string>;
+    hidden?: () => boolean;
+  } => ({
     className: classOf(base, line),
+    ...(indentOf(line) > 0 && { styles: { '--indent': String(indentOf(line)) } }),
     ...(hasSome(shut) && (line < shut.from || line > shut.to) && { hidden: () => !expanded.value }),
   });
   const rows = listed.lines.map((line, index) =>
@@ -149,7 +156,12 @@ export const SourceView = ({ source, caption, previous, pointed, fold = false }:
   );
   const hiddenAbove = isNil(shut) ? 0 : shut.from - 1;
   const content = code(null, rows);
-  const listing = pre(
+  const openFromAbove = (): void => {
+    expanded.value = true;
+    // the line clicked is gone: the keyboard stays on what it opened
+    listing.focus({ preventScroll: true });
+  };
+  const listing: HTMLElement = pre(
     // focusable, so a keyboard can scroll a long line into view
     {
       id: listingId,
@@ -159,8 +171,16 @@ export const SourceView = ({ source, caption, previous, pointed, fold = false }:
       aria: { ariaLabelledby: `${titleId} ${captionId}` },
     },
     hiddenAbove > 0 &&
-      div({ className: css.above, 'data-above': '' }, () =>
-        expanded.value ? '' : demoText().source.above(hiddenAbove)
+      button(
+        {
+          type: 'button',
+          className: css.above,
+          'data-above': '',
+          hidden: () => expanded.value,
+          aria: { ariaControls: listingId },
+          onClick: openFromAbove,
+        },
+        () => demoText().source.above(hiddenAbove)
       ),
     content
   );
@@ -173,7 +193,14 @@ export const SourceView = ({ source, caption, previous, pointed, fold = false }:
         span({ id: titleId, className: 'visually-hidden' }, () => demoText().source.title),
         span({ id: captionId }, caption)
       ),
-      CopyButton({ text: () => lines.join('\n'), label: () => siteText().copy.code(captioned()) })
+      CopyButton({
+        text: () => lines.join('\n'),
+        label: () => siteText().copy.code(captioned()),
+        shown: () => {
+          expanded.value = true;
+          return content;
+        },
+      })
     ),
     framed(
       listing,

@@ -40,6 +40,16 @@ describe('a narrow phone', () => {
     );
   });
 
+  it('wraps listings under the start of each line, and posts the write counts in one row', () => {
+    const phone = '@media (max-width: 30em) {';
+    const css = readFileSync(resolve(__dirname, '../demo/demo.module.css'), 'utf8').split(phone).slice(1).join('');
+
+    expect(css).toMatch(/\.source \{[^}]*white-space: pre-wrap/);
+    expect(css).toContain('text-indent: calc(-1 * (var(--indent, 0) + 2) * 1ch)');
+    expect(css).toMatch(/\.pit \.board \{[^}]*flex-wrap: wrap/);
+    expect(css).toContain('container-type: normal');
+  });
+
   it('keeps the memory game bar to a row of figures and a row of buttons', () => {
     const file = '../pages/games/memory/memory.module.css';
 
