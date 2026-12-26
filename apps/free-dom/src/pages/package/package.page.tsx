@@ -12,9 +12,8 @@ import { showHead } from '../../site/page.head';
 import { SiteHeader } from '../../site/site.header';
 import { sitePackages } from '../../site/site.packages';
 import { docHref, packageHref } from '../../site/site.paths';
-import { CanvasSnippet } from './canvas.snippet';
+import { CanvasSnippet, StartSnippet } from './package.snippets';
 import { packageText } from './package.text';
-import { StartSnippet } from './start.snippet';
 
 import css from './package.module.css';
 
