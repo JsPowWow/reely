@@ -17,6 +17,8 @@ const fixture: Readonly<Record<string, string>> = {
     },
   }),
   'kit/dist/index.d.ts': `
+import { Shelf as Shelf_2 } from '@acme/shelf';
+export declare type Shelf<T = string> = Shelf_2<T>;
 /** Adds two numbers. */
 export declare function add(a: number, b: number): number;
 export declare function add(a: string, b: string): string;
@@ -99,6 +101,7 @@ describe('referencesOf', () => {
       'value:stop',
       'type:Box',
       'type:Factory',
+      'type:Shelf',
     ]);
   });
 
@@ -118,6 +121,10 @@ describe('referencesOf', () => {
   it('shows the members of an interface and the first paragraph of its JSDoc', () => {
     expect(entry('Box')?.signatures).toEqual(['interface Box<T> {\n  value: T;\n}']);
     expect(entry('Box')?.summary).toBe('A box that holds one value, see add.');
+  });
+
+  it('names an import by its module and own name, not by the alias the bundler gave it', () => {
+    expect(entry('Shelf')?.signatures).toEqual(["type Shelf<T = string> = import('@acme/shelf').Shelf<T>"]);
   });
 
   it('keeps the private members of a class to itself', () => {

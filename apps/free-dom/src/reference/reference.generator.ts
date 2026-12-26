@@ -24,9 +24,25 @@ export interface ReferenceEntry {
 
 const printer = ts.createPrinter({ removeComments: true, newLine: ts.NewLineKind.LineFeed });
 
+// A bundler renames an import whose name its own file declares too (`Routes as Routes_2`): a consumer
+// knows it only by its module and its own name.
+const unaliased = (text: string, source: ts.SourceFile): string => {
+  let written = text;
+  for (const statement of source.statements.filter(ts.isImportDeclaration)) {
+    const bindings = statement.importClause?.namedBindings;
+    const elements = bindings && ts.isNamedImports(bindings) ? bindings.elements : [];
+    for (const { name, propertyName } of elements) {
+      if (propertyName) {
+        const own = `import(${statement.moduleSpecifier.getText(source)}).${propertyName.text}`;
+        written = written.replace(new RegExp(`\\b${name.text}\\b`, 'g'), own);
+      }
+    }
+  }
+  return written;
+};
+
 const print = (node: ts.Node, source: ts.SourceFile): string =>
-  printer
-    .printNode(ts.EmitHint.Unspecified, node, source)
+  unaliased(printer.printNode(ts.EmitHint.Unspecified, node, source), source)
     .replace(/^(export )?(declare )?/, '')
     .replace(/^( {4})+/gm, (indent) => '  '.repeat(indent.length / 4))
     .replace(/;$/, '');
