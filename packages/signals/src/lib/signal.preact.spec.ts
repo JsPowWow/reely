@@ -2108,6 +2108,8 @@ describe('batch/transaction', () => {
   });
 
   it('should run pending effects even if some effects throw', () => {
+    vi.stubGlobal('reportError', vi.fn());
+    onTestFinished(() => void vi.unstubAllGlobals());
     const a = signal(0);
     const spy1 = vi.fn(() => {
       a.value;
