@@ -144,7 +144,7 @@ export const routes = defineRoutes({
 
 ## On a server
 
-`defineRoutes` and `href` need no DOM, so a Node server and the browser can share one table of paths:
+`defineRoutes` and `href` need no DOM, so a Node server and the browser can share one table of paths. Pages are not rendered on the server: it matches paths and answers each with a status and whatever you choose to send.
 
 ```ts
 import { defineRoutes, href } from '@reely/router';
@@ -204,7 +204,7 @@ document.body.append(legacy);
 
 ## Testing
 
-`routes` is a plain function, so a test calls it without a browser: `await routes('/messages/7')`. To test moves, start the router on a `memoryHistory` and move with its `navigate`; the browser's `navigate` needs a browser:
+`routes` is a plain function, so a test calls it without a browser: `await routes('/messages/7')`. To test moves, start the router on a `memoryHistory` and move with its `navigate`; its `url()` starts with `https://reely.invalid`, since a URL needs an origin and `.invalid` is reserved never to exist. The browser's `navigate`, `currentPath()`, `currentQuery()` and `pageLoading()` follow only the browser's router: test what uses them with that router in jsdom, which has `location` and `history`:
 
 ```ts
 import { defineRoutes, memoryHistory, startRouter } from '@reely/router';
@@ -451,7 +451,7 @@ search?.addEventListener('submit', (event) => {
 
 ## With dommy
 
-[`@reely/dommy/router`](https://www.npmjs.com/package/@reely/dommy) puts this router in a component, and re-exports the rest: `<Router routes={routes} catch={...} />` renders each page under its own owner and takes it down at the next move, and takes `keep` as well. Given a `history`, it runs inside a widget:
+[`@reely/dommy/router`](https://www.npmjs.com/package/@reely/dommy) puts this router in a component: `<Router routes={routes} catch={...} />` renders each page under its own owner and takes it down at the next move, and takes `keep` as well. Given a `history`, it runs inside a widget. That entry also re-exports `defineRoutes`, `href`, `navigate`, `currentPath`, `currentQuery`, `pageLoading`, `memoryHistory` and `followLinks`, with their types; `startRouter` it does not, and `effect` comes from `@reely/signals` or `@reely/dommy`:
 
 ```tsx
 import { defineRoutes, followLinks, href, memoryHistory, Router } from '@reely/dommy/router';
