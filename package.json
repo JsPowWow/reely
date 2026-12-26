@@ -47,7 +47,6 @@
     "prettier": "^2.6.2",
     "publint": "^0.3.25",
     "shiki": "4.8.2",
-    "swc-loader": "0.1.15",
     "tslib": "^2.9.1",
     "typescript": "6.0.3",
     "typescript-eslint": "8.77.0",
