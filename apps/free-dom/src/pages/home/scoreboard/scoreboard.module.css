@@ -52,10 +52,10 @@
 }
 
 /* Tiles size with the board: 14 share the width left by --fixed (the padding, the place column, the colour bar
-   and every gap), up to a full-size tile. */
+   and every gap), up to a full-size tile. A page that knows the board's width says it in --board-width. */
 .board {
   --fixed: 7.75rem;
-  --tile-width: min(1.3rem, calc((100cqi - var(--fixed)) / 14));
+  --tile-width: min(1.3rem, calc((var(--board-width, 100cqi) - var(--fixed)) / 14));
   --tile-height: calc(var(--tile-width) * 1.62);
 
   display: grid;
