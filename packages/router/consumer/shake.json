@@ -35,6 +35,13 @@
     "once": ["signalProto"]
   },
   {
+    "name": "currentQuery alone",
+    "limit": 2200,
+    "code": "import { effect } from '@reely/signals'; import { currentQuery } from '@reely/router'; effect(() => console.log(currentQuery().get('q')));",
+    "absent": ["browserHistory", "matchSegments", "followLinks", "href"],
+    "once": ["signalProto"]
+  },
+  {
     "name": "a router with an effect",
     "limit": 4600,
     "code": "import { effect } from '@reely/signals'; import { defineRoutes, startRouter } from '@reely/router'; const main = document.body; const router = startRouter(defineRoutes({ '/': () => 'inbox' }), { show: (page) => { main.textContent = page; return main; }, fail: (error) => error.message }); effect(() => console.log(router.path()));",

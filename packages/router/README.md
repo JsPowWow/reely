@@ -118,7 +118,7 @@ navigate('/login?next=/account', { replace: true });
 ```
 
 - The router takes over a plain left click on a link of this site, inside an open shadow root too. A click with a modifier key or another button, a link with a `target` other than `_self` or with `download`, a link marked `rel="external"` (a file or a page the server answers), a link to another site, and a link to a place on the page shown stay the browser's.
-- A new query (`?sort=price`) shows the page again; a new `#place` on the page shown only scrolls to it.
+- A new query (`?sort=price`) shows the page again, unless only [settings](#settings-that-stay-in-the-address) changed; a new `#place` on the page shown only scrolls to it.
 - `navigate` to the URL already shown adds no history entry.
 
 A guard is a route that sends the reader elsewhere instead of answering:
@@ -188,7 +188,7 @@ export const serve = async (request: { url?: string | undefined }, reply: Reply)
 - A route that returns nothing passes the address on. One that writes the response itself and returns nothing lets the next route write it again: return the answer instead.
 - Empty segments are ignored, so `//admin` is `/admin`: check access in the route, not by a path prefix in a proxy.
 - A route that throws rejects the promise: catch it, or the request is left unanswered.
-- `startRouter` is for the browser, or runs anywhere with a `memoryHistory` (Node too, where its `show` gets whatever your pages are). `navigate`, `currentPath()` and `pageLoading()` need a browser.
+- `startRouter` is for the browser, or runs anywhere with a `memoryHistory` (Node too, where its `show` gets whatever your pages are). `navigate`, `currentPath()`, `currentQuery()` and `pageLoading()` need a browser.
 
 ## Deploying
 
@@ -234,7 +234,17 @@ address.searchParams.set('lang', 'de');
 navigate(address, { replace: true });
 ```
 
-The page reads its setting wherever it likes (`new URL(location.href).searchParams.get('lang')`, or a signal it keeps); the router only promises that the address goes on naming it.
+The page reads its setting from the query, read like a signal and updated on every change of address, one that only changes a setting too: `currentQuery().get('lang')` for the browser's router, `router.query()` on the router `startRouter` returns (and `query()` on a `memoryHistory`). Like `path()`, it is that of the page shown: while the next page loads, it does not change under the one still on screen.
+
+```ts
+import { effect } from '@reely/signals';
+import { currentQuery } from '@reely/router';
+
+// follows a switch of language, and the way back to an entry that names another one
+effect(() => {
+  document.documentElement.lang = currentQuery().get('lang') ?? 'en';
+});
+```
 
 `keep` fills in only a setting the address leaves out. Back to an entry made with an older value brings that value back; an app that wants the current value everywhere writes it into the address after each move, as the [free-dom site](https://reely-free-dom.netlify.app) does:
 
@@ -254,9 +264,49 @@ effect(() => {
 
 A move cannot drop a kept setting either: set it to empty (`?lang=`) instead.
 
+## Search as you type
+
+A new query is a new page, so a page that writes each keystroke into `?q=` would be built again under the reader's fingers, and the focus would move to its heading. Keep `q` instead: typing then changes a setting, not the page, and the results follow `currentQuery()`.
+
+```ts
+import { effect } from '@reely/signals';
+import { currentQuery, defineRoutes, navigate, startRouter } from '@reely/router';
+
+const main = document.querySelector('main') ?? document.body;
+const products = ['Desk lamp', 'Floor lamp', 'Oak chair'];
+
+const searchPage = (): Node => {
+  const input = Object.assign(document.createElement('input'), { type: 'search', ariaLabel: 'Search' });
+  const results = document.createElement('p');
+  input.addEventListener('input', () => {
+    // in place: one history entry for the whole search, not one for each letter
+    navigate(`/search?${new URLSearchParams({ q: input.value })}`, { replace: true });
+  });
+  effect(() => {
+    const words = currentQuery().get('q') ?? '';
+    input.value = words;
+    results.textContent = products.filter((name) => name.toLowerCase().includes(words.toLowerCase())).join(', ');
+  });
+  const page = document.createElement('section');
+  page.append(input, results);
+  return page;
+};
+
+startRouter(defineRoutes({ '/search': () => searchPage }), {
+  keep: ['q'],
+  show: (page) => {
+    main.replaceChildren(page());
+    return main;
+  },
+  fail: (error) => () => document.createTextNode(error.message),
+});
+```
+
+A link to `/search?q=lamp` still opens that search, and Back from another page returns to it. As any setting, `q` is kept from page to page and routes never see it; a link with `?q=` empties it.
+
 ## The path shown, and the page loading
 
-`startRouter` returns the router. Its `path()` and `loading()` read like signals, so an effect that reads them follows every move.
+`startRouter` returns the router. Its `path()`, `query()` and `loading()` read like signals, so an effect that reads them follows every move.
 
 ```ts
 import { effect } from '@reely/signals';
@@ -291,7 +341,7 @@ effect(() => {
 });
 ```
 
-Only the latest move counts: a page still loading when the reader clicks another link is dropped. For the browser's router, `currentPath()` and `pageLoading()` read the same values anywhere in the app, without the router object: a progress bar in the header needs only `pageLoading()`.
+Only the latest move counts: a page still loading when the reader clicks another link is dropped. For the browser's router, `currentPath()`, `currentQuery()` and `pageLoading()` read the same values anywhere in the app, without the router object: a progress bar in the header needs only `pageLoading()`.
 
 ## Scroll and focus
 
@@ -414,11 +464,11 @@ export const HelpWidget = (): Node => {
 ## API
 
 - `defineRoutes(table)`: the routes of a table of path patterns, `(address) => Promise<Page | undefined>`.
-- `startRouter(routes, { show, fail, history, keep })`: shows the page of the current address and keeps following it; returns `{ path, loading, navigate, stop }`. `keep` names the query params that are settings, not pages.
+- `startRouter(routes, { show, fail, history, keep })`: shows the page of the current address and keeps following it; returns `{ path, query, loading, navigate, stop }`. `keep` names the query params that are settings, not pages.
 - `href(pattern, params)`: a URL from a pattern, typed and encoded.
 - `navigate(to, { replace })`: goes to a URL in the browser; `replace` takes the current entry's place, and on the same path keeps where the page was scrolled. A URL of another origin loads through `location`, so check one that came from the address or a user before passing it on.
-- `currentPath()` and `pageLoading()`: the path the browser's router shows and whether the next page is loading, read like signals.
-- `memoryHistory(start)`: a history in memory, for a router inside part of the page; `path()`, `loading()` and `navigate()` on it.
+- `currentPath()`, `currentQuery()` and `pageLoading()`: the path and query (`URLSearchParams`) of the page the browser's router shows, and whether the next one is loading, read like signals.
+- `memoryHistory(start)`: a history in memory, for a router inside part of the page; `path()`, `query()`, `loading()` and `navigate()` on it.
 - `followLinks(root, navigate)`: sends the plain clicks on the links inside `root` to `navigate`; returns a function that stops it.
 - Types: `Routes`, `RouteTable`, `ParamsOf`, `HrefParams`, `PageOf`, `Router`, `RouterOptions`, `Shown`, `RouterHistory`, `NavigateOptions`.
 

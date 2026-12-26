@@ -12,6 +12,8 @@ export interface RouterHistory {
   url: () => URL;
   /** The path of the page shown, read like a signal. */
   path: () => string;
+  /** The query of that page's address, settings included, read like a signal. */
+  query: () => URLSearchParams;
   /** Whether the next page is loading, read like a signal. */
   loading: () => boolean;
   /** The router says a page for the address now starts loading, or that loading is over. */
@@ -20,7 +22,10 @@ export interface RouterHistory {
   navigate: (to: string | URL, options?: NavigateOptions) => void;
   /** Calls `moved` after each move until the stop it returns. */
   follow: (moved: () => void) => () => void;
-  /** Takes the address now for the page about to be shown, so the page reads its path while it renders. */
+  /**
+   * Takes the path and query of the address now: for the page about to be shown, which reads them while
+   * it renders, and after each move that stays on the page shown.
+   */
   showing: () => void;
   /** Brings the reader to the page just shown; `moved` is false for the first page. */
   arrive: (shown: Shown, moved: boolean) => void;

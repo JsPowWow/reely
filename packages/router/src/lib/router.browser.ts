@@ -1,6 +1,6 @@
 import { hasSome } from '@reely/basics';
 
-import { currentPath, pageLoading, showLoading, showPath } from './router.current';
+import { currentPath, currentQuery, pageLoading, showLoading, showPath, showQuery } from './router.current';
 import { focusOn, headingIn } from './router.focus';
 import { pageAddress } from './router.history';
 import { takeOverLinks } from './router.links';
@@ -20,6 +20,7 @@ export const browserHistory = (keep: readonly string[] = []): RouterHistory => {
   return {
     url: () => new URL(location.href),
     path: currentPath,
+    query: currentQuery,
     loading: pageLoading,
     loads: showLoading,
     navigate,
@@ -74,6 +75,7 @@ export const browserHistory = (keep: readonly string[] = []): RouterHistory => {
     showing: (): void => {
       shown = pageAddress(location, keep);
       showPath(location.pathname);
+      showQuery(location.search);
     },
     arrive: (page, moved): void => {
       const place = placeInUrl();
