@@ -36,7 +36,7 @@ const en = {
   click: {
     title: 'From a click to a page',
     claim:
-      'Links stay plain `<a href>`: you write no click handlers. Back, forward and reload work as on any multi-page site, once the server answers every path with `index.html`; back and forward also restore where the reader had scrolled.',
+      'Links stay plain `<a href>`: you write no click handlers. Back, forward and reload work as on any multi-page site, once the server answers every path with `index.html`; back and forward also restore where the reader had scrolled. A prerendered page is read before the router starts: `readerMoved` tells it that the reader has scrolled by then, and they are left there.',
     more: 'README: scroll and focus',
   } satisfies Topic,
   rules: {

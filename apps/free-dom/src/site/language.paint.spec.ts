@@ -68,4 +68,22 @@ describe('the prerendered page before its script runs', () => {
     expect(document.documentElement.dataset['pending']).toBeUndefined();
     vi.useRealTimers();
   });
+
+  it.each(['wheel', 'pointerdown', 'keydown'])('records a reader who moves before the app starts: %s', (type) => {
+    delete document.documentElement.dataset['moved'];
+    held('en');
+
+    dispatchEvent(new Event(type));
+
+    expect(document.documentElement.dataset['moved']).toBe('');
+  });
+
+  it('does not count a move over a page still held back, which nobody could read', () => {
+    held('en', { browser: 'ru-RU' });
+    delete document.documentElement.dataset['moved'];
+
+    dispatchEvent(new Event('wheel'));
+
+    expect(document.documentElement.dataset['moved']).toBeUndefined();
+  });
 });
