@@ -24,8 +24,13 @@ const en = {
     api: 'API',
   },
   start: {
-    dommy:
-      'Needs TypeScript 5.4 or newer. The same app with dommy’s `<Router>`, which takes each page down when the next is shown. `@reely/dommy` brings the router, as `@reely/dommy/router`: `Router`, `defineRoutes`, `href`, `navigate`, `currentPath`, `currentQuery`, `pageLoading`, `memoryHistory`, `followLinks` and their types. It has no `startRouter`: the listings below that call it are for an app without dommy, on `@reely/router`, with `effect` from `@reely/signals`. With dommy, `keep` and `catch` go to `<Router>`.',
+    dommy: 'The same app with dommy’s `<Router>`, which takes each page down when the next is shown.',
+    version: 'Needs TypeScript 5.4 or newer.',
+    entry:
+      '`@reely/dommy` brings the router, as `@reely/dommy/router`: `Router`, `defineRoutes`, `href`, `navigate`, `currentPath`, `currentQuery`, `pageLoading`, `memoryHistory`, `followLinks` and their types.',
+    options: 'With dommy, `keep` and `catch` go to `<Router>`.',
+    vanilla:
+      'It has no `startRouter`: the listings below that call it are for an app without dommy, on `@reely/router`, with `effect` from `@reely/signals`.',
     docs: 'Routing in dommy’s docs',
   },
   click: {
@@ -72,13 +77,13 @@ const en = {
       'The path picks the page. The query is the route’s second argument. A param named in `keep` is a setting of the app: routes never see it, links carry it along, and changing it does not rebuild the page. That is how you search as you type.',
     more: 'README: search as you type',
     note: 'A kept param travels to other pages too, and a link with `?q=` empties it.',
+    anchor:
+      'The router scrolls to `#place` only if the page it shows already has it. For an anchor inside loaded data, load the data in the route, an `async` one, not after the page is shown.',
   },
   moves: {
     title: 'Links, redirects and guards',
     claim:
       '`href` fills a pattern in, typed and encoded; `navigate` moves from code. A guard is a route that sends the reader elsewhere and returns `undefined`. It is a convenience for the reader, not protection: the server must still check.',
-    anchor:
-      'The router scrolls to `#place` only if the page it shows already has it. For an anchor inside loaded data, load the data in the route, an `async` one, not after the page is shown.',
     more: 'README: links and moves',
   } satisfies Topic,
   loading: {

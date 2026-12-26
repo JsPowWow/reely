@@ -35,6 +35,8 @@ export const Contents = (): Node => (
   </nav>
 );
 
+const dommyNotes = ['version', 'entry', 'options', 'vanilla'] as const;
+
 /** The whole app, in the two ways there are, then what a click does. */
 export const IntroTopics = (): Node => (
   <>
@@ -45,6 +47,13 @@ export const IntroTopics = (): Node => (
           <Prose text={() => routerText().start.dommy} />
         </p>
         <Code source={dommyStartSource} caption='main.tsx' fold={false} />
+        <ul className={css.notes}>
+          {dommyNotes.map((note) => (
+            <li>
+              <Prose text={() => routerText().start[note]} />
+            </li>
+          ))}
+        </ul>
         <a className={css.more} href={docHref('routing')}>
           {() => routerText().start.docs}
         </a>
