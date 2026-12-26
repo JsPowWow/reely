@@ -620,7 +620,7 @@ const en = {
             </li>
             <li>
               A new page starts at the top, or at the place its URL names, with focus on its heading; back and forward
-              return to where the reader had scrolled.
+              return to where the reader had scrolled, with focus on what is in view there.
             </li>
             <li>
               <code>catch</code> is required, as on <code>Await</code>: a page that fails to load, and a path no route
