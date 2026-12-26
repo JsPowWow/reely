@@ -21,6 +21,12 @@ export interface RouterOptions<Page> {
    * change to one is no move, and every move keeps them in the address.
    */
   keep?: readonly string[];
+  /**
+   * Whether the reader has moved about the document since it loaded, asked as the first page is shown: the
+   * browser's router then leaves them where they are. For a prerendered or server-rendered page, which is
+   * read and scrolled before the router starts.
+   */
+  readerMoved?: () => boolean;
 }
 
 export interface Router {
@@ -46,7 +52,7 @@ export interface Router {
  */
 export const startRouter = <Page>(
   routes: Routes<Page>,
-  { show, fail, keep = [], history = browserHistory(keep) }: RouterOptions<NoInfer<Page>>
+  { show, fail, keep = [], readerMoved, history = browserHistory(keep, readerMoved) }: RouterOptions<NoInfer<Page>>
 ): Router => {
   const addressOf = (url: URL): string => pageAddress(url, keep);
   // the address followed last, with its settings and its place
