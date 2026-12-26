@@ -21,7 +21,7 @@ Small TypeScript packages with no third-party runtime dependencies, built around
 | [`@reely/strings`](packages/strings) | published | Capitalize words, make URL slugs and pick plural forms, in any script. |
 | [`@reely/utils`](packages/utils) | private | The monorepo's own helpers: type guards, `pipe` and `flow`, `Either` and `Maybe`, nullable helpers, errors and shared types. |
 
-The descriptions are those of each `packages/*/package.json`. Apps, none of them published: `apps/free-dom` (the docs site and dommy playground), `apps/star-battle` (a canvas game), `apps/rss-async-race`.
+The descriptions are those of each `packages/*/package.json`. Apps, none of them published: `apps/free-dom` (the docs site and dommy playground), `apps/rss-async-race`.
 
 ## Working in the repo
 

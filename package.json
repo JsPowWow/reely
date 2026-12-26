@@ -57,8 +57,7 @@
   "workspaces": [
     "packages/*",
     "apps/rss-async-race/web",
-    "apps/free-dom",
-    "apps/star-battle"
+    "apps/free-dom"
   ],
   "nx": {
     "includedScripts": []

@@ -5,7 +5,6 @@ This repository is a production-ready TypeScript monorepo powered by [Nx](https:
 ## 🚀 Project Overview
 
 ### Applications (`apps/`)
-- **star-battle**: A high-performance, canvas-based 2D space shooter with local multiplayer, diverse ship types, and procedural environmental effects (asteroids, comets, nebulas). Built with raw TypeScript and custom game physics.
 - **free-dom**: A web application serving as a playground and demonstration for the `@reely/dommy` library.
 - **rss-async-race**: A web application (internal project).
 
@@ -51,7 +50,6 @@ Always use `npx nx` to run tasks to benefit from caching and dependency graph aw
 - **Visualize graph**: `npx nx graph`
 
 ### Project-Specific Commands
-- **Serve star-battle**: `npx nx serve star-battle`
 - **Build a package**: `npx nx build <project>` (e.g., `npx nx build @reely/dommy`)
 - **Test a package**: `npx nx test <package-name>`
 
@@ -71,7 +69,6 @@ The project enforces strict architectural boundaries via Nx tags in `eslint.conf
 - Follow the existing TypeScript patterns.
 - Packages in `packages/` should be designed as publishable libraries.
 - Prefer `@reely/dommy` for new UI development when applicable.
-- Use `raw` TypeScript/Canvas for high-performance graphics as seen in `star-battle`.
 
 ### Testing
 - Every new feature or fix should include corresponding Vitest tests.
