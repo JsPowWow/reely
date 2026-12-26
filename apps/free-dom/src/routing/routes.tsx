@@ -17,7 +17,7 @@ export const siteRoutes = defineRoutes({
   [sitePaths.evolution]: () => evolutionChunk(({ EvolutionPage }) => <EvolutionPage />),
   [sitePaths.evolutionStep]: ({ step }) => evolutionChunk(({ EvolutionPage }) => <EvolutionPage slug={step} />),
   [sitePaths.labs]: () => labsChunk(({ LabsPage }) => <LabsPage />),
-  [sitePaths.memory]: () => memoryChunk(({ MemoryPage }) => <MemoryPage />),
+  [sitePaths.memory]: () => memoryChunk(({ MemoryPage, sources }) => <MemoryPage sources={sources} />),
   // a name that is no package's falls through to the page for unknown paths
   [sitePaths.package]: ({ name }) => {
     const paged = pagedPackageOf(name);

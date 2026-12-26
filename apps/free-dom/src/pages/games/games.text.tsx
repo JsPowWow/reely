@@ -35,7 +35,6 @@ const en = {
     'A memory game in TypeScript, and how it is built: rules as plain data, a state machine for the flow, signals for the state, time and storage at the edges.',
   title: 'Memory game',
   pitch: 'Sixteen cards, eight reely packages: find every pair in as few moves as you can.',
-  loadingSource: 'Loading the source…',
   /** The words of the game itself: its counters, board, dialogs, code panel and diagram. */
   game: {
     moves: 'Moves',
@@ -95,7 +94,6 @@ const en = {
     },
   },
   chapterIndex: 'Chapters',
-  sourceFailed: 'The source failed to load; reload the page to try again.',
   madeWith: 'The game is made with',
   parts: {
     'state-machine': 'the flow of the game',

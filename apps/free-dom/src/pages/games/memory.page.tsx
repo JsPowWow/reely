@@ -10,6 +10,7 @@ import { MemoryStory } from './memory.story';
 import css from './games.module.css';
 
 import type { PageHead } from '../../site/head.html';
+import type * as Sources from './memory/memory.sources';
 
 export const memoryHead = (): PageHead => ({
   title: gamesText().documentTitle,
@@ -18,10 +19,7 @@ export const memoryHead = (): PageHead => ({
 });
 
 /** The memory game, played on a live write board, then the story of how it is built. */
-export const MemoryPage = (): Node => {
-  // highlighted sources, most of the page's weight, in a chunk of their own; the route loads it with the page
-  const sources = import('./memory/memory.sources');
-
+export const MemoryPage = ({ sources }: { sources: typeof Sources }): Node => {
   showHead(memoryHead);
 
   return (

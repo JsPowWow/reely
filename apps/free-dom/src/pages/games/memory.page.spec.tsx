@@ -1,6 +1,10 @@
+import { isSomeFunction } from '@reely/utils';
+
 import { chooseLocale } from '../../i18n/locale';
 import { textsLoaded } from '../../i18n/localized';
+import { siteRoutes } from '../../routing/routes';
 import { flushMutations, mounted, readWrites, stubDialogs } from '../../testing/dom.testing';
+import * as sources from './memory/memory.sources';
 import { MemoryPage } from './memory.page';
 
 import type { Mounted } from '../../testing/dom.testing';
@@ -10,7 +14,7 @@ const texts = (root: ParentNode, selector: string): (string | null)[] =>
 
 const pages: Mounted[] = [];
 const open = (): Mounted => {
-  const page = mounted(() => <MemoryPage />);
+  const page = mounted(() => <MemoryPage sources={sources} />);
   pages.push(page);
   return page;
 };
@@ -100,11 +104,8 @@ describe('memory page', () => {
     expect(page.host.querySelector('article nav')?.getAttribute('aria-label')).toBe('Главы');
   });
 
-  it('quotes real code in every snippet once the sources arrive', async () => {
+  it('quotes real code in every snippet', () => {
     const page = open();
-    expect(page.host.querySelectorAll('article pre')).toHaveLength(0);
-
-    await vi.dynamicImportSettled();
 
     const panes = Array.from(page.host.querySelectorAll('article pre'));
     expect(panes).toHaveLength(15);
@@ -114,6 +115,17 @@ describe('memory page', () => {
       panes.some((pane) => /initial: 'ready'[\s\S]*wrongPair[\s\S]*won[\s\S]*logger/.test(pane.textContent ?? ''))
     ).toBe(true);
     expect(page.host.querySelector('article svg[role="img"]')?.getAttribute('aria-label')).toBeTruthy();
+  });
+
+  // a listing that came later would push away the place a link, a reload or the way back had put on screen
+  it('holds every listing as soon as its route shows it, so the reader is not moved off a place in it', async () => {
+    const route = await siteRoutes('/games/memory');
+    if (!isSomeFunction(route)) throw new Error('No memory page');
+
+    const page = mounted(() => <>{route()}</>);
+    pages.push(page);
+
+    expect(page.host.querySelectorAll('article pre')).toHaveLength(15);
   });
 
   it('speaks Russian once it is chosen, and keeps the game as the reader left it', async () => {
@@ -129,7 +141,6 @@ describe('memory page', () => {
     expect(page.host.querySelector('figure [role="grid"] button')).toBe(first);
     expect(first?.dataset['side']).toBe('up');
     expect(page.host.querySelector('article h2')?.textContent).toBe('Как устроена игра');
-    await vi.dynamicImportSettled();
     expect(page.host.querySelectorAll('article pre')).toHaveLength(15);
   });
 
@@ -139,9 +150,9 @@ describe('memory page', () => {
     await textsLoaded();
     const page = open();
 
-    const long = texts(page.host, 'article code').filter((code) => (code ?? '').length > 24);
+    const long = texts(page.host, 'article :not(pre) > code').filter((code) => (code ?? '').length > 24);
     expect(long).toContain('sort(() => Math.random() - 0.5)');
-    expect(texts(page.host, 'article code.wraps')).toEqual(long);
+    expect(texts(page.host, 'article :not(pre) > code.wraps')).toEqual(long);
   });
 
   it('keeps the best ten in localStorage, where a reload finds them', () => {
