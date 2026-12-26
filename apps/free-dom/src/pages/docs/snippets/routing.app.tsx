@@ -23,8 +23,7 @@ const routes = defineRoutes({
     ({ id }) =>
     (): Node =>
       <MessagePage id={id} />,
-  '/weather': () =>
-    import('./async.forecast').then(({ Weather }): Page => Weather),
+  '/about': () => import('./about.page').then(({ About }): Page => About),
   '/*rest':
     ({ rest }) =>
     (): Node =>

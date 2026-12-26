@@ -5,6 +5,7 @@ import { advancedText } from './advanced.text';
 import { Code, DocLink, plain } from './docs.live';
 import {
   factoriesSource,
+  aboutPageSource,
   forecastSource,
   listsSource,
   mountSource,
@@ -579,6 +580,7 @@ const en = {
           </ul>
           <h2 id='the-router'>The router</h2>
           <Code caption='main.tsx' source={routingSource} />
+          <Code caption='about.page.tsx' source={aboutPageSource} />
           <ul>
             <li>
               It takes over a plain click on a link of the site (no modifier, no <code>target</code>, no{' '}

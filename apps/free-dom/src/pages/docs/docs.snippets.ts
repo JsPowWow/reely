@@ -12,6 +12,7 @@ export { default as searchSource } from './snippets/advanced.search.tsx?highligh
 export { default as selfWriteSource } from './snippets/advanced.self.write.ts?highlight';
 export { default as untrackedSource } from './snippets/advanced.untracked.ts?highlight';
 export { default as widgetSource } from './snippets/advanced.widget.tsx?highlight';
+export { default as aboutPageSource } from './snippets/about.page.tsx?highlight';
 export { default as forecastSource } from './snippets/async.forecast.tsx?highlight';
 export { default as factoriesSource } from './snippets/elements.factories.tsx?highlight';
 export { default as listsSource } from './snippets/lists.inbox.tsx?highlight';

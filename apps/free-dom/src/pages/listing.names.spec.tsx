@@ -17,4 +17,17 @@ describe('the listings of a page', () => {
     expect(buttons).toEqual(listings.map((name) => `Copy the code: ${name}`));
     page.dispose();
   });
+
+  // a program to copy compiles only with every module it imports
+  it('include every module of its own a routing listing imports', () => {
+    const page = mounted(() => <DocsPage slug='routing' />);
+    const captions = Array.from(page.host.querySelectorAll('[id^="source-caption-"]'), (each) => each.textContent);
+    const imported = Array.from(page.host.querySelectorAll('article pre code'), (listing) =>
+      Array.from((listing.textContent ?? '').matchAll(/(?:from |import\()'\.\/([^']+)'/g), ([, name]) => name)
+    ).flat();
+
+    expect(imported.length).toBeGreaterThan(0);
+    expect(imported.filter((name) => !captions.includes(`${name}.tsx`))).toEqual([]);
+    page.dispose();
+  });
 });
