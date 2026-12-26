@@ -26,7 +26,7 @@ describe('MailClient (router)', () => {
 
     expect(inbox).toContain('Your parcel is on its way');
     expect(message).toEqual(['/inbox/42', 'inbox']);
-    expect(view.host.querySelector('h2')?.textContent).toBe('inbox');
+    expect(view.host.querySelector('h4')?.textContent).toBe('inbox');
     view.dispose();
   });
 
@@ -37,7 +37,7 @@ describe('MailClient (router)', () => {
     clickLink(view.host, 'archive');
     await flushMutations();
 
-    expect(view.host.querySelector('h2')?.textContent).toBe('Not found');
+    expect(view.host.querySelector('h4')?.textContent).toBe('Not found');
     expect(current(view.host)).toBe('archive');
     view.dispose();
   });
@@ -50,7 +50,7 @@ describe('MailClient (router)', () => {
     clickLink(view.host, 'sent');
     await flushMutations();
 
-    expect(view.host.querySelector('h2')?.textContent).toBe('sent');
+    expect(view.host.querySelector('h4')?.textContent).toBe('sent');
     expect(location.href).toBe(before);
     view.dispose();
   });

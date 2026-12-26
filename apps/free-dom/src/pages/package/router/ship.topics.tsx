@@ -6,7 +6,7 @@ import { Code, plain, Topic } from './router.topic';
 
 import css from './router.page.module.css';
 
-const serverNotes = ['methods', 'throws', 'browser', 'skipLib'] as const;
+const serverNotes = ['api', 'methods', 'throws', 'browser', 'skipLib'] as const;
 
 const netlify = plain('[[redirects]]\n  from = "/*"\n  to = "/index.html"\n  status = 200');
 const nginx = plain('location / {\n  try_files $uri $uri/ /index.html;\n}');

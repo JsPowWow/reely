@@ -11,7 +11,7 @@ const clickLink = (root: Element, text: string): void => {
 
 const shown = (root: Element): (string | null | undefined)[] => [
   root.querySelector('p')?.textContent,
-  root.querySelector('h2')?.textContent,
+  root.querySelector('h4')?.textContent,
 ];
 
 describe('AccountGuard (router)', () => {

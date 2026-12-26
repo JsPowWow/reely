@@ -92,6 +92,22 @@
   text-underline-offset: 0.2em;
 }
 
+.back {
+  justify-self: start;
+  width: fit-content;
+  padding-block: 4px;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration-color: var(--signal-ink);
+  text-underline-offset: 0.2em;
+}
+
+/* the way back after a block that brings no gutter of its own */
+.backRow {
+  display: grid;
+  padding: 1rem max(clamp(1rem, 4vw, 3rem), (100% - 80rem) / 2);
+}
+
 .withDommy {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

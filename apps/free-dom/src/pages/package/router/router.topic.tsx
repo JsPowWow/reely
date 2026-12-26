@@ -3,6 +3,7 @@ import type { ReelyNode } from '@reely/dommy';
 import { SourceView } from '../../../demo/source.view';
 import exampleCss from '../../../site/example.module.css';
 import { Prose } from '../../../site/prose';
+import { routerText } from './router.text';
 
 import css from './router.page.module.css';
 
@@ -15,11 +16,13 @@ interface TopicProps {
   text: () => { title: string; claim: string; more?: string };
   /** The README section where the depth lives, by its GitHub anchor. */
   section?: string;
+  /** Off where the section goes on past this block, which then leads back itself. */
+  back?: boolean;
   children?: ReelyNode;
 }
 
 /** One topic of the page: what it is in a few lines, its picture or code, and the way into the README. */
-export const Topic = ({ id, text, section, children }: TopicProps): Node => (
+export const Topic = ({ id, text, section, back = true, children }: TopicProps): Node => (
   <section id={id} className={`${exampleCss.example} ${css.topic}`} aria={{ ariaLabelledby: `${id}-title` }}>
     <header className={exampleCss.exampleHeading}>
       <h2 id={`${id}-title`} className={css.topicTitle}>
@@ -35,13 +38,28 @@ export const Topic = ({ id, text, section, children }: TopicProps): Node => (
         {() => text().more ?? ''}
       </a>
     )}
+    {back && <BackToContents />}
   </section>
 );
 
-/** A short listing, shown whole, with its copy button. */
-export const Code = ({ source, caption }: { source: SourceLines; caption: string }): Node => (
+/** The way from the end of a section back to the list of them. */
+export const BackToContents = (): Node => (
+  <a className={css.back} href='#contents'>
+    {() => routerText().contents.back}
+  </a>
+);
+
+interface CodeProps {
+  source: SourceLines;
+  caption: string;
+  /** Off for a program to paste, which is read whole. */
+  fold?: boolean;
+}
+
+/** A listing with its copy button; a long one is folded to its focus region. */
+export const Code = ({ source, caption, fold = true }: CodeProps): Node => (
   <div className={css.code}>
-    <SourceView source={source} caption={caption} />
+    <SourceView source={source} caption={caption} fold={fold} />
   </div>
 );
 

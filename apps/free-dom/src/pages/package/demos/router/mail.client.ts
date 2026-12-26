@@ -155,7 +155,7 @@ export const MailClient = (): Node => {
     history,
     show: ({ title, view }) => {
       address.textContent = addressOf(history.url());
-      page.replaceChildren(el('h2', {}, title()), view());
+      page.replaceChildren(el('h4', {}, title()), view());
       return page;
     },
     fail: (error) => ({

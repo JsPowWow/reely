@@ -25,7 +25,7 @@ const paths = {
 const page =
   (title: Node, ...content: (Node | string)[]): Page =>
   () =>
-    el('div', {}, el('h2', {}, title), ...content);
+    el('div', {}, el('h4', {}, title), ...content);
 
 const button = (label: DemoWord, onclick: () => void): HTMLButtonElement =>
   el('button', { type: 'button', onclick }, word(label));

@@ -77,7 +77,7 @@
   padding: 1rem 1.25rem;
 }
 
-.page h2 {
+.page h4 {
   margin: 0;
   font-family: var(--display);
   font-size: 1.75rem;
@@ -85,7 +85,7 @@
 }
 
 /* the router focuses a new page's heading for a screen reader; a ring there would read as a control */
-.page h2:focus {
+.page h4:focus {
   outline: none;
 }
 

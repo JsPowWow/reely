@@ -84,6 +84,39 @@ describe('the router page', () => {
     expect(host.querySelectorAll('#demos figure:not([data-diagram])')).toHaveLength(4);
   });
 
+  it('leads back to the contents from the end of every section, in either language', async () => {
+    const sections = host.querySelectorAll('main h2').length;
+    const back = (): HTMLAnchorElement[] => Array.from(host.querySelectorAll('a[href="#contents"]'));
+
+    expect(sections).toBeGreaterThan(10);
+    expect(back()).toHaveLength(sections);
+    expect(host.querySelector('#contents[data-contents]')).not.toBeNull();
+
+    chooseLocale('ru');
+    await textsLoaded();
+
+    expect(back()[0]?.textContent).toMatch(/\p{Script=Cyrillic}/u);
+  });
+
+  it('keeps the headings of the demo apps under the headings of their examples', async () => {
+    await vi.waitFor(() => expect(host.querySelectorAll('#demos figure h4').length).toBeGreaterThanOrEqual(3));
+
+    expect(host.querySelectorAll('#demos figure :is(h1, h2, h3)')).toHaveLength(0);
+  });
+
+  it('says under each demo why its links open nothing in a new tab', () => {
+    const notes = Array.from(host.querySelectorAll('#demos header [data-new-tab]'), (note) => note.textContent);
+
+    expect(notes).toHaveLength(4);
+    expect(notes[0]).toContain('new tab');
+  });
+
+  it('folds the long listings of its topics, and shows the program to paste whole', () => {
+    const folded = (id: string): number => host.querySelectorAll(`#${id} button[aria-controls]`).length;
+
+    expect([folded('address'), folded('server'), folded('tests'), folded('start')]).toEqual([1, 1, 1, 0]);
+  });
+
   it('speaks Russian once it is chosen, diagrams included', async () => {
     const english = host.querySelector('figure[data-diagram="click"] figcaption')?.textContent;
 

@@ -9,6 +9,7 @@ interface Topic {
 const en = {
   contents: {
     label: 'On this page',
+    back: 'Back to contents',
     start: 'Start here',
     click: 'Click to page',
     rules: 'Patterns',
@@ -24,7 +25,7 @@ const en = {
   },
   start: {
     dommy:
-      'Needs TypeScript 5.4 or newer. The same app with dommy’s `<Router>`, which takes each page down when the next is shown. `@reely/dommy` brings the router: import everything below from `@reely/dommy/router`, and give `keep` to `<Router>`.',
+      'Needs TypeScript 5.4 or newer. The same app with dommy’s `<Router>`, which takes each page down when the next is shown. `@reely/dommy` brings the router, as `@reely/dommy/router`: `Router`, `defineRoutes`, `href`, `navigate`, `currentPath`, `currentQuery`, `pageLoading`, `memoryHistory`, `followLinks` and their types. It has no `startRouter`: the listings below that call it are for an app without dommy, on `@reely/router`, with `effect` from `@reely/signals`. With dommy, `keep` and `catch` go to `<Router>`.',
     docs: 'Routing in dommy’s docs',
   },
   click: {
@@ -98,8 +99,9 @@ const en = {
   server: {
     title: 'The same paths on a server',
     claim:
-      '`defineRoutes` and `href` need no browser, so Node matches requests with the same patterns. It is a matcher, not a web framework: a route gets params and query, no method or request.',
+      '`defineRoutes` and `href` need no browser, so Node matches requests with the same patterns. Pages are not rendered on the server: it only matches paths and picks a status. It is a matcher, not a web framework: a route gets params and query, no method or request.',
     more: 'README: on a server',
+    api: '`/api/*rest` stands above `/*rest`, or a mistyped API path gets the app’s page with status 200.',
     methods:
       'No method routing or middleware: answer with a function that takes the request, and check `request.method` there.',
     throws: 'A route that throws rejects the promise: catch it, or the unhandled rejection stops Node.',
@@ -123,6 +125,8 @@ const en = {
     title: 'Live demos',
     claim:
       'Four small apps, each running from the module beside it. The first two use no dommy. Their address bars are their own: the history lives in memory, so the site’s address stays put.',
+    newTab:
+      'These links name addresses in the demo’s memory, not pages of this site: opened in a new tab, they find nothing here.',
   },
 };
 
