@@ -6,3 +6,9 @@ export const decode = (value: string): string => {
     return value;
   }
 };
+
+// one segment decoded; one that would decode into a slash stays as it came, so decoding adds no path separator
+export const decodeSegment = (segment: string): string => {
+  const value = decode(segment);
+  return value.includes('/') ? segment : value;
+};

@@ -8,7 +8,7 @@
   },
   {
     "name": "defineRoutes alone",
-    "limit": 530,
+    "limit": 580,
     "code": "import { defineRoutes } from '@reely/router'; defineRoutes({ '/': () => 'inbox' })('/').then(console.log);",
     "absent": ["browserHistory", "followLinks", "signalProto", "href"],
     "once": ["matchSegments"]

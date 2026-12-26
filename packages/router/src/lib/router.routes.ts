@@ -1,8 +1,8 @@
 import { hasSome } from '@reely/basics';
 import { isNil } from '@reely/utils';
 
-import { decode } from './router.decode';
-import { anyOrigin } from './router.history';
+import { decodeSegment } from './router.decode';
+import { addressUrl, anyOrigin } from './router.history';
 
 import type { ParamsOf, Routes } from './router.types';
 
@@ -31,7 +31,7 @@ const matchSegments = (pattern: readonly string[], segments: readonly string[]):
   const params: Record<string, string> = {};
   for (const [index, part] of pattern.entries()) {
     if (part.startsWith('*')) {
-      params[part.slice(1)] = decode(segments.slice(index).join('/'));
+      params[part.slice(1)] = segments.slice(index).map(decodeSegment).join('/');
       return params;
     }
     const segment = segments[index];
@@ -39,7 +39,7 @@ const matchSegments = (pattern: readonly string[], segments: readonly string[]):
       return undefined;
     }
     if (part.startsWith(':')) {
-      params[part.slice(1)] = decode(segment);
+      params[part.slice(1)] = decodeSegment(segment);
     }
   }
   return segments.length === pattern.length ? params : undefined;
@@ -48,7 +48,7 @@ const matchSegments = (pattern: readonly string[], segments: readonly string[]):
 /**
  * Turns a table of path patterns into the app's routes: an address gets the page of the first route
  * that matches its path and answers. `:name` takes one segment, `*name` the rest of the path; a route
- * that answers nothing passes the address on to the next one.
+ * that answers nothing passes the address on to the next one. No address makes it throw.
  */
 export function defineRoutes<T>(table: RouteTable<T>): Routes<PageOf<T>>;
 export function defineRoutes(
@@ -56,7 +56,11 @@ export function defineRoutes(
 ): Routes<unknown> {
   const routes = Object.entries(table).map(([pattern, answer]) => ({ pattern: patternOf(pattern), answer }));
   return async (address) => {
-    const { pathname, searchParams } = new URL(address, anyOrigin);
+    const url = addressUrl(address);
+    if (isNil(url)) {
+      return undefined;
+    }
+    const { pathname, searchParams } = url;
     const segments = segmentsOf(pathname);
     for (const { pattern, answer } of routes) {
       const params = matchSegments(pattern, segments);
