@@ -28,9 +28,6 @@
       "path": "./packages/logger"
     },
     {
-      "path": "./apps/star-battle"
-    },
-    {
       "path": "./packages/emitter"
     },
     {

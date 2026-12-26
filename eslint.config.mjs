@@ -82,10 +82,6 @@ export default [
                 'scope:state-machine',
               ],
             },
-            {
-              sourceTag: 'scope:star-battle',
-              onlyDependOnLibsWithTags: ['scope:shared'],
-            },
           ],
         },
       ],
