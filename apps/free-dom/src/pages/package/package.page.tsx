@@ -5,6 +5,7 @@ import { kB, packages } from '../../measure/measures';
 import { ApiReference } from '../../reference/api.reference';
 import band from '../../site/band.module.css';
 import exampleCss from '../../site/example.module.css';
+import guide from '../../site/guide.module.css';
 import { InstallLine } from '../../site/install.line';
 import { packagesText } from '../../site/packages.text';
 import { showHead } from '../../site/page.head';
@@ -37,7 +38,7 @@ const Example = ({ example, children }: { example: PackageExample; children?: Re
       <p className={exampleCss.claim}>{() => packageText().examples[example.id].claim}</p>
       {children}
     </header>
-    <div className={exampleCss.panels}>
+    <div className={`${guide.panels} ${exampleCss.panels}`}>
       <DemoWithSource demo={example.Demo} source={example.source} caption={example.file} />
     </div>
   </section>

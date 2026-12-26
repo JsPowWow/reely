@@ -1,5 +1,6 @@
 import { DemoWithSource } from '../../demo/demo.with.source';
 import exampleCss from '../../site/example.module.css';
+import guide from '../../site/guide.module.css';
 import { dommyText } from './dommy.text';
 
 import type { DommyExample } from './dommy.examples';
@@ -13,7 +14,7 @@ export const Example = ({ example }: { example: DommyExample }): Node => (
       </h2>
       <p className={exampleCss.claim}>{() => dommyText().examples[example.id].claim}</p>
     </header>
-    <div className={exampleCss.panels}>
+    <div className={`${guide.panels} ${exampleCss.panels}`}>
       <DemoWithSource demo={example.Demo} source={example.source} caption={example.file} />
     </div>
   </section>
