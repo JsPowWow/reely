@@ -30,6 +30,16 @@ describe('a narrow phone', () => {
     expect(rule('../demo/demo.module.css', `${phone} {\n  .pit`)).toContain('row-gap');
   });
 
+  it('tells the race board its width on a phone, the page less the gutters of its opening band', () => {
+    const gutter = /--gutter: (clamp\([^)]*\));/.exec(readFileSync(resolve(__dirname, 'band.module.css'), 'utf8'))?.[1];
+    const told = rule('../pages/home/home.module.css', '@media (hover: none) and (max-width: 45em)');
+
+    expect(told).toContain(`--board-width: calc(100vw - 2 * ${gutter});`);
+    expect(readFileSync(resolve(__dirname, '../pages/home/scoreboard/scoreboard.module.css'), 'utf8')).toContain(
+      'var(--board-width, 100cqi)'
+    );
+  });
+
   it('keeps the memory game bar to a row of figures and a row of buttons', () => {
     const file = '../pages/games/memory/memory.module.css';
 

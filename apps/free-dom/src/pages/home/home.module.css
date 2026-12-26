@@ -123,6 +123,14 @@
   line-height: 1.35;
 }
 
+/* On a phone the board is the page less its gutters. Said, not asked: tiles sized by a container query are styled
+   again while the page is laid out, which holds up its first paint. Not where a scrollbar would take from 100vw. */
+@media (hover: none) and (max-width: 45em) {
+  .startBoard {
+    --board-width: calc(100vw - 2 * clamp(1rem, 4vw, 3rem));
+  }
+}
+
 /* A phone stacks the strip: a figure column, its label beside it, a rule under each. */
 @media (max-width: 45em) {
   /* the board's counts belong on the first screen: the claim above it is set tight */
