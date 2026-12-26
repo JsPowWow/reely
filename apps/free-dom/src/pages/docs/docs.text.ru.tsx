@@ -4,6 +4,7 @@ import { advancedTextRu } from './advanced.text.ru';
 import { Code, DocLink, plain } from './docs.live';
 import {
   factoriesSource,
+  aboutPageSource,
   forecastSource,
   listsSource,
   mountSource,
@@ -576,6 +577,7 @@ export const ru: DocsText = {
           </ul>
           <h2 id='the-router'>Роутер</h2>
           <Code caption='main.tsx' source={routingSource} />
+          <Code caption='about.page.tsx' source={aboutPageSource} />
           <ul>
             <li>
               Он перехватывает обычный клик по ссылке сайта (без модификаторов, без <code>target</code>,{' '}
