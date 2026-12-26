@@ -23,6 +23,19 @@ describe('a narrow phone', () => {
     expect(rule('site.module.css', '@media (max-width: 19em)')).toContain('.link:lang(ru)');
   });
 
+  it('draws the header tighter on a tablet, so the Russian names leave the switches on its row', () => {
+    const tablet = rule('site.module.css', '@media (max-width: 52em)');
+
+    expect(tablet).toMatch(/\.header \{[^}]*column-gap: 0\.75rem/);
+    expect(tablet).toMatch(/\.link \{[^}]*font-size: 1\.125rem/);
+  });
+
+  it('keeps the section links a finger tall where their second row reaches past a phone', () => {
+    expect(rule('site.module.css', '@media (min-width: 40.0625em) and (max-width: 43.5em)')).toMatch(
+      /\.link \{[^}]*min-height: 2\.75rem/
+    );
+  });
+
   it('sets the home claim and the meter tight, so the write counts reach the first screen', () => {
     const phone = '@media (max-width: 45em)';
 

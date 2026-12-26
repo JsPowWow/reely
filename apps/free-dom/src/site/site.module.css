@@ -195,8 +195,21 @@
   }
 }
 
+/* A tablet held upright: the header draws tighter, so the Russian names, the longer ones, leave the switches on
+   its row. */
+@media (max-width: 52em) {
+  .header {
+    column-gap: 0.75rem;
+  }
+
+  .link {
+    padding-inline: 0.5rem;
+    font-size: 1.125rem;
+  }
+}
+
 /* Too narrow for one row: the wordmark and the languages share the first, the sections take the second. */
-@media (max-width: 40em) {
+@media (max-width: 43.5em) {
   .header {
     row-gap: 0;
     padding-top: 0.4rem;
@@ -230,6 +243,13 @@
     min-height: 2.125rem;
     padding-inline: 0.5rem;
     font-size: 1.125rem;
+  }
+}
+
+/* Wider than a phone, the second row keeps the links as tall as a finger. */
+@media (min-width: 40.0625em) and (max-width: 43.5em) {
+  .link {
+    min-height: 2.75rem;
   }
 }
 
