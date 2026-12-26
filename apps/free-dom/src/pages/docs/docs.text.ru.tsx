@@ -4,6 +4,7 @@ import { Code, DocLink, plain } from './docs.live';
 import {
   derivationSource,
   errorsSource,
+  factoriesSource,
   forecastSource,
   granularitySource,
   listsSource,
@@ -189,6 +190,11 @@ export const ru: DocsText = {
             сам элемент, возьмите его из <code>elementRef</code>. SVG-теги в обоих случаях создаются в пространстве имён
             SVG.
           </p>
+          <p>
+            Вот одна и та же маленькая форма, список и флажок, двумя способами. Первым аргументом идут пропсы, за ними
+            дочерние узлы; если пропсов нет, их просто не пишут.
+          </p>
+          <Code caption='order.tsx' source={factoriesSource} />
         </>
       ),
     },

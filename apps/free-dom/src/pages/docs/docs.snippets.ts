@@ -5,6 +5,7 @@ export { default as derivationSource } from './snippets/advanced.derivation.ts?h
 export { default as errorsSource } from './snippets/advanced.errors.ts?highlight';
 export { default as granularitySource } from './snippets/advanced.granularity.ts?highlight';
 export { default as forecastSource } from './snippets/async.forecast.tsx?highlight';
+export { default as factoriesSource } from './snippets/elements.factories.tsx?highlight';
 export { default as listsSource } from './snippets/lists.inbox.tsx?highlight';
 export { default as routingSource } from './snippets/routing.app.tsx?highlight';
 export { default as signalsSource } from './snippets/signals.api.ts?highlight';
