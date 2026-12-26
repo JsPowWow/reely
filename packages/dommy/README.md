@@ -727,6 +727,7 @@ navigate(href('/messages/:id', { id: '42' }));
 - `navigate(to, { replace: true })` takes the place of the current history entry, as a redirect does.
 - `keep={['lang']}` names the query params that are settings, not pages: routes never see them, every move keeps them in the address, and switching one (`navigate(sameUrlWithNewLang, { replace: true })`) shows no new page, so the reader's language or currency stays as they move and a copied link opens the same way. A page reads such a param with `currentQuery()` (`history.query()` for a `history` of your own), so a search box whose `q` is kept keeps its focus while the reader types.
 - With `const help = memoryHistory('/help')`, `history={help}` gives a widget pages of its own without touching the address bar. `followLinks(widget, help.navigate)` hands it the widget's links, `help.path()` is the path it shows and `help.loading()` says whether its next page is loading.
+- `readerMoved={() => moved}` is for a prerendered or server-rendered page, which is read before the app starts: a reader who has moved by then is not scrolled to the `#place`. The record has to start in the page itself, as [`@reely/router` shows](https://www.npmjs.com/package/@reely/router#a-page-read-before-the-router-starts).
 - `pageLoading()` says, anywhere in the app, whether the browser's router is loading the next page: `<progress hidden={() => !pageLoading()} />` in the header.
 
 ## Advanced topics

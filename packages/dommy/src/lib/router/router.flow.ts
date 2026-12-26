@@ -15,6 +15,11 @@ export interface RouterProps {
   history?: RouterHistory;
   /** Query params that are settings of the app, not pages, such as `lang`: every move keeps them in the address. */
   keep?: readonly string[];
+  /**
+   * Whether the reader has moved since the document loaded: the first page is then not scrolled. For a
+   * prerendered or server-rendered page, read before the app starts.
+   */
+  readerMoved?: () => boolean;
 }
 
 /**
@@ -22,11 +27,12 @@ export interface RouterProps {
  * `@reely/router`): each page renders under its own owner and is taken down at the next move, and the
  * router stops with the render that holds it.
  */
-export const Router = ({ routes, catch: renderError, history, keep }: RouterProps): DocumentFragment => {
+export const Router = ({ routes, catch: renderError, history, keep, readerMoved }: RouterProps): DocumentFragment => {
   const slot = createFlowSlot('Router');
   startRouter(routes, {
     history,
     keep,
+    readerMoved,
     show: (page) => {
       slot.show(page);
       return slot.nodes();
