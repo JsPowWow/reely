@@ -21,6 +21,7 @@ import { later } from '@reely/dommy-kit';
 import { exhaustiveGuard, hasSome, isInstanceOf, isNil, isSomeFunction, noop } from '@reely/utils';
 
 import { FlapText } from '../flap/flap.text';
+import { isTranslating } from '../i18n/translation';
 import { flashMs } from './demo.flash';
 import { pointFrom } from './demo.pointing';
 import { demoText } from './demo.text';
@@ -230,6 +231,10 @@ export const MutationMeter = ({
     }
     if (rendering) {
       built.value = countNodes(stage);
+      return;
+    }
+    // the words are being put in another language: no write of the demo's
+    if (isTranslating()) {
       return;
     }
     const delta = countWrites(records);
