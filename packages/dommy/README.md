@@ -361,6 +361,8 @@ runs.value = [{ id: 'web', steps: ['lint', 'test', 'deploy'] }]; // the same row
 
 A lone signal or getter counts as a function, so it is read once per show; for live text put it inside an element.
 
+`when` takes a signal or a getter, as do `For`'s `each` and `Keyed`'s `value`. A plain value is a type error: `when={count.value === 0}` would never follow `count`, so write `when={() => count.value === 0}`. In plain JavaScript the value is rendered once, and a warning goes to the [dommy logger](#development-warnings).
+
 ```tsx
 import { Show, signal } from '@reely/dommy';
 

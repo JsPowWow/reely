@@ -370,7 +370,8 @@ const en = {
           <Code caption='inbox.tsx' source={listsSource} />
           <ul>
             <li>
-              <code>each</code>: a signal or a getter of an array.
+              <code>each</code>: a signal or a getter of an array. A plain array is a type error; in plain JavaScript
+              its rows render once, with a warning.
             </li>
             <li>
               <code>by</code>: the key of an item. JSX keeps <code>key</code> for itself, so the prop has its own name.
@@ -423,7 +424,16 @@ const en = {
           <ul>
             <li>
               <code>when</code>: a signal or a getter; only a change of its truthiness switches the branch, so the stops
-              above update the text without rebuilding it.
+              above update the text without rebuilding it. A plain value, such as{' '}
+              <code>
+                when={'{'}count.value === 0{'}'}
+              </code>
+              , is a type error: write{' '}
+              <code>
+                when={'{'}() =&gt; count.value === 0{'}'}
+              </code>
+              . In plain JavaScript it is read once, with a warning through the dommy logger. The <code>value</code> of{' '}
+              <code>Keyed</code> follows the same rule.
             </li>
             <li>
               <code>children</code> and <code>fallback</code>: a plain child or a function that builds a branch.{' '}

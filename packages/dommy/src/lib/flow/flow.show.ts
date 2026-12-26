@@ -5,13 +5,15 @@ import type { Truthy } from '@reely/utils';
 
 import { bindValue } from '../utils/element.bindings';
 import { toNodes } from '../utils/element.children';
+import { warnPlainValue } from './flow.plain';
 import { createFlowSlot } from './flow.slot';
 
 import type { ReactiveValue, ReelyNode } from '../types/dommy.types';
+import type { PassASignalOrGetterNotAValue } from './flow.plain';
 
 export interface ShowProps<T = unknown> {
-  /** Only a change of its truthiness switches the branch. */
-  when: ReactiveValue<T>;
+  /** A signal or getter, not the value read from it: only a change of its truthiness switches the branch. */
+  when: ReactiveValue<T> | (T & PassASignalOrGetterNotAValue<T, 'when={() => …}'>);
   /**
    * A plain child is built once by the caller and kept while hidden, its bindings live. A function
    * builds the branch each time it is shown and gets `when` narrowed to its truthy value, read
@@ -30,6 +32,7 @@ export const Show = <T>({ when, children, fallback }: ShowProps<T>): DocumentFra
   const slot = createFlowSlot('Show');
   // takes a plain branch back out before the slot removes what it shows
   let park: VoidFunction = noop;
+  const read: ReactiveValue<T> = isSomeFunction(when) ? when : (): T => when;
 
   // parked in a fragment, not loose: a flow inside still has a parent to render into
   const keep = (content: ReelyNode): (() => ReelyNode) => {
@@ -47,7 +50,7 @@ export const Show = <T>({ when, children, fallback }: ShowProps<T>): DocumentFra
       // the branch goes before a falsy value reaches its bindings; a late read gets the last truthy one
       let latest = first;
       return build(() => {
-        const current = when();
+        const current = read();
         if (isTruthy(current)) {
           latest = current;
         }
@@ -58,14 +61,18 @@ export const Show = <T>({ when, children, fallback }: ShowProps<T>): DocumentFra
   const renderShown = isSomeFunction(children) ? buildShown(children) : keep(children);
   const renderHidden = isSomeFunction(fallback) ? fallback : keep(fallback);
 
-  bindValue(
-    () => Boolean(when()),
-    () => {
-      const current = untracked(when);
-      park();
-      park = noop;
-      slot.show(isTruthy(current) ? (): ReelyNode => renderShown(current) : renderHidden);
-    }
-  );
+  const switchBranch = (): void => {
+    const current = untracked(read);
+    park();
+    park = noop;
+    slot.show(isTruthy(current) ? (): ReelyNode => renderShown(current) : renderHidden);
+  };
+
+  if (isSomeFunction(when)) {
+    bindValue(() => Boolean(when()), switchBranch);
+  } else {
+    warnPlainValue('Show', 'when');
+    untracked(switchBranch);
+  }
   return slot.fragment;
 };

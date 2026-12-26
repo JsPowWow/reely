@@ -525,4 +525,19 @@ describe('Await', () => {
     dispose();
     expect(aborted()).toEqual([true, true, true]);
   });
+
+  it('shows the result of a plain value that is no promise, as a getter returning one does', async () => {
+    const panel = document.createElement('section');
+    // a caller without the types
+    const notAPromise: unknown = 'Ada';
+    mount(panel, () => (
+      <Await promise={notAPromise as Promise<string>} catch={(error) => error.message}>
+        {(name) => name}
+      </Await>
+    ));
+
+    await settle();
+
+    expect(panel.textContent).toBe('Ada');
+  });
 });
