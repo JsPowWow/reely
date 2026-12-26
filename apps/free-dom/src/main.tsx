@@ -30,7 +30,12 @@ showLocaleInAddress();
 void ready(location.pathname + location.search).then(() =>
   mount(document.body, () => (
     <SiteFrame>
-      <Router routes={routes} keep={[localeParam]} catch={failed} />
+      <Router
+        routes={routes}
+        keep={[localeParam]}
+        catch={failed}
+        readerMoved={() => 'moved' in document.documentElement.dataset}
+      />
     </SiteFrame>
   ))
 );

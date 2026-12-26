@@ -24,6 +24,16 @@
         const root = document.documentElement;
         // until the app takes over (`src/site/static.page.ts`), no button or field of the page does anything
         root.dataset.starting = '';
+        // the page can be read and scrolled before the app is here; the router then leaves the reader where they are.
+        // Recorded from the start, since a swipe leaves nothing to ask for later (`src/main.tsx` reads it)
+        const moved = () => {
+          if (!('pending' in root.dataset)) {
+            root.dataset.moved = '';
+          }
+        };
+        for (const type of ['wheel', 'pointerdown', 'keydown']) {
+          addEventListener(type, moved, { capture: true, passive: true });
+        }
         const isLocale = (language) => language === 'en' || language === 'ru';
         const named = new URLSearchParams(location.search).get('lang');
         let kept = null;
