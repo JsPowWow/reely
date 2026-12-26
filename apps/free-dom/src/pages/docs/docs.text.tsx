@@ -262,6 +262,34 @@ const en = {
               A write of an equal value (<code>Object.is</code>) changes nothing and runs nothing.
             </li>
           </ul>
+          <h2>When an effect runs</h2>
+          <ul>
+            <li>
+              At once when it is created, then before the write that changes what it read returns. A{' '}
+              <code>computed</code> counts as changed only when its result differs.
+            </li>
+            <li>
+              Effects run in the order they subscribed to what was written, usually the order of creation; the readers of
+              one <code>computed</code> run together. What one of them writes runs other effects after it finishes, behind those already waiting.
+            </li>
+            <li>
+              A run does not hear what it writes itself, directly or through a <code>computed</code>.{' '}
+              <code>{'if (x.value < 10) x.value++'}</code> takes one step, not ten; an effect that read a computed and
+              then wrote its source keeps the old value until the next write from outside. The callback of{' '}
+              <code>subscribe</code> does hear its own writes.
+            </li>
+          </ul>
+          <h2>Errors and cycles</h2>
+          <p>
+            What an effect throws, the write that ran it throws, after the other effects have run. Later errors of the
+            same write are reported as uncaught, through <code>reportError</code>. An effect that threw stays
+            subscribed; one whose first run threw is disposed.
+          </p>
+          <p>
+            Effects that keep writing each other’s signals are a bug in the app: after 100 rounds the write throws a
+            cycle error. Nothing is rolled back. Signals keep the last values written, the runs still waiting are
+            dropped, and the effects stay subscribed, so the next write to the cycle starts it again.
+          </p>
         </>
       ),
     },
@@ -306,6 +334,17 @@ const en = {
           <p>
             <code>batch(fn)</code> returns what <code>fn</code> returns. Batches nest: the outermost one runs the
             effects.
+          </p>
+          <h2>What runs when it ends</h2>
+          <p>
+            Each effect the writes reached runs once, with the final values, in the order of the writes. A signal put
+            back to the value it had before the batch reruns nothing that read it. Inside the batch a signal and a{' '}
+            <code>computed</code> already read the new values. <code>effect</code> called inside a batch still does its
+            first run at once.
+          </p>
+          <p>
+            If <code>fn</code> throws, the writes it made stay, their effects run, and its error is thrown; what those
+            effects throw is reported as uncaught.
           </p>
         </>
       ),
