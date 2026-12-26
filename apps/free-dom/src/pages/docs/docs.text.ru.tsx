@@ -219,10 +219,10 @@ export const ru: DocsText = {
         <>
           <h2>Что возвращает компонент</h2>
           <p>
-            <code>ReelyNode</code>, аналог <code>ReactNode</code> из React: узел, текст, число, геттер, ничего (
-            <code>null</code>, <code>undefined</code>, булево значение) или список из них. <code>children</code> — тоже{' '}
-            <code>ReelyNode</code>. Компонент, который возвращает разметку, объявляет <code>(): Node</code>; тот, что
-            может вернуть текст или ничего, — <code>(): ReelyNode</code>.
+            <code>ReelyNode</code>: узел, текст, число, геттер, ничего (<code>null</code>, <code>undefined</code>,
+            булево значение) или список из них. <code>children</code> — тоже <code>ReelyNode</code>. Компонент, который
+            возвращает разметку, объявляет <code>(): Node</code>; тот, что может вернуть текст или ничего, —{' '}
+            <code>(): ReelyNode</code>.
           </p>
           <h2>JSX-выражение — это узел</h2>
           <p>
