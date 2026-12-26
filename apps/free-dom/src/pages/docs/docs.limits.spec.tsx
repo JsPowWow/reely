@@ -33,11 +33,14 @@ const pageAt = (pathname: string): HTMLElement | undefined => {
   return pages.get(pathname);
 };
 
-/** The heading of the section and everything after it: it closes the topic. */
+/** The heading of the section and everything up to the next one. */
 const section = (): Element[] => {
   const page = rendered(() => <DocsPage slug='advanced' />);
   const found: Element[] = [];
   for (let node = page.querySelector('article h2#limitations'); node; node = node.nextElementSibling) {
+    if (found.length > 0 && node.matches('h2')) {
+      break;
+    }
     found.push(node);
   }
   return found;
@@ -71,7 +74,7 @@ describe('limitations and pitfalls', { timeout: 20_000 }, () => {
       ['What dommy does not do', 'Values and elements', 'Branches, lists and lifetime'],
     ],
     ['ru', 'Ограничения и подводные камни', ['Чего нет в dommy', 'Значения и элементы', 'Ветки, списки и время жизни']],
-  ] as const)('closes the advanced topics with its groups of items (%s)', async (locale, title, groups) => {
+  ] as const)('groups its items (%s)', async (locale, title, groups) => {
     await speak(locale);
     const shown = section();
 

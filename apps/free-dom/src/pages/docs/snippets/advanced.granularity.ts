@@ -1,15 +1,9 @@
 import { computed, signal } from '@reely/dommy';
 
-// Granular: a binding of the name never runs for a new avatar.
-export const profile = {
-  name: signal('Maria Silva'),
-  avatarUrl: signal('/avatars/maria.png'),
-};
+// One signal per thing that changes: ticking a task writes only its `done`.
+export const todos = signal([{ title: 'Buy milk', done: signal(false) }]);
 
-// One signal of an object: read a field through a computed, which passes a change on only when
-// its own result differs, so a new avatar does not reach the bindings of `accountName`.
-export const account = signal({
-  name: 'Maria Silva',
-  avatarUrl: '/avatars/maria.png',
-});
-export const accountName = computed(() => account.value.name);
+// When an object stays one signal, read a field through a `computed`.
+export const player = signal({ name: 'Ada', score: 0 });
+export const playerName = computed(() => player.value.name);
+// a new score reruns nothing that reads `playerName`
