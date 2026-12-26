@@ -80,10 +80,6 @@ describe('the router page', () => {
     expect(links.filter((hash) => hash !== 'readme' && !anchors.includes(hash))).toEqual([]);
   });
 
-  it('shows the live demos, with and without dommy', () => {
-    expect(host.querySelectorAll('#demos figure:not([data-diagram])')).toHaveLength(4);
-  });
-
   it('leads back to the contents from the end of every section, in either language', async () => {
     const sections = host.querySelectorAll('main h2').length;
     const back = (): HTMLAnchorElement[] => Array.from(host.querySelectorAll('a[href="#contents"]'));
@@ -98,17 +94,73 @@ describe('the router page', () => {
     expect(back()[0]?.textContent).toMatch(/\p{Script=Cyrillic}/u);
   });
 
-  it('keeps the headings of the demo apps under the headings of their examples', async () => {
-    await vi.waitFor(() => expect(host.querySelectorAll('#demos figure h4').length).toBeGreaterThanOrEqual(3));
+  describe('its live demos', () => {
+    const demos = (): HTMLDetailsElement[] => Array.from(host.querySelectorAll('#demos details[id^="demo-"]'));
+    const figures = (): Element[] => Array.from(host.querySelectorAll('#demos figure:not([data-diagram])'));
+    const opened = (): boolean[] => demos().map((demo) => demo.open);
+    const summaryOf = (id: string): HTMLElement | null => host.querySelector(`#demo-${id} > summary`);
 
-    expect(host.querySelectorAll('#demos figure :is(h1, h2, h3)')).toHaveLength(0);
-  });
+    afterEach(() => {
+      history.replaceState(null, '', '/');
+    });
 
-  it('says under each demo why its links open nothing in a new tab', () => {
-    const notes = Array.from(host.querySelectorAll('#demos header [data-new-tab]'), (note) => note.textContent);
+    it('are all closed, each telling its title and one line, with no demo mounted', () => {
+      expect(demos().map((demo) => demo.id)).toEqual([
+        'demo-router',
+        'demo-routerGuard',
+        'demo-routerHelp',
+        'demo-routerKeep',
+      ]);
+      expect(opened()).toEqual([false, false, false, false]);
+      expect(summaryOf('router')?.querySelector('h3')?.textContent).toContain('mail client');
+      expect(summaryOf('router')?.querySelector('[data-shows]')?.textContent).toContain('without dommy');
+      expect(figures()).toEqual([]);
+    });
 
-    expect(notes).toHaveLength(4);
-    expect(notes[0]).toContain('new tab');
+    it('mounts a demo when its summary is clicked, once, however often it is closed and opened', async () => {
+      summaryOf('router')?.click();
+      await vi.waitFor(() => expect(figures()).toHaveLength(1));
+      const [figure] = figures();
+
+      summaryOf('router')?.click();
+      await vi.waitFor(() => expect(opened()[0]).toBe(false));
+      summaryOf('router')?.click();
+      await vi.waitFor(() => expect(opened()[0]).toBe(true));
+
+      expect(figures()).toEqual([figure]);
+    });
+
+    it.each(['#demo-routerHelp', '#routerHelp-title'])('opens the demo the address names by %s', (hash) => {
+      history.replaceState(null, '', hash);
+      dispose();
+      dispose = mount(host, () => <PackagePage name='router' examples={routerExamples} Guide={RouterGuide} />);
+
+      expect(opened()).toEqual([false, false, true, false]);
+      expect(figures()).toHaveLength(1);
+    });
+
+    it.each(['hashchange', 'popstate'])('opens the demo a move on the page names, told by %s', (type) => {
+      history.replaceState(null, '', '#demo-routerKeep');
+      window.dispatchEvent(new Event(type));
+
+      expect(opened()).toEqual([false, false, false, true]);
+      expect(figures()).toHaveLength(1);
+    });
+
+    it('keeps the headings of the demo apps under the headings of their examples', async () => {
+      demos().forEach((demo) => demo.querySelector('summary')?.click());
+
+      await vi.waitFor(() => expect(host.querySelectorAll('#demos figure h4').length).toBeGreaterThanOrEqual(3));
+      expect(figures()).toHaveLength(4);
+      expect(host.querySelectorAll('#demos figure :is(h1, h2, h3)')).toHaveLength(0);
+    });
+
+    it('says inside each demo, out of its summary, why its links open nothing in a new tab', () => {
+      const notes = demos().map((demo) => demo.querySelector('[data-new-tab]'));
+
+      expect(notes.map((note) => note?.closest('summary'))).toEqual([null, null, null, null]);
+      expect(notes[0]?.textContent).toContain('new tab');
+    });
   });
 
   it('folds the long listings of its topics, and shows the program to paste whole', () => {

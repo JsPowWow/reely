@@ -124,9 +124,16 @@ const en = {
   demos: {
     title: 'Live demos',
     claim:
-      'Four small apps, each running from the module beside it. The first two use no dommy. Their address bars are their own: the history lives in memory, so the site’s address stays put.',
+      'Four small apps: open one to run it from the module beside it. The first two use no dommy. Their address bars are their own: the history lives in memory, so the site’s address stays put.',
     newTab:
       'These links name addresses in the demo’s memory, not pages of this site: opened in a new tab, they find nothing here.',
+    // one line for each demo while it is closed
+    shows: {
+      router: 'Folders and letters at typed addresses, without dommy.',
+      routerGuard: 'Sign-in first, then on to the page asked for, without dommy.',
+      routerHelp: 'Pages inside a widget, with a history of its own.',
+      routerKeep: 'A currency in the query that survives every move.',
+    },
   },
 };
 

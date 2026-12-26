@@ -14,6 +14,13 @@ interface ExampleProps {
   children?: ReelyNode;
 }
 
+/** The demo of an example beside the module that renders it. */
+export const ExamplePanels = ({ example }: { example: PackageExample }): Node => (
+  <div className={`${guide.panels} ${exampleCss.panels}`}>
+    <DemoWithSource demo={example.Demo} source={example.source} caption={example.file} />
+  </div>
+);
+
 /** A live example: what it proves, then the demo beside the module that renders it. */
 export const Example = ({ example, Heading = 'h2', children }: ExampleProps): Node => (
   <section className={`${exampleCss.example} ${exampleCss.demoFirst}`} aria={{ ariaLabelledby: `${example.id}-title` }}>
@@ -24,8 +31,6 @@ export const Example = ({ example, Heading = 'h2', children }: ExampleProps): No
       <p className={exampleCss.claim}>{() => packageText().examples[example.id].claim}</p>
       {children}
     </header>
-    <div className={`${guide.panels} ${exampleCss.panels}`}>
-      <DemoWithSource demo={example.Demo} source={example.source} caption={example.file} />
-    </div>
+    <ExamplePanels example={example} />
   </section>
 );
