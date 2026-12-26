@@ -240,6 +240,7 @@ Density is that of a working tool: a docs rail, a demo beside its source, a writ
 Motion answers the reader: the write board tints the nodes a change touched and fades the tint, controls shift colour in 120ms, and a memory card turns over in 360ms. The one thing that moves on its own is the home page's scoreboard, a live race the reader can pause; it stops while off screen or in a hidden tab, and under reduced motion its rows jump and its letters change without turning.
 
 **Key Characteristics:**
+
 - A pit-black wall for the header, every opening band and the footer; asphalt ground, white demo panels and graphite code panes between; flat, bordered with 1px hairlines.
 - Names and short titles posted in capitals in the display face; a chequered start line under every opening band, a finish line over the footer; the logo on split-flap tiles.
 - Signal yellow marks state (current page, leader, posted result, primary action), never fills a surface for decoration.
@@ -252,13 +253,16 @@ Motion answers the reader: the write board tints the nodes a change touched and 
 A cool graphite-and-asphalt neutral scale with two race signals: a yellow for state and a red for node writes.
 
 ### Primary
+
 - **Signal Yellow** (signal): the current page plate in the rails, the leader's place plate, a posted result plate in a demo (the preview a field writes, a delivery, a rate), the lines added since the previous step in a code pane, a found pair of memory cards, the primary action button, and figures or rules on graphite bands. On light surfaces it is a fill under graphite text, never a text colour.
 - **Signal Ink** (signal-ink): signal yellow darkened for marks on light surfaces (4.6:1 on the panel): the text-edit and attribute-edit pips and deltas on the write board, the odd-count mark in an evolution demo, list markers in docs prose.
 
 ### Secondary
+
 - **Flag Red** (flag): only for nodes added or removed: the write board's pip and delta, and the tint that flashes on an inserted node. It is the costliest write, so it gets the only red. Red set as small text (a delta, a failed route) uses Flag Ink (flag-ink, #b83a3a, 5.7:1 on white); on the pit it lifts to #e56b6b (6:1).
 
 ### Neutral
+
 - **Asphalt** (asphalt): the page ground, text on graphite bands, the primary button's hover fill.
 - **Panel White** (panel): demo panels, dialogs, memory card faces, read-out boxes, inputs, failure plates, inline code, mobile rail chips.
 - **Graphite** (graphite): body text on light surfaces, the site header, the dommy page's opening and figures bands, code panes, memory card backs, the dialog scrim (at 0.72), place plates, the solid button, the hollow pip and delta of moved nodes, the border of a failure plate, the focus ring on light surfaces.
@@ -267,6 +271,7 @@ A cool graphite-and-asphalt neutral scale with two race signals: a yellow for st
 - **Code Text** (code-text): text in code panes and code chips, and quiet prose on graphite (header links, pitch, table captions and notes).
 
 ### Named Rules
+
 **The Signal Is State Rule.** Signal yellow means "this one": current, leading, posted, or the one primary action. A yellow surface that does not answer "which one?" does not belong.
 
 **The Signal Ink Rule.** Yellow as text or a small mark on asphalt or white is signal ink; pure signal is for fills under graphite text and for anything on graphite.
@@ -281,18 +286,18 @@ The pit wall at night. The wall itself does not change: the header, the opening 
 
 **Tokens.** Every themed colour is one `light-dark()` pair in `styles.css`, switched by `color-scheme`; a component names the role, never a theme, and writes no rule of its own for the dark.
 
-| Token | Role | Light | Dark |
-|---|---|---|---|
-| `--ground` | page | #e9edf1 | #161d25 |
-| `--panel` | demo panel, dialog, card face, input | #ffffff | #232d38 |
-| `--ink` | text, strong rules, the solid button, focus ring | #182028 | #e9edf1 |
-| `--slate` | secondary text, input borders | #5b6b7a | #a3b1be |
-| `--line` | hairlines | #cbd2d9 | #3a4754 |
-| `--pane` / `--pane-line` | code panes and their edge | #182028 / #182028 | #0f1418 / #3a4754 |
-| `--plate` | a dark plate carrying a number | #182028 | #3f4d5b |
-| `--signal-ink` | yellow as text or a small mark | #9c6d00 | #f5c518 |
-| `--flag` / `--flag-ink` | node writes: mark / text | #d64545 / #b83a3a | #e56b6b / #f08c8c |
-| `--tint-edit` / `--tint-node` | the write flash | amber 0.2 / flag 0.13 | amber 0.16 / flag 0.16 |
+| Token                         | Role                                             | Light                 | Dark                   |
+| ----------------------------- | ------------------------------------------------ | --------------------- | ---------------------- |
+| `--ground`                    | page                                             | #e9edf1               | #161d25                |
+| `--panel`                     | demo panel, dialog, card face, input             | #ffffff               | #232d38                |
+| `--ink`                       | text, strong rules, the solid button, focus ring | #182028               | #e9edf1                |
+| `--slate`                     | secondary text, input borders                    | #5b6b7a               | #a3b1be                |
+| `--line`                      | hairlines                                        | #cbd2d9               | #3a4754                |
+| `--pane` / `--pane-line`      | code panes and their edge                        | #182028 / #182028     | #0f1418 / #3a4754      |
+| `--plate`                     | a dark plate carrying a number                   | #182028               | #3f4d5b                |
+| `--signal-ink`                | yellow as text or a small mark                   | #9c6d00               | #f5c518                |
+| `--flag` / `--flag-ink`       | node writes: mark / text                         | #d64545 / #b83a3a     | #e56b6b / #f08c8c      |
+| `--tint-edit` / `--tint-node` | the write flash                                  | amber 0.2 / flag 0.13 | amber 0.16 / flag 0.16 |
 
 `--graphite` and `--asphalt` are constants, for what is graphite or pale in both themes: text on a signal fill, the flap tiles, the card backs, a game's light gantry. Text and rules that must follow the theme use `--ink`; a signal fill always sets `color: var(--graphite)`, since ink is pale at night.
 
@@ -311,6 +316,7 @@ The pit wall at night. The wall itself does not change: the header, the opening 
 **In Russian** (`:root:lang(ru)`), where neither face has Cyrillic: Fira Sans Extra Condensed 800 takes the display role and Golos Text 400/700 the body; mono stays. The site switches as a whole, live demos and games included: a demo's labels are words of `demo.words` (`say`, `t`, `word`), so its listing reads in English while its screen follows the language. Names that stay as they are (packages, identifiers) are code or marked `lang="en"`; `russian.pages.spec.tsx` fails on any other English on a Russian page.
 
 ### Hierarchy
+
 - **Display** (800, clamp(3.25rem, 6.6vw, 5.5rem), 0.92; 2.75rem below 45em, at 14ch): the dommy page's thesis, max 11ch, balanced. The home headline is a step smaller, max 17ch (clamp(2.75rem, 5.4vw, 4.5rem); 2.5rem below 45em). The figures band title runs clamp(3rem, 7vw, 5rem) at 0.95.
 - **Headline** (800, clamp(2.5rem, 5vw, 4rem), 1): dommy page example headings, which state the claim the example proves, balanced.
 - **Title** (800, clamp(2rem, 4vw, 3rem), 1.05): docs and evolution page titles; evolution pairs it with a step number at clamp(5rem, 12vw, 8rem).
@@ -324,6 +330,7 @@ The pit wall at night. The wall itself does not change: the header, the opening 
 - **Code** (400, 0.8125rem, 1.6): code panes, 0.75rem on phones; inline code at 0.85em on panel white, and on asphalt where it sits inside a white panel. Inline code has no ligatures (`=>` stays two characters) and a short snippet stays on one line; a snippet longer than a phone's line (`.wraps`), and code a demo shows, wrap.
 
 ### Named Rules
+
 **The Posted Number Rule.** Any figure that changes or is compared (writes, sizes, times, places, step numbers) is set in the display face at 800 with tabular figures.
 
 **The Mono Is Code Rule.** JetBrains Mono appears only for code: code panes, inline code, code chips in demo results, and the install line. Labels and numbers never borrow it.
@@ -336,7 +343,7 @@ Two frames. Guide pages (docs and evolution) are a 17rem rail beside a main colu
 
 The story under the game is one reading column on asphalt: every block of the article is centred at a 46rem measure, the column padded clamp(3rem, 7vw, 5.5rem) on top, the gutter at the sides and clamp(4rem, 9vw, 7rem) at the bottom. Below 45em the band tightens and the board takes what the screen's height leaves (100svh - 19rem, at least 14rem), so all sixteen cards are on the first screen of a phone; the counters hold one row, beside their labels, or over them in a panel under 18rem, and the two buttons hold one row, a long label wrapping inside its button. The headline and lede stand 1.25rem apart, the chapter index 1rem under them; each chapter opens clamp(2.5rem, 5vw, 3.5rem) under the one before, its title 1rem above its prose at 68ch. A code pane sits a step apart from the prose around it (1.5rem above, 1.75rem below; a pending source holds 6rem at 1.5rem). The ending stands 2.5rem under a hairline, itself 2.5rem below the last chapter.
 
-A live demo and its source sit side by side at 5fr to 7fr with a 1.5rem gap; the demo is sticky while the source scrolls, so the lines it lights are on screen with it. A lit line off the screen or folded away is named on the pane's edge (“highlighted: line 50”), only once the reader has used the demo. A long demo source folds to the part it is about, and starts at line 1 when fewer than ten lines would be folded above; long lines scroll sideways, never wrap. A demo of rows keeps the same split: a few short rows across the full measure only stretch, and push their source off the screen. Sections do not alternate for variety's sake. Below 68.75em they stack and the dommy page's opening band goes to one column. A game measures its own panel (a container query): where the panel is at least 38rem, an 11rem column of readouts, buttons and status stands before the board, the code disclosure under the board; narrower, the readouts and buttons sit in a bar above the board. At 60em and narrower (phones and tablets held upright) the evolution rail becomes a wrap of chips, at least 2.75rem, above the page and the docs rail folds into one native disclosure, closed, drawn as a bordered button that counts the topics and names the current one (“All topics (15) · Keyed lists”) and opens to the wrap of topic plates (the “Deeper” group ends with the way to the Memory game’s article), so the page keeps the first screen and the column its width. With a coarse pointer every rail row and plate is at least 2.75rem tall. Below 45em the demo stage tightens to 0.75rem. Below 36em the site header wraps to two rows: the wordmark and the languages on the first, the sections on the second.
+A live demo and its source sit side by side at 5fr to 7fr with a 1.5rem gap; the demo is sticky while the source scrolls, so the lines it lights are on screen with it. A lit line off the screen or folded away is named on the pane's edge (“highlighted: line 50”), only once the reader has used the demo. A long demo source folds to the part it is about, and starts at line 1 when fewer than ten lines would be folded above; long lines scroll sideways, never wrap. A demo of rows keeps the same split: a few short rows across the full measure only stretch, and push their source off the screen. Sections do not alternate for variety's sake. Below 68.75em they stack and the dommy page's opening band goes to one column. A game measures its own panel (a container query): where the panel is at least 38rem, an 11rem column of readouts, buttons and status stands before the board, the code disclosure under the board; narrower, the readouts and buttons sit in a bar above the board. At 60em and narrower (phones and tablets held upright) the evolution rail becomes a wrap of chips, at least 2.75rem, above the page and the docs rail folds into one native disclosure, closed, drawn as a bordered button that counts the topics and names the current one (“All topics (15) · Keyed lists”) and opens to the wrap of topic plates (the “Deeper” group ends with the way to the Memory game’s article), so the page keeps the first screen and the column its width. With a coarse pointer every rail row and plate is at least 2.75rem tall. A long topic’s contents (Advanced topics) stand under its lead, each section’s link over plates for its parts; at 60em and narrower they fold into the same bordered disclosure, which counts them (“On this page · 24”). Below 45em the demo stage tightens to 0.75rem. Below 36em the site header wraps to two rows: the wordmark and the languages on the first, the sections on the second.
 
 Rhythm comes from a short set of gaps (0.25, 0.5, 0.75, 1, 1.5, 2rem) and 2rem between page blocks. Prose holds 62 to 68ch; docs headings sit 1rem above their block and closer to it than to what came before.
 
@@ -345,6 +352,7 @@ Rhythm comes from a short set of gaps (0.25, 0.5, 0.75, 1, 1.5, 2rem) and 2rem b
 The system is flat. There is no box-shadow anywhere in the build; depth is tonal: asphalt ground, white panels on it with a 1px hairline, graphite bands and code panes as the darkest layer. The only gradients are functional (the scroll cue at the edges of a code pane, the fade and arrow over its right edge while a line runs past it, and the hinge line across a split-flap tile) or hard-stopped patterns with no shading (the chequer on a memory card's back). A dialog does not lift either: it is a white panel on a graphite scrim (graphite at 0.72), the page behind held still.
 
 ### Named Rules
+
 **The Flat Screen Rule.** Surfaces never lift. To separate, change the tone (asphalt, panel, graphite) or draw a hairline; never add a shadow.
 
 ## Shapes
@@ -354,7 +362,9 @@ Small, even corners: 3px on the smallest plates (inline code, code chips, keys, 
 ## Components
 
 ### Buttons
+
 Plain and firm: a filled or outlined plate with bold text, no icon.
+
 - **Shape:** gently squared (4px).
 - **Primary:** signal fill, graphite text, display face at 1.5rem, padding 0.8rem 1.35rem. One per view, on graphite bands; hover turns it asphalt.
 - **Demo:** transparent with a 1px graphite border and bold body text, padding 0.5rem 0.9rem; hover fills graphite with asphalt text; disabled keeps a hairline border and slate text.
@@ -363,16 +373,20 @@ Plain and firm: a filled or outlined plate with bold text, no icon.
 - **Transitions:** background and border colour in 120ms ease-out, only without reduced motion.
 
 ### Inputs / Fields
+
 - **Style:** panel white, 1px slate border, 4px, body text, padding 0.55rem 0.7rem; slate placeholder. The label sits above in bold slate.
 - **Focus:** the global 3px graphite ring, 2px offset.
 
 ### Install Line
+
 The `npm i @reely/dommy` command: mono at 0.9375rem, asphalt on graphite, a 1px slate border at 4px, selectable in one click, with its copy button beside it.
 
 ### Copy Button
+
 On every code pane, at the far end of its caption row, and beside every install line: a quiet text button (bold 0.875rem on a 2px underline, no fill, no icon), slate on light ground and code-text on graphite, its underline turning signal ink (signal on graphite) on hover. After a copy it reads "Copied" for two seconds, announced through a polite live region. It copies the whole listing, folded or not, without region markers.
 
 ### Navigation
+
 - **Header (now):** a pit-black strip at least 3.75rem tall: the logo (inline, 2.25rem) leading home, then the sections in display capitals at 1.25rem (tracked 0.04em) as full-height cells, hover pit-raised, the current one a signal plate with pit text; then the language tiles (display 1.125rem, 2px, the shown one signal). Below 40em the sections take a second row, ruled off by pit-line, sharing its width. Focus is a 3px signal ring, inset on the section cells. The sections hold one row: below 26em the longer Russian names are set at 1rem, and at 0.875rem below 19em.
 - **Footer:** after every page, a finish line (the chequer, 1rem), then on the pit: "reely" in display capitals at clamp(4rem, 10vw, 7.5rem) over one line on what the packages are; three groups headed in pit-slate display capitals over a pit-line rule: every package (lowercase, in columns), dommy's docs, evolution and API reference, and more (the game, labs, GitHub, npm), each a bold asphalt link on a pit-line underline that turns signal on hover; under a rule, that the site is built with reely and the licence. It stands outside `main`, in `SiteFrame` with the loading bar.
 - **Package strip (now):** the wall's second tier on pit-raised: the package name in mono asphalt, then its pages in bold code-text with a 3px underline, pit-slate on hover, signal for the current page.
@@ -383,6 +397,7 @@ On every code pane, at the far end of its caption row, and beside every install 
 - **Pager:** bold underlined graphite links split left and right over a hairline; the last page closes with where to go next instead.
 
 ### Demo Panel and Write Board
+
 The signature component. A white panel (6px, hairline) with the live demo on a stage, and under a hairline the write board, posted as a timing tower posts a time: "Built at first render" heads the board across the full row as a plain slate display figure, fixed for that render (a shuffled game may build another number the next time); the four kinds of write follow in a two-column grid, each count on split-flap tiles (the scoreboard's tiles, sized with the figure at 0.68em by 1.08em, asphalt digits on graphite, one tile per digit; a changed digit turns through two drum digits, under reduced motion it changes in place), a slate label beneath: text edits and attribute edits with a signal-ink pip and delta, nodes moved with a hollow graphite pip and graphite delta, nodes added or removed with a flag pip and delta. A count still at zero is quiet: the same tile in asphalt with a hairline hinge and a slate digit, at full graphite once the first write of its kind arrives. After a small change (up to 100 records) each touched element (for a text node, the element holding it) is tinted, the tint fading over 600ms ease-out: amber (`--tint-edit`) for edits and moves, pale flag (`--tint-node`) for inserted nodes; under reduced motion the tint holds still for the 600ms and goes. The tint is laid as an inset shadow over the element's own background, under its content; slate text stays 4.5:1 on it over the panel. A part that paints over its whole box (a memory card's faces) shows the change itself and takes no visible tint. A part of the stage that is not the demo, such as the code disclosure under a game's board, is marked unmetered (`data-meter='off'`): it is not counted, flashed or lit, and not part of the figure built. Nor is a `tabindex` change counted, flashed or announced: it only says where focus goes next.
 
 **The Fill Is A Write Rule.** A write is marked by a fill, focus by a 3px graphite ring outside the box: the flash never draws an outline or a border, so a reader on the keyboard always knows where they are.
@@ -392,6 +407,7 @@ The signature component. A white panel (6px, hairline) with the live demo on a s
 A game's board is the page's point, so it stays compact beside it: one column of the same figures (1.75rem) left of a hairline from 68.75em, under the game one wrapping row of them, "Built at first render" taking a cell like the rest.
 
 ### Code Pane
+
 Graphite, 6px, code-text mono at 0.8125rem/1.6, lines kept on one line and scrolled horizontally with a light edge showing where a line runs on. Lines added since the previous step get a 4px signal left edge and a 14% signal wash. A slate caption above it names the module's file. Region markers are never shown.
 
 **The folded listing:** only a demo's own module is folded; a snippet or a recipe quoted in prose (the docs' install lines and test, the story's regions) is shown whole. A demo listing of more than 30 lines shows 20: where lines are marked as new, the region with the most of them, led in by three lines; otherwise the module's `focus` region (`// #region focus` … `// #endregion`), which names what the section is about, shown whole and, when shorter than 20 lines, in the middle of them; without one, from the first exported PascalCase declaration, a demo module's component, with the comment above it (without one, from the first export; with no export, from the first line). A spec holds each demo pane to the name its section is about. When the pane starts past the first line, an italic code-text line at its top says how many are above. Under the pane a quiet disclosure, "Show all 86 lines" (bold slate on a 2px hairline underline; graphite over a signal-ink underline when hovered or open), opens it whole and then reads "Show fewer lines"; folding keeps the button in view. The folded lines stay put while the reader points at the demo: the bar below names a lit one that is folded away.
@@ -401,35 +417,45 @@ Graphite, 6px, code-text mono at 0.8125rem/1.6, lines kept on one line and scrol
 **The code that just ran:** a native disclosure under a game's board. Its summary is a quiet link: bold slate on a 2px hairline underline, graphite over a signal-ink underline when hovered or open. Open, one sentence above the pane says what the code did, its identifiers as inline code on asphalt (3px); the pane shows only the region that ran, its caption naming only the file.
 
 ### Story
+
 How a game is built, told under it as an article: one reading column (see Layout) on asphalt. The headline is the display face at headline size (800, clamp(2.5rem, 5vw, 4rem), 1), balanced; the lede under it in slate at lead size. Then the chapter index, a navigation between two hairlines: every chapter title as a quiet link (slate on a hairline underline, graphite on signal ink when hovered) to its section, in two columns where 18rem each fits, one on a phone. Each chapter is a section with a chapter title, prose in article metrics, and the code it quotes: a code pane (the Code Pane above, its slate caption naming only the file) cut from the running module by its region markers, never a tidied copy; while the sources load, a slate line holds the pane's place. Links in the prose are bold graphite on a signal-ink underline; identifiers are inline code on panel white. The ending is a footer over a hairline, linking to the sources on GitHub.
 
 ### Credits
+
 On a game's opening band, under the game: a code-text list at note size (0.9375rem) headed "The game is made with", one entry per package in a wrapped row, each a bold asphalt link on a signal underline (offset 0.2em) naming the package, then what part of the game it does (the flow, reactive state, the DOM, the timer, error reports). The home band's credits are the same list for the scoreboard, one entry per line under the copy.
 
 ### Timing Plates
+
 Ranked rows (hairline, 4px) lead with a graphite place plate in the display face; the first row's plate is signal, and moves with whichever row leads. Read-out boxes are white with a hairline, display at 3.5rem. A posted result (a preview, a delivery, a rate) is a signal plate with display text at 2rem; not yet settled, it is a dashed hairline with slate text; a failed call is a white plate with a 2px graphite border and bold body text. A game's win posts its moves as a signal result plate (display 2rem) beside its place plate on the leaderboard. Result lists of code chips sit on graphite at 3px in mono.
 
 ### Memory Card
+
 A card is a square button that turns over in place. The back is a graphite plate (4px), chequered as a finish flag in graphite mixed with slate (hard stops, quarter-card squares), with a slate hairline frame inset at 3px corners and a code-text display "r" at weight 800 on its own graphite plate; while a card may be turned, hovering turns its frame code-text. The pattern holds still. The board is a grid of four rows with one Tab stop; the arrows, Home and End move between cards, and each card's name tells its row and column. The face is white with a hairline: a graphite pictogram of the package drawn at a 2px round stroke, the slate `@reely/` scope under it, and the package name in the display face at 800. A found pair is posted as a signal plate under graphite text, scope included. A wrong pair waits to turn back while the board is busy, marked by a 1px graphite outline drawn inside its hairline (offset -2px), so the card keeps its size. The turn is a 3D flip of 360ms (cubic-bezier(0.22, 1, 0.36, 1)) and the face changes colour over 240ms, only without reduced motion; under it the card changes side in place.
 
 ### Dialog
+
 A native modal dialog: a white panel (6px, hairline), min(30rem, 100% - 2rem) wide, over a scrim of graphite at 0.72; the page behind does not scroll. The title is display 800 at 2rem; actions sit in a row at the bottom, the one the dialog is about solid, the rest demo buttons. Escape, a click on the scrim or a button closes it.
 
 ### Packages Sheet
+
 On the home page every package is one row of a classification sheet on asphalt, under a poster heading ("Packages", display 800 at clamp(3.5rem, 9vw, 7.5rem), capitals) and its slate lead. The sheet opens on a 4px graphite rule; each layer by dependency depth (a package sits one layer above the deepest reely package it is built on, measured by the build) is a block closed by a 2px graphite rule, its label in a 7rem column: "Layer" in slate capitals at 1rem over its number in display 800 at 4.5rem. A package is a row (hairline between rows) that opens its page: the slate `@reely/` scope over the name (display 800, 1.875rem, lowercase), what it is for (1rem, up to 42ch), its gzip size as a display figure at 2rem right-aligned with a slate "gzip", what reely packages it is built on in slate, and the version in slate tabular figures at the far end. Below 56em a row stacks: scope and name with the version and size at the right, then what it is for and what it is built on across the row; below 45em the layer's label heads its block on one line (number at 2.5rem).
 
 Pointing at a row or focusing it lights it as the leader's row: a signal fill, its quiet text in graphite. What it stands on, however deep, takes a signal wash (24% signal over asphalt); every other row drops to 0.4 opacity. A row reached by its anchor from the credits gets a 2px signal-ink outline inside its edge. Fill and opacity move in 120ms ease-out, only without reduced motion. No row is featured and no row is a card.
 
 ### Package Facts
+
 On a package's opening band, beside the name: a timing sheet of version, size and the packages it is built on. Labels in code-text, figures in signal at display 800 (clamp(2rem, 4vw, 3rem)), one slate rule per row; the packages it is built on are bold asphalt links to their pages. The name runs at display size with the `@reely/` scope stepped back above it in code-text at 0.4em. README and npm are links with a slate 2px underline that turns signal on hover, beside the install line.
 
 ### Home Figures
+
 Across the foot of the home band, before its start line: a timing strip of three cells between two pit-line rules, ruled apart by pit-line verticals: what a JSX app of dommy ships (measured by the build), its third-party dependencies and how many packages there are, each a figure in signal at display 800 (clamp(2.75rem, 5vw, 4.5rem)) with its label beside it in code-text at 0.9375rem. Below 45em the cells stack, a 6.5rem figure column (2.5rem figures) beside each label, a rule between.
 
 ### What dommy is, and what it is not yet
+
 On the dommy page, after the examples: an example-style heading and three short slate paragraphs (what it gives, how young it is, what is not there). No table, and no other library named.
 
 ### API Reference
+
 The last section of a package page, and the whole of `/dommy/api`, where its title is the page's `h1` and every heading steps up a level. Built from the types each package publishes. Under the title and claim:
 
 - **Filter:** a labelled search field (the input style, up to 24rem) with its count beside it in slate ("Showing 17 of 212"), announced politely. Names that contain what is typed, in any case, stay; Escape clears. A package with fewer than 12 names has no filter: it is read at a glance.
@@ -440,20 +466,25 @@ The last section of a package page, and the whole of `/dommy/api`, where its tit
 Entries stand flat on asphalt, parted by hairlines, with no card: the name in bold mono at body size, beside it, in slate, the subpath it comes from and a "Deprecated" plate (3px, slate border), and at the far end a bold "Source" link to GitHub; under them the signature on a graphite plate (6px, code-text mono), which wraps and never scrolls sideways; then the first paragraph of its JSDoc at 68ch, its identifiers as inline code on panel white. An entry without JSDoc ends at its signature; nothing stands in for a missing description. The factories per tag are one entry, "Tag factories": for HTML and for SVG, what they do said once, then each name as a white mono chip (3px, hairline) that opens its source. Every name is an anchor: the entry an address names has a 4px signal-ink underline under its name, a named chip a signal fill. In Russian the headings and labels are Russian, and what comes from the source stays English, marked so.
 
 ### Page Failed to Load
+
 The site header, then in the guide column the title "This page failed to load.", a solid Retry button (it reloads) and a link to the packages. A tab opened before a deploy reloads once by itself and never loops.
 
 ### Console Echo
+
 Under the logger's example, what reached the console is shown again as code on a graphite plate (6px), its last four lines in mono, under a small code-text title.
 
 ### Scoreboard
+
 A split-flap board standing on the home band itself, with no white panel: the meter takes the wall's tones (`MutationMeter` with `onPit`), its write board in one row under the board (what the first render built, then the four counts; a quiet zero is an outlined tile). Above the board, its title in display capitals after a small flag-red live dot, and a bordered pause button that names what it will do (Pause, Resume). The board is pit-raised with a pit-line border (4px): a header row in pit-slate body text, then rows of a pit-line place plate (the leader's in signal), a car's colour bar, its name and its time on tiles. Tiles size with the board: 14 share the width left by the padding, the place column, the bar and every gap, up to 1.3rem wide, 1.62 times as tall (1.25 on phones, where the claim above is set in body size and tight too, so the whole field and its counts are on a 360 by 740 phone's first screen); the letters scale with them. Under 16rem the place column and the gaps tighten and the place header is left to screen readers. A changed letter turns through two drum letters, 55ms apart, each tile a little after the one before it; when a car passes another its row slides to its new place over 600ms. A race runs ten minutes, then the next one starts. The board's own writes are counted but not tinted, since its letters already show each change.
 
 ### Timing Sheet
+
 Figures tables (docs sizes, the dommy page's size and speed band, the labs' comparison of signal cores): a visible caption, tabular figures right-aligned in the display face, one rule per row, labels left in body weight 400. Where a table compares candidates, the column that won has its head in bold graphite over a 3px signal underline; a table wider than a phone scrolls inside its own box, its caption held still. A game's leaderboard is the same sheet in a dialog: slate label heads, square-edged place plates (2.5rem by 2.25rem, display 1.75rem, the leader's in signal by CSS), moves right-aligned in display at 1.75rem, the date in display at body size (1.0625rem), the row of the win just posted on an asphalt wash.
 
 ## Do's and Don'ts
 
 ### Do:
+
 - **Do** put the write board under every live demo, and show the module that renders it in a code pane beside it.
 - **Do** set every posted figure in the display face at 800 (Big Shoulders Display; its Russian stand-in) with tabular figures.
 - **Do** mark the current item with a signal plate or underline, and draw focus as a 3px graphite ring on light surfaces and a 3px signal ring on graphite.
@@ -461,6 +492,7 @@ Figures tables (docs sizes, the dommy page's size and speed band, the labs' comp
 - **Do** move only in answer to the reader, with the home page's scoreboard as the one live exception, and under reduced motion drop transitions, fades and turns.
 
 ### Don't:
+
 - **Don't** use box-shadow or any lift; the screen is flat.
 - **Don't** set signal yellow as text on asphalt or white; use signal ink.
 - **Don't** use flag red for anything but nodes added or removed.
