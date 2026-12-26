@@ -43,14 +43,14 @@
   },
   {
     "name": "a router with an effect",
-    "limit": 4630,
+    "limit": 4660,
     "code": "import { effect } from '@reely/signals'; import { defineRoutes, startRouter } from '@reely/router'; const main = document.body; const router = startRouter(defineRoutes({ '/': () => 'inbox' }), { show: (page) => { main.textContent = page; return main; }, fail: (error) => error.message }); effect(() => console.log(router.path()));",
     "absent": ["href"],
     "once": ["signalProto", "browserHistory"]
   },
   {
     "name": "everything",
-    "limit": 4150,
+    "limit": 4180,
     "code": "import * as all from '@reely/router'; console.log(all);"
   }
 ]

@@ -310,6 +310,52 @@ describe('startRouter', () => {
     });
   });
 
+  describe('a page the reader could read before the router started', () => {
+    const startMoved = async (at: string, readerMoved: boolean, state: unknown = null): Promise<void> => {
+      history.replaceState(state, '', at);
+      document.body.replaceChildren(outlet);
+      router = startRouter(shop, {
+        readerMoved: () => readerMoved,
+        show: (page) => {
+          outlet.replaceChildren(page());
+          return outlet;
+        },
+        fail: (error) => () => element('p', { role: 'alert' }, error.message),
+      });
+      await settle();
+    };
+
+    it('leaves a reader who has moved where they are, and focuses the place all the same', async () => {
+      await startMoved('/orders/7#delivery', true);
+
+      const place = document.getElementById('delivery');
+      expect(place?.scrollIntoView).not.toHaveBeenCalled();
+      expect(scrollTo).not.toHaveBeenCalled();
+      expect(document.activeElement).toBe(place);
+    });
+
+    it('does not bring a reader who has moved back to where a reload had left them', async () => {
+      await startMoved('/orders/7', true, { reelyScroll: 310 });
+
+      expect(scrollTo).not.toHaveBeenCalled();
+    });
+
+    it('takes a reader who has not moved to the place', async () => {
+      await startMoved('/orders/7#delivery', false);
+
+      expect(document.getElementById('delivery')?.scrollIntoView).toHaveBeenCalled();
+    });
+
+    it('is asked about the first page only: a later move scrolls as usual', async () => {
+      await startMoved('/', true);
+
+      clickLink('Delivery of order 7');
+      await settle();
+
+      expect(document.getElementById('delivery')?.scrollIntoView).toHaveBeenCalled();
+    });
+  });
+
   it('goes back to the last page where the reader had scrolled it', async () => {
     await start(shop, '/orders/7');
     vi.spyOn(window, 'scrollY', 'get').mockReturnValue(640);

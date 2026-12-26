@@ -13,9 +13,10 @@ import type { RouterHistory } from './router.history';
 /**
  * The browser's own history: links of this site anywhere in the document, back and forward, and
  * `navigate`; each page opens where the reader had scrolled it, at the place its URL names, or at
- * the top. The query params in `keep` are settings, no part of a page.
+ * the top. The query params in `keep` are settings, no part of a page. The first page is not scrolled
+ * once `readerMoved` says the reader has moved since the document loaded.
  */
-export const browserHistory = (keep: readonly string[] = []): RouterHistory => {
+export const browserHistory = (keep: readonly string[] = [], readerMoved?: () => boolean): RouterHistory => {
   let shown = '';
   // gives up on the place of the last arrival: another one has come, or the router has stopped
   let arrival: Nullable<AbortController>;
@@ -86,7 +87,10 @@ export const browserHistory = (keep: readonly string[] = []): RouterHistory => {
       const scrolled = keptScroll();
       arrival?.abort();
       arrival = new AbortController();
-      if (hasSome(scrolled)) {
+      // the first page may have been read, from the file it came with, before the router could follow the reader
+      if (!moved && readerMoved?.()) {
+        // they are where they chose to be
+      } else if (hasSome(scrolled)) {
         window.scrollTo(0, scrolled);
       } else if (hasSome(place)) {
         scrollToPlace(place, arrival);
