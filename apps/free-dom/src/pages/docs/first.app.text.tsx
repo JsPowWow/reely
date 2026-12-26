@@ -55,8 +55,9 @@ export const firstAppText: ExamplesText<FirstAppExamples> = {
       <p>
         The filter is one more signal. <code>visible</code> and <code>remaining</code> are <code>computed</code> from it
         and the list, so nothing has to be kept in step by hand, and <code>For</code> shows <code>visible</code>.{' '}
-        <code>Show</code> puts a line up when there is nothing to show. The app at the top of this page is this step,
-        and its listing opens on these lines.
+        <code>Show</code> puts a line up when there is nothing to show. Under a filter a tick takes its row away too, so
+        the finished app hands the focus to the next row’s box, or the one before, or the field. The app at the top of
+        this page is this step, and its listing opens on these lines.
       </p>
       <h2 id='saving'>6. Keep it across reloads</h2>
       <p>

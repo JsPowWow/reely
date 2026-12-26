@@ -143,6 +143,50 @@ describe('docs: your first app', () => {
     }
   );
 
+  it.each([
+    ['Active', false],
+    ['Done', true],
+  ])(
+    'keeps the focus in the app when a tick takes the row out of "%s": the next row, the one before, then the field',
+    (filter, ticked) => {
+      const page = firstApp();
+      document.body.append(page);
+      const [app] = meters(page);
+      addTodo(app, 'Wash the car');
+      const boxes = (): HTMLInputElement[] => Array.from(app.querySelectorAll('li input'));
+      if (ticked) {
+        boxes().forEach((box) => box.click());
+      }
+      clickButton(app, filter);
+      const titles = rows(app);
+      const focused = (): string | null | undefined =>
+        document.activeElement?.closest('li')?.textContent?.replace('Remove', '') ??
+        document.activeElement?.getAttribute('aria-label');
+      const toggle = (index: number): string | null | undefined => {
+        boxes()[index]?.focus();
+        boxes()[index]?.click();
+        return focused();
+      };
+
+      expect(toggle(1)).toBe(titles[2]);
+      expect(toggle(1)).toBe(titles[0]);
+      expect(toggle(0)).toBe('New todo');
+      page.remove();
+    }
+  );
+
+  it('leaves the focus on the box when its row stays', () => {
+    const page = firstApp();
+    document.body.append(page);
+    const box = meters(page)[0].querySelector<HTMLInputElement>('li input');
+    box?.focus();
+
+    box?.click();
+
+    expect(document.activeElement).toBe(box);
+    page.remove();
+  });
+
   it('has a live demo for each of the first four steps', async () => {
     const [, state, list, adding, ticking] = meters(firstApp());
 
