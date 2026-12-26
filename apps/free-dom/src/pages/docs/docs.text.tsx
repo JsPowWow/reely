@@ -5,6 +5,7 @@ import { Code, DocLink, plain } from './docs.live';
 import {
   derivationSource,
   errorsSource,
+  factoriesSource,
   forecastSource,
   granularitySource,
   listsSource,
@@ -205,6 +206,11 @@ const en = {
             when you need the element itself, take it from <code>elementRef</code>. SVG tags are created in the SVG
             namespace either way.
           </p>
+          <p>
+            The same small form both ways, a select and a checkbox. The props are the first argument, the children
+            follow; leave the props out when there are none.
+          </p>
+          <Code caption='order.tsx' source={factoriesSource} />
         </>
       ),
     },
