@@ -150,3 +150,75 @@
   border-radius: 4px;
   background: var(--graphite);
 }
+
+/* A catalogue in a box of its own: the pages scroll inside it. */
+.catalogue {
+  flex-basis: 100%;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.loading {
+  min-height: 1.5rem;
+  margin: 0;
+  color: var(--slate);
+  font-weight: 700;
+}
+
+.pages {
+  height: 17rem;
+  overflow: auto;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+}
+
+.pages h3,
+.pages h4 {
+  margin: 0.75rem 0 0.5rem;
+  font-family: var(--display);
+  line-height: 1.1;
+}
+
+.pages h3 {
+  font-size: 1.75rem;
+}
+
+.pages h3:first-child {
+  margin-top: 0;
+}
+
+.pages h4 {
+  font-size: 1.375rem;
+}
+
+/* the router focuses a new page's heading for a screen reader; a ring there would read as a control */
+.pages h3:focus,
+.pages h4:focus {
+  outline: none;
+}
+
+.pages p {
+  margin: 0 0 0.75rem;
+}
+
+.pages a {
+  padding-block: 2px;
+  color: var(--ink);
+  text-underline-offset: 0.2em;
+}
+
+.items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.items li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+}

@@ -34,7 +34,7 @@ const docs: Record<string, Record<string, string>> = {
   conditions: { 'delivery.tracker.tsx': '<Show' },
   async: { 'exchange.rate.tsx': '<Await' },
   lifecycle: { 'stopwatch.tsx': 'mount(' },
-  routing: { 'shop.routes.tsx': 'defineRoutes(' },
+  routing: { 'shop.routes.tsx': 'defineRoutes(', 'catalogue.tsx': '[paths.item]: async' },
   advanced: {
     'hud.tsx': 'computed(',
     'leak.tsx': 'slot.appendChild',

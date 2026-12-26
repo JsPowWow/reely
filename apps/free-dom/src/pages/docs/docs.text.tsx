@@ -25,6 +25,7 @@ import type { AdvancedExamples } from './advanced.examples';
 import type { DocGroup, DocSlug } from './docs.topics';
 import type { FirstAppExamples } from './first.app.examples';
 import type { ListsExamples } from './lists.examples';
+import type { RoutingExamples } from './routing.examples';
 
 /** The words of one docs page: its question, the answer's lead, and the details after the demo. */
 export interface TopicText {
@@ -568,7 +569,7 @@ const en = {
     routing: {
       title: 'Routing',
       lead: 'defineRoutes turns path patterns into the routes of an app: an address gets the page of the first route that matches and answers. Press the addresses below.',
-      Details: (): Node => (
+      Details: ({ catalogue }: RoutingExamples): Node => (
         <>
           <ul>
             <li>
@@ -631,6 +632,20 @@ const en = {
             route, an <code>async</code> one, not with <code>Await</code> inside the page.
           </p>
           <Code caption='orders.tsx' source={routingAnchorSource} />
+          <h2 id='list-and-details'>A list and its details</h2>
+          <p>
+            A list links to <code>/items/:id</code>, and that route is <code>async</code>: the list stays until the item
+            has loaded, while <code>pageLoading()</code> says one is coming. A failed load reaches <code>catch</code>,
+            where a link to the same address tries again; the kettle fails the first time. An id the server does not
+            know gets a page that says so.
+          </p>
+          <p>
+            Scroll the list, open an item and press Back to the list: you are where you were. The button is{' '}
+            <code>history.back()</code>, the browser’s own Back; a link to <code>/</code> would be a new visit, at the
+            top. Delivery, beside a name, lands on <code>#delivery</code> in the loaded page. With the browser’s history
+            the router does both by itself; this demo keeps its address in memory, so the page around it does them.
+          </p>
+          {catalogue}
           <h2>Links and the page shown</h2>
           <ul>
             <li>
@@ -780,10 +795,11 @@ const en = {
         </>
       ),
     },
-  } satisfies Record<Exclude<DocSlug, 'advanced' | 'first-app' | 'lists'>, TopicText> & {
+  } satisfies Record<Exclude<DocSlug, 'advanced' | 'first-app' | 'lists' | 'routing'>, TopicText> & {
     advanced: ExamplesText<AdvancedExamples>;
     'first-app': ExamplesText<FirstAppExamples>;
     lists: ExamplesText<ListsExamples>;
+    routing: ExamplesText<RoutingExamples>;
   },
 };
 
