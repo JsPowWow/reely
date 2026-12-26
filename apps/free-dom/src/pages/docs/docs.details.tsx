@@ -3,6 +3,7 @@ import { advancedExamples } from './advanced.examples';
 import { docsText } from './docs.text';
 import { firstAppExamples } from './first.app.examples';
 import { listsExamples } from './lists.examples';
+import { routingExamples } from './routing.examples';
 
 import type { DocSlug } from './docs.topics';
 
@@ -15,6 +16,8 @@ export const TopicDetails = ({ slug }: { slug: DocSlug }): Node => {
       return <Localized view={() => docsText().topics['first-app'].Details} props={firstAppExamples()} />;
     case 'lists':
       return <Localized view={() => docsText().topics.lists.Details} props={listsExamples()} />;
+    case 'routing':
+      return <Localized view={() => docsText().topics.routing.Details} props={routingExamples()} />;
     default:
       return <Localized view={() => docsText().topics[slug].Details} />;
   }
