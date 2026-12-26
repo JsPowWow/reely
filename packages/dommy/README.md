@@ -668,7 +668,7 @@ A transition to the same state leaves the signal as it is. For data the view sho
 
 ## Router
 
-`@reely/dommy/router` is a separate entry: an app without routes ships none of it. It puts [`@reely/router`](https://www.npmjs.com/package/@reely/router) in a component: `defineRoutes` turns path patterns into the app's routes, `Router` shows the page of the current URL and follows the site's links, back and forward without loading the document, `navigate` goes to a URL from code, `href` fills a pattern in for a link, and `currentPath` gives bindings the path shown. Its README covers the router in full.
+`@reely/dommy/router` is a separate entry: an app without routes ships none of it. It puts [`@reely/router`](https://www.npmjs.com/package/@reely/router) in a component: `defineRoutes` turns path patterns into the app's routes, `Router` shows the page of the current URL and follows the site's links, back and forward without loading the document, `navigate` goes to a URL from code, `href` fills a pattern in for a link, `currentPath` gives bindings the path shown, and `currentQuery` its query. Its README covers the router in full.
 
 ```tsx
 import { mount } from '@reely/dommy';
@@ -709,7 +709,7 @@ navigate(href('/messages/:id', { id: '42' }));
 - A route's pattern is its name: `href` fills it in, typed from it, and a plain `<a href>` is all a link needs, since the router takes over every link of the site.
 - A route gets the query after its params, `(params, query)`; a new query (`?sort=price`) shows the page again, a new `#place` only scrolls to it.
 - `navigate(to, { replace: true })` takes the place of the current history entry, as a redirect does.
-- `keep={['lang']}` names the query params that are settings, not pages: routes never see them, every move keeps them in the address, and switching one (`navigate(sameUrlWithNewLang, { replace: true })`) shows no new page, so the reader's language or currency stays as they move and a copied link opens the same way.
+- `keep={['lang']}` names the query params that are settings, not pages: routes never see them, every move keeps them in the address, and switching one (`navigate(sameUrlWithNewLang, { replace: true })`) shows no new page, so the reader's language or currency stays as they move and a copied link opens the same way. A page reads such a param with `currentQuery()` (`history.query()` for a `history` of your own), so a search box whose `q` is kept keeps its focus while the reader types.
 - With `const help = memoryHistory('/help')`, `history={help}` gives a widget pages of its own without touching the address bar. `followLinks(widget, help.navigate)` hands it the widget's links, `help.path()` is the path it shows and `help.loading()` says whether its next page is loading.
 - `pageLoading()` says, anywhere in the app, whether the browser's router is loading the next page: `<progress hidden={() => !pageLoading()} />` in the header.
 
