@@ -35,9 +35,64 @@ Pick the style you like; the two mix freely. The type `ReactiveValue<T>` covers 
 
 An effect runs synchronously, during the write that changes what it reads. A computed recomputes only when it is read after a change. A write of an equal value (`Object.is`, or the `equals` you pass) changes nothing. A signal holds any value, a function included: `set` and `.value =` store a function as it is, and `update` calls only the function you pass to it.
 
-- A batch that leaves a signal at its old value reruns nothing that read it before the batch.
-- An effect or computed is not rerun by its own writes, `untracked` ones included, so one that writes what it reads does not loop. Writes from outside still rerun it: an effect that clamps `laps` to 10 also clamps a later 30.
-- Effects that keep writing each other's signals stop with an error after 100 rounds, and a computed that reads itself throws.
+## When effects run
+
+- `effect` runs its function at once, a `batch` around it included. After that it runs when a signal it read in its last run changes, or a `computed` it read comes to a new result.
+- A write runs the effects it triggers before it returns. Inside a `batch` they run when the outermost one ends, each once, with the final values. A batch that leaves a signal at its old value reruns nothing that read it before the batch.
+- Effects run in the order they subscribed to what was written; after a batch, in the order of its writes. The readers of a `computed` run together, at the computed's place in that order. For effects that read a signal directly from their first run, this is the order of creation; an effect that stops reading it and reads it again goes to the back.
+- What an effect writes does not run other effects in the middle of its run. They run after it, behind those already waiting, and one already waiting runs once, with the latest values.
+
+### What a run writes itself
+
+An effect or computed is not rerun by its own writes, `untracked` ones included, so one that writes what it reads does not loop. Writes from outside still rerun it: an effect that clamps `laps` to 10 also clamps a later 30.
+
+It is one step per write from outside, not a loop:
+
+```ts
+import { effect, signal } from '@reely/signals';
+
+const x = signal(0);
+effect(() => {
+  if (x.value < 10) x.value++;
+});
+x.peek(); // 1, not 10: the run does not hear its own write
+x.value = 5; // the effect runs once: 6
+```
+
+The same holds through a `computed`. The effect below read 10, wrote what `d` derives from, and is left with the 10 it saw: `d` is 20, and the effect runs again at the next write from outside, not before.
+
+```ts
+import { computed, effect, signal, subscribe } from '@reely/signals';
+
+const a = signal(1);
+const d = computed(() => a.value * 10);
+
+effect(() => {
+  console.log(d.value); // 10, once
+  a.value = 2;
+});
+d.value; // 20
+
+// to be called again for its own writes, subscribe: the callback hears them
+const b = signal(1);
+const tenfold = computed(() => b.value * 10);
+subscribe(tenfold, (value) => {
+  console.log(value); // 10, then 20
+  b.value = 2;
+});
+```
+
+Often what you want is a `computed`: derive the value instead of writing it back.
+
+### Cycles
+
+Effects that keep writing each other's signals are a bug in the app. After 100 rounds the write (or `batch`, or `effect` call) that started them throws `a cycle of effects`. Nothing is rolled back:
+
+- signals keep the last values written, so signals that the effects keep in step may now disagree;
+- the runs still waiting are dropped, those of effects outside the cycle too: what they show is stale until what they read changes again;
+- the effects stay subscribed, so the next write to the cycle starts it again. An `effect` call that throws this way returns no `dispose`: create such effects under an owner.
+
+Do not catch it and carry on: break the cycle. A `computed` that reads itself throws `a cycle of computeds` when it is read.
 
 ```ts
 import { signal } from '@reely/signals';
@@ -122,7 +177,7 @@ speed.value = 120; // the effect runs again
 
 After a throw:
 
-- The other effects of that write still run. The first error is rethrown once all have run; the later ones are dropped.
+- The other effects of that write still run. The first error is rethrown once all have run; every later one is reported as uncaught, through `reportError`. When the function given to `batch` threw, its error is the one rethrown.
 - The effect stays subscribed to what that run had read before it threw, and runs again when one of those values changes. What the run had registered (`onCleanup`, effects) is released at once.
 - An effect whose first run throws is disposed, and `withOwner(fn)` releases all it holds when `fn` throws.
 - A `computed` rethrows what it threw on every read, until something it read changes.

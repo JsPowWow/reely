@@ -23,7 +23,7 @@ _Avoid_: accessor, reader
 ## Following
 
 **Effect**:
-Code that runs now and again after every change of what it read, until disposed. A run does not hear what it writes itself; a later write from outside it does.
+Code that runs now and again after every change of what it read, until disposed. A run does not hear what it writes itself, read directly or through a computed; a later write from outside it does.
 _Avoid_: watcher, reaction, autorun
 
 **Subscription**:

@@ -473,6 +473,162 @@ describe('the signal contract', () => {
     });
   });
 
+  describe('what a run writes itself', () => {
+    it('takes one step per write from outside when it counts up to a limit', () => {
+      const x = signal(0);
+      effect(() => {
+        if (x.value < 10) {
+          x.value++;
+        }
+      });
+      expect(x.peek()).toBe(1);
+
+      x.value = 5;
+
+      expect(x.peek()).toBe(6);
+    });
+
+    // the same rule through a computed: extracting one must not change what runs
+    it('leaves the effect with the value it saw of a computed until the next write from outside', () => {
+      const a = signal(1);
+      const d = computed(() => a.value * 10);
+      const seen: number[] = [];
+      effect(() => {
+        seen.push(d.value);
+        if (a.peek() === 1) {
+          a.value = 2;
+        }
+      });
+      expect([seen, d.value]).toStrictEqual([[10], 20]);
+
+      a.value = 3;
+
+      expect(seen).toStrictEqual([10, 30]);
+    });
+
+    it('is heard by the callback of a subscription, which is called again until the value settles', () => {
+      const a = signal(1);
+      const d = computed(() => a.value * 10);
+      const seen: number[] = [];
+
+      subscribe(d, (value) => {
+        seen.push(value);
+        a.value = 2;
+      });
+
+      expect(seen).toStrictEqual([10, 20]);
+    });
+  });
+
+  describe('the order of a flush', () => {
+    it('runs effects in the order they subscribed to the signal, which a dependency read again goes to the back of', () => {
+      const lap = signal(0);
+      const watching = signal(true);
+      const order: string[] = [];
+      effect(() => void (watching.value && order.push(`first ${lap.value}`)));
+      effect(() => void order.push(`second ${lap.value}`));
+      watching.value = false;
+      watching.value = true;
+      order.length = 0;
+
+      lap.value = 1;
+
+      expect(order).toStrictEqual(['second 1', 'first 1']);
+    });
+
+    it('runs the readers of a computed together, at the place of the computed', () => {
+      const lap = signal(0);
+      const double = computed(() => lap.value * 2);
+      const order: string[] = [];
+      effect(() => void order.push(`a${double.value}`));
+      effect(() => void order.push(`b${lap.value}`));
+      effect(() => void order.push(`c${double.value}`));
+      order.length = 0;
+
+      lap.value = 1;
+
+      expect(order).toStrictEqual(['a2', 'c2', 'b1']);
+    });
+
+    it('runs the effects of a batch in the order of its writes', () => {
+      const a = signal(0);
+      const b = signal(0);
+      const order: string[] = [];
+      effect(() => void order.push(`a${a.value}`));
+      effect(() => void order.push(`b${b.value}`));
+      order.length = 0;
+
+      batch(() => {
+        b.value = 1;
+        a.value = 1;
+      });
+
+      expect(order).toStrictEqual(['b1', 'a1']);
+    });
+
+    it('runs what an effect writes after that run, behind the effects already waiting', () => {
+      const lap = signal(0);
+      const best = signal(0);
+      const order: string[] = [];
+      effect(() => {
+        if (lap.value > 0) {
+          best.value = lap.value;
+          order.push('wrote');
+        }
+      });
+      effect(() => void (best.value > 0 && order.push('best')));
+      effect(() => void (lap.value > 0 && order.push('waiting')));
+      lap.value = 1;
+
+      expect(order).toStrictEqual(['wrote', 'waiting', 'best']);
+    });
+  });
+
+  describe('a cycle of effects', () => {
+    const race = (): {
+      ping: Signal<number>;
+      pong: Signal<number>;
+      double: () => number;
+      heard: number[];
+    } => {
+      const ping = signal(0);
+      const pong = signal(0);
+      const double = computed(() => ping.value * 2);
+      const heard: number[] = [];
+      effect(() => {
+        if (ping.value > 0) {
+          pong.value = ping.value;
+        }
+      });
+      effect(() => {
+        if (pong.value > 0) {
+          ping.value = pong.value + 1;
+        }
+      });
+      effect(() => void heard.push(ping.value));
+      return { ping, pong, double, heard };
+    };
+
+    it('keeps the writes made before it was stopped and drops the runs still waiting', () => {
+      const { ping, pong, double, heard } = race();
+
+      expect(() => (ping.value = 1)).toThrow(/a cycle of effects/);
+
+      expect([ping.peek(), pong.peek(), double()]).toStrictEqual([51, 50, 102]);
+      // the last write of `ping` never reached the third effect
+      expect(heard.at(-1)).toBe(50);
+    });
+
+    it('keeps the effects subscribed: the next write runs them, and the cycle with them', () => {
+      const { ping, heard } = race();
+      expect(() => (ping.value = 1)).toThrow(/a cycle of effects/);
+
+      expect(() => (ping.value = 1000)).toThrow(/a cycle of effects/);
+
+      expect(heard).toContain(1000);
+    });
+  });
+
   describe('`equals`', () => {
     it.each([
       ['false', false],
