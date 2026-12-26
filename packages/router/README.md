@@ -374,7 +374,7 @@ Only the latest move counts: a page still loading when the reader clicks another
 
 The browser's router opens each page the way the reader expects:
 
-- a new page at the top, or at the place its URL names (`/faq#returns`), with focus on its heading or on that place;
+- a new page at the top, or at the place its URL names (`/faq#returns`), with focus on its heading or on that place. Web fonts that arrive after the scroll change the height of the text above the place, so it is scrolled to once more when `document.fonts.ready` settles, unless the reader has used the wheel, touch, pointer or keyboard since;
 - back, forward and a reload where the reader had scrolled it, kept in the history entry's state;
 - the browser's own scroll restoring stays off while the router runs, since a page that loads after the move would be scrolled before it is there.
 

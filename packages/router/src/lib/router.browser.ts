@@ -1,11 +1,12 @@
 import { hasSome } from '@reely/basics';
+import type { Nullable } from '@reely/utils';
 
 import { currentPath, currentQuery, pageLoading, showLoading, showPath, showQuery } from './router.current';
 import { focusOn, headingIn } from './router.focus';
 import { pageAddress } from './router.history';
 import { takeOverLinks } from './router.links';
 import { leavingEvent, navigate, navigationEvent } from './router.navigate';
-import { keepScroll, keptScroll, placeInUrl } from './router.scroll';
+import { keepScroll, keptScroll, placeInUrl, scrollToPlace } from './router.scroll';
 
 import type { RouterHistory } from './router.history';
 
@@ -16,6 +17,8 @@ import type { RouterHistory } from './router.history';
  */
 export const browserHistory = (keep: readonly string[] = []): RouterHistory => {
   let shown = '';
+  // gives up on the place of the last arrival: another one has come, or the router has stopped
+  let arrival: Nullable<AbortController>;
 
   return {
     url: () => new URL(location.href),
@@ -68,6 +71,7 @@ export const browserHistory = (keep: readonly string[] = []): RouterHistory => {
       history.scrollRestoration = 'manual';
       return () => {
         listening.abort();
+        arrival?.abort();
         clearTimeout(saving);
         history.scrollRestoration = scrollRestoration;
       };
@@ -80,10 +84,12 @@ export const browserHistory = (keep: readonly string[] = []): RouterHistory => {
     arrive: (page, moved): void => {
       const place = placeInUrl();
       const scrolled = keptScroll();
+      arrival?.abort();
+      arrival = new AbortController();
       if (hasSome(scrolled)) {
         window.scrollTo(0, scrolled);
       } else if (hasSome(place)) {
-        place.scrollIntoView();
+        scrollToPlace(place, arrival);
       } else if (moved) {
         window.scrollTo(0, 0);
       }
