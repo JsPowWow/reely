@@ -719,6 +719,21 @@ describe('startRouter', () => {
       expect(location.search).toBe('?lang=en');
       expect(shows).toHaveBeenCalledTimes(1);
     });
+
+    it('goes to the place a link without the setting names every time it is clicked, not only the first', async () => {
+      await startKeeping(shop, '/orders/7?lang=ru');
+      const place = document.getElementById('delivery');
+
+      clickLink('Delivery of order 7');
+      await settle();
+      vi.mocked(Element.prototype.scrollIntoView).mockClear();
+      clickLink('Delivery of order 7');
+      await settle();
+
+      expect(location.search + location.hash).toBe('?lang=ru#delivery');
+      expect(shows).toHaveBeenCalledTimes(1);
+      expect(place?.scrollIntoView).toHaveBeenCalledOnce();
+    });
   });
 });
 
