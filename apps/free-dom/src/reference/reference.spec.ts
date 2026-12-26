@@ -4,6 +4,7 @@ import { join } from 'node:path';
 
 import { sitePackages } from '../site/site.packages';
 import { referencesOf } from './reference.generator';
+import { ru } from './reference.text.ru';
 
 import type { ReferenceEntry } from './reference.generator';
 
@@ -23,9 +24,34 @@ describe('the reference of the published packages', () => {
     expect(undocumented?.map((entry) => entry.name)).toEqual([]);
   });
 
+  it.each(sitePackages)('says in Russian too what each export of @reely/%s is', (name) => {
+    const untranslated = references[name]?.filter(({ summary }) => summary !== '' && !Object.hasOwn(ru, summary));
+
+    expect(untranslated?.map((entry) => `${entry.name}: ${entry.summary}`)).toEqual([]);
+  });
+
+  it('keeps no translation of a summary the source no longer has', () => {
+    const summaries = new Set(
+      Object.values(references)
+        .flat()
+        .map((entry) => entry.summary)
+    );
+
+    expect(Object.keys(ru).filter((summary) => !summaries.has(summary))).toEqual([]);
+  });
+
+  it('leaves the code of a summary as it is in Russian', () => {
+    const codeOf = (text: string): string[] => (text.match(/`[^`]*`/g) ?? []).sort();
+    const changed = Object.entries(ru).filter(([en, said]) => codeOf(en).join() !== codeOf(said).join());
+
+    expect(changed.map(([en]) => en)).toEqual([]);
+  });
+
   // `Routes_2` and the like: names a bundler makes up, which no consumer can import
   it.each(sitePackages)('writes the types of @reely/%s with names a consumer knows', (name) => {
-    const aliased = references[name]?.flatMap((entry) => entry.signatures).filter((text) => /[a-zA-Z]_\d+\b/.test(text));
+    const aliased = references[name]
+      ?.flatMap((entry) => entry.signatures)
+      .filter((text) => /[a-zA-Z]_\d+\b/.test(text));
 
     expect(aliased).toEqual([]);
   });

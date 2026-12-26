@@ -139,16 +139,24 @@ describe('ApiReference', () => {
     expect(entry('mount')?.querySelector('h3')?.textContent).toBe('mount');
   });
 
-  it('labels itself in Russian, and keeps the words from the source marked as English', async () => {
+  it('labels and describes itself in Russian, and keeps the code from the source marked as English', async () => {
     open('signals');
+    const summary = (): Element | null | undefined => entry('effect')?.querySelector('p');
 
     chooseLocale('ru');
     await textsLoaded();
 
     expect(host.querySelector('h3')?.textContent).toBe('Функции и значения');
     expect(host.querySelector('label')?.textContent).toBe('Фильтр по имени');
-    expect(entry('signal')?.querySelector('p')?.getAttribute('lang')).toBe('en');
-    expect(entry('signal')?.querySelector('pre')?.getAttribute('lang')).toBe('en');
+    expect(summary()?.textContent).toMatch(/^Запускает fn /);
+    expect(summary()?.querySelector('code')?.textContent).toBe('fn');
+    expect(summary()?.getAttribute('lang')).toBe('ru');
+    expect(entry('effect')?.querySelector('pre')?.getAttribute('lang')).toBe('en');
+
+    chooseLocale('en');
+
+    expect(summary()?.textContent).toMatch(/^Runs fn now/);
+    expect(summary()?.getAttribute('lang')).toBe('en');
   });
 
   describe('the filter', () => {
