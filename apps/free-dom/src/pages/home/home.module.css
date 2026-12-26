@@ -5,6 +5,14 @@
   row-gap: 2rem;
 }
 
+/* Between the phone and the board beside it, the claim has the band to itself: a tablet held upright. */
+@media (min-width: 45.01em) and (max-width: 68.75em) {
+  .title.title {
+    max-width: 18ch;
+    font-size: clamp(3.5rem, 9vw, 5.25rem);
+  }
+}
+
 @media (min-width: 68.76em) {
   .start {
     grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);

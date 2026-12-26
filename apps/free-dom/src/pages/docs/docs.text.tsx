@@ -40,8 +40,8 @@ const en = {
   documentTitle: 'reely docs',
   home: 'Docs',
   railLabel: 'Docs topics',
-  /** The rail folded away on a phone, named after the topic shown. */
-  railSummary: (topic: string): string => `Docs: ${topic}`,
+  /** Opens the rail folded away on a phone or a tablet. */
+  allTopics: (count: number): string => `All topics (${count})`,
   groups: {
     start: 'Start',
     markup: 'Markup',

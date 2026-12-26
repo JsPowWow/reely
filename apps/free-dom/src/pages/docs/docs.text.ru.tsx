@@ -23,7 +23,7 @@ export const ru: DocsText = {
   documentTitle: 'документация reely',
   home: 'Документация',
   railLabel: 'Темы документации',
-  railSummary: (topic) => `Документация: ${topic}`,
+  allTopics: (count) => `Все темы (${count})`,
   groups: {
     start: 'Начало',
     markup: 'Разметка',

@@ -4,7 +4,8 @@ export const ru: HomeText = {
   documentTitle: 'reely: небольшие пакеты на TypeScript без зависимостей',
   description:
     'Небольшие пакеты на TypeScript без сторонних зависимостей вокруг @reely/dommy: настоящий DOM, привязанный к сигналам, одна запись на изменение.',
-  title: 'Сигналы — прямо в настоящий DOM.',
+  // the dash never starts a line
+  title: 'Сигналы\u00a0— прямо в настоящий DOM.',
   lead: (jsxApp) =>
     `@reely/dommy меняет только тот текст или атрибут, к которому привязан сигнал. Без виртуального DOM и плагинов компилятора: типизированный JSX или обычные функции, без сторонних зависимостей, JSX-приложение — ${jsxApp} после gzip.`,
   seeDommy: 'Открыть @reely/dommy',
