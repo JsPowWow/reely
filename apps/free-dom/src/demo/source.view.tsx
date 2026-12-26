@@ -177,7 +177,6 @@ export const SourceView = ({ source, caption, previous, pointed, fold = false }:
           className: css.above,
           'data-above': '',
           hidden: () => expanded.value,
-          aria: { ariaControls: listingId },
           onClick: openFromAbove,
         },
         () => demoText().source.above(hiddenAbove)
