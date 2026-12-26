@@ -46,8 +46,8 @@ export function persisted<T extends NonNullable<unknown>>(
   options?: PersistedOptions<T>
 ): Signal<T>;
 /**
- * A signal stored as JSON under `key`, as above. A nullable value has no kind to check what was read
- * back against, so it names `is`; a wrapper that passes its own optional `is` on answers for that.
+ * A nullable value has no kind to check what was read back against, so it names `is`; a wrapper that
+ * passes its own optional `is` on answers for that.
  */
 export function persisted<T>(
   key: string,
