@@ -38,12 +38,18 @@ describe('withOwner', () => {
     expect(subscriberCount(lap)).toBe(0);
   });
 
-  it('runs every cleanup when one throws, then rethrows the first error', () => {
+  it('runs every cleanup when some throw, rethrows the first error and reports every later one as uncaught', () => {
+    const reportError = vi.fn();
+    vi.stubGlobal('reportError', reportError);
+    onTestFinished(() => void vi.unstubAllGlobals());
     const released: string[] = [];
     const dispose = withOwner((dispose) => {
       onCleanup(() => released.push('first'));
       onCleanup(() => {
         throw new Error('storage full');
+      });
+      onCleanup(() => {
+        throw new Error('timer gone');
       });
       onCleanup(() => {
         throw new Error('socket closed');
@@ -53,6 +59,7 @@ describe('withOwner', () => {
 
     expect(dispose).toThrow('socket closed');
     expect(released).toEqual(['first']);
+    expect(reportError.mock.calls).toEqual([[new Error('timer gone')], [new Error('storage full')]]);
   });
 
   it('leaves nothing subscribed when the work throws', () => {

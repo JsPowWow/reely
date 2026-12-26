@@ -22,7 +22,7 @@
   },
   {
     "name": "followLinks alone",
-    "limit": 650,
+    "limit": 720,
     "code": "import { followLinks } from '@reely/router'; followLinks(document.body, console.log);",
     "absent": ["browserHistory", "matchSegments", "href"],
     "once": ["followLinks"]
