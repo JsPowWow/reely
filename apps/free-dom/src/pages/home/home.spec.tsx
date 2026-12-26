@@ -106,6 +106,13 @@ describe('HomePage', () => {
     expect(plate('dommy').textContent).toContain(' kB');
   });
 
+  it('names each plate with the package name in one piece', () => {
+    const spoken = plate('basics').cloneNode(true) as HTMLElement;
+    spoken.querySelectorAll('[aria-hidden="true"]').forEach((hidden) => hidden.remove());
+
+    expect(spoken.textContent).toMatch(/^@reely\/basics/);
+  });
+
   it('says each package in short on its plate, with what its size counts said once', () => {
     const summaries = Array.from(host.querySelectorAll('#packages li > a'), (link) => link.textContent ?? '');
 

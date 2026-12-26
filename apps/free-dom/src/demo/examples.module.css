@@ -53,11 +53,6 @@
   font-weight: 400;
 }
 
-.field input::placeholder,
-.item input::placeholder {
-  color: var(--slate);
-}
-
 /* The preview the input writes into: a name plate in the display face. */
 .badge {
   margin: 0;

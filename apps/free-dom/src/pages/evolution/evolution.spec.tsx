@@ -176,6 +176,16 @@ describe('evolution', () => {
         Array.from(root.querySelectorAll('dt')).find((item) => item.textContent === label)?.nextElementSibling
           ?.textContent ?? '';
 
+      it('puts Start and the settings before the list, for a reader who goes in order', () => {
+        const meter = renderStep('five-hundred');
+        const list = meter.querySelector('ol');
+
+        for (const control of meter.querySelectorAll('button, input')) {
+          const where = list?.compareDocumentPosition(control) ?? 0;
+          expect(where & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+        }
+      });
+
       it('ranks five hundred stocks, moving the rows it keeps', async () => {
         const meter = renderStep('five-hundred');
         const before = new Set(rowsOf(meter));
