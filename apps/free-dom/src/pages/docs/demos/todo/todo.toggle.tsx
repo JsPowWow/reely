@@ -23,14 +23,26 @@ export const TodoToggle = (): Node => {
     createTodo(2, 'Check the fuel'),
   ]);
 
-  const remove = (id: number): void => {
+  let list: HTMLUListElement | undefined;
+
+  const remove = (id: number, button: Element): void => {
+    const row = button.closest('li');
+    const near = row?.nextElementSibling ?? row?.previousElementSibling;
     todos.value = todos.value.filter((todo) => todo.id !== id);
+    // the button has gone with its row: hand the focus on
+    (near?.querySelector('button') ?? list)?.focus();
   };
 
   return (
-    <ul className={css.list}>
+    // `tabIndex` lets the emptied list take the focus
+    <ul
+      className={css.list}
+      tabIndex={-1}
+      elementRef={(element) => (list = element)}
+    >
       <For each={todos} by={(todo) => todo.id}>
         {(item) => {
+          // #region focus
           const { id, title, done } = item();
           return (
             <li className={css.item}>
@@ -54,12 +66,13 @@ export const TodoToggle = (): Node => {
                   ariaLabel: () =>
                     say('Remove {title}', { title: sayName(title) }),
                 }}
-                onClick={() => remove(id)}
+                onClick={(event) => remove(id, event.currentTarget)}
               >
                 {t('Remove')}
               </button>
             </li>
           );
+          // #endregion
         }}
       </For>
     </ul>

@@ -29,6 +29,7 @@ export const TodoApp = (): Node => {
   ]);
   const filter = signal<Filter>('All');
   const draft = signal('');
+  let field: HTMLInputElement | undefined;
 
   // #region focus
   // `done` is read only when a filter needs it, so in "All"
@@ -52,8 +53,12 @@ export const TodoApp = (): Node => {
     draft.value = '';
   };
 
-  const remove = (id: number): void => {
+  const remove = (id: number, button: Element): void => {
+    const row = button.closest('li');
+    const near = row?.nextElementSibling ?? row?.previousElementSibling;
     todos.value = todos.value.filter((todo) => todo.id !== id);
+    // the button has gone with its row: hand the focus on
+    (near?.querySelector('button') ?? field)?.focus();
   };
 
   return (
@@ -65,6 +70,7 @@ export const TodoApp = (): Node => {
           placeholder={t('What needs doing?')}
           value={draft}
           onInput={(event) => (draft.value = event.currentTarget.value)}
+          elementRef={(element) => (field = element)}
         />
         <button>{t('Add')}</button>
       </form>
@@ -94,7 +100,7 @@ export const TodoApp = (): Node => {
                     ariaLabel: () =>
                       say('Remove {title}', { title: sayName(title) }),
                   }}
-                  onClick={() => remove(id)}
+                  onClick={(event) => remove(id, event.currentTarget)}
                 >
                   {t('Remove')}
                 </button>

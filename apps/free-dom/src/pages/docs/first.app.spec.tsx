@@ -110,6 +110,39 @@ describe('docs: your first app', () => {
     expect(app.textContent).toContain('Nothing here.');
   });
 
+  it.each([
+    ['the finished app', 0],
+    ['step 4', 4],
+    ['step 6', 5],
+  ])(
+    'keeps the focus in %s when its row is removed: the next row, the one before, then what holds the list',
+    (_, at) => {
+      const page = firstApp();
+      document.body.append(page);
+      const demo = meters(page)[at];
+      const buttons = (): HTMLButtonElement[] => Array.from(demo.querySelectorAll('li button'));
+      const focused = (): string | null | undefined =>
+        document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.tagName;
+      const remove = (index: number): string | null | undefined => {
+        buttons()[index]?.focus();
+        buttons()[index]?.click();
+        return focused();
+      };
+      if (demo.querySelector('form')) {
+        addTodo(demo, 'Wash the car');
+      }
+
+      const titles = rows(demo);
+
+      expect(remove(0)).toBe(`Remove ${titles[1]}`);
+      if (titles.length === 3) {
+        expect(remove(1)).toBe(`Remove ${titles[1]}`);
+      }
+      expect(remove(0)).toBe(demo.querySelector('form') ? 'New todo' : 'UL');
+      page.remove();
+    }
+  );
+
   it('has a live demo for each of the first four steps', async () => {
     const [, state, list, adding, ticking] = meters(firstApp());
 
@@ -163,6 +196,10 @@ describe('docs: your first app', () => {
 
     expect(rows(document.body)).toEqual(['Buy tyres', 'Check the fuel', 'Wash the car']);
     expect(document.body.textContent).toContain('2 left');
+    const next = document.body.querySelector<HTMLButtonElement>('li button');
+    next?.focus();
+    next?.click();
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Remove Check the fuel');
     document.body.replaceChildren();
   });
 

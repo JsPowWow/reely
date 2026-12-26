@@ -46,7 +46,9 @@ export const firstAppText: ExamplesText<FirstAppExamples> = {
       <h2>4. Ticking and removing</h2>
       <p>
         <code>done</code> is a signal of its own in each task. A tick writes that one signal, and only the row that
-        reads it changes; the list is not touched. Removing is a new list without the task.
+        reads it changes; the list is not touched. Removing is a new list without the task. The button pressed goes with
+        its row, so <code>remove</code> moves the focus to the next row’s button, or the one before; with no row left,
+        to the list here, and to the field in the whole app.
       </p>
       {toggling}
       <h2>5. Filtering is a computed</h2>
