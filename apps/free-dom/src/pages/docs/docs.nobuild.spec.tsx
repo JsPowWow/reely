@@ -43,6 +43,7 @@ describe('getting started without a build step', () => {
       'const {$1} = dommy;'
     );
 
+    // eslint-disable-next-line sonarjs/code-eval -- it runs the very listing the page shows
     new Function('dommy', script)(dommy);
     const total = (): string => document.querySelector('output')?.textContent ?? '';
     const first = total();

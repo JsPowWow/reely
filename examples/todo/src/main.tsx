@@ -1,4 +1,4 @@
-import { computed, For, mount, Show, signal } from '@reely/dommy';
+import { computed, effect, For, mount, Show, signal } from '@reely/dommy';
 import type { Signal } from '@reely/dommy';
 
 interface Todo {
@@ -7,15 +7,42 @@ interface Todo {
   done: Signal<boolean>;
 }
 
+// what is stored: the same task without its signal
+interface SavedTodo {
+  id: number;
+  title: string;
+  done: boolean;
+}
+
 type Filter = 'all' | 'active' | 'done';
 
 const filters: readonly Filter[] = ['all', 'active', 'done'];
 
-let lastId = 0;
-const createTodo = (title: string): Todo => ({ id: ++lastId, title, done: signal(false) });
+const key = 'reely-todo';
+
+const load = (): readonly Todo[] => {
+  const saved = localStorage.getItem(key);
+  const tasks: readonly SavedTodo[] =
+    saved === null
+      ? [
+          { id: 1, title: 'Buy tyres', done: false },
+          { id: 2, title: 'Check the fuel', done: false },
+        ]
+      : JSON.parse(saved);
+  return tasks.map(({ id, title, done }) => ({ id, title, done: signal(done) }));
+};
+
+// saves at once, then after every change and tick
+const keepSaved = (todos: Signal<readonly Todo[]>): void => {
+  effect(() => {
+    const tasks: readonly SavedTodo[] = todos.value.map(({ id, title, done }) => ({ id, title, done: done.value }));
+    localStorage.setItem(key, JSON.stringify(tasks));
+  });
+};
 
 const TodoApp = (): Node => {
-  const todos = signal<readonly Todo[]>([createTodo('Buy tyres'), createTodo('Check the fuel')]);
+  const todos = signal(load());
+  let lastId = Math.max(0, ...todos.peek().map((todo) => todo.id));
   const filter = signal<Filter>('all');
   const draft = signal('');
 
@@ -25,11 +52,13 @@ const TodoApp = (): Node => {
   );
   const remaining = computed(() => todos.value.filter((todo) => !todo.done.value).length);
 
+  keepSaved(todos);
+
   const add = (event: Event): void => {
     event.preventDefault();
     const title = draft.value.trim();
     if (title === '') return;
-    todos.value = [...todos.value, createTodo(title)];
+    todos.value = [...todos.value, { id: ++lastId, title, done: signal(false) }];
     draft.value = '';
   };
 

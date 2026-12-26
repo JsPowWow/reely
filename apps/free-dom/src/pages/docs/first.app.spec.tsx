@@ -30,7 +30,7 @@ const writes = (meter: Element): number[] =>
     .map((count) => Number.parseInt(count, 10));
 
 const rows = (meter: Element): string[] =>
-  Array.from(meter.querySelectorAll('li label'), (row) => row.textContent ?? '');
+  Array.from(meter.querySelectorAll('li label'), (row) => row.textContent?.trim() ?? '');
 
 const addTodo = (meter: Element, title: string): void => {
   typeInto(meter, title);
@@ -40,6 +40,7 @@ const addTodo = (meter: Element, title: string): void => {
 describe('docs: your first app', () => {
   afterEach(() => {
     disposers.splice(0).forEach((dispose) => dispose());
+    localStorage.clear();
     chooseLocale('en');
   });
 
@@ -50,7 +51,7 @@ describe('docs: your first app', () => {
     expect(page.querySelector('a[rel="next"]')?.getAttribute('href')).toBe('/dommy/docs/first-app');
   });
 
-  it('builds the app in five steps under the finished one', () => {
+  it('builds the app in six steps under the finished one', () => {
     const page = firstApp();
 
     expect(page.querySelector('h1')?.textContent).toBe('Your first app: a todo list');
@@ -60,9 +61,10 @@ describe('docs: your first app', () => {
       '3. Adding',
       '4. Ticking and removing',
       '5. Filtering is a computed',
+      '6. Keep it across reloads',
       'Run it yourself',
     ]);
-    expect(meters(page)).toHaveLength(5);
+    expect(meters(page)).toHaveLength(6);
   });
 
   it('adds a task and counts what is left', () => {
@@ -117,6 +119,43 @@ describe('docs: your first app', () => {
     ]);
     expect(Array.from(adding.querySelectorAll('li'), (row) => row.textContent)).toEqual(['Buy tyres', 'Wash the car']);
     expect(writes(ticking)).toEqual([0, 1, 0, 0]);
+  });
+
+  it('brings the list and its done states back after a reload, in the last step', () => {
+    const saving = (): Element => meters(firstApp())[5];
+    const before = saving();
+    addTodo(before, 'Wash the car');
+    tick(before.querySelectorAll('li')[1] ?? before);
+    clickButton(before, 'Remove');
+    disposers.splice(0).forEach((dispose) => dispose());
+
+    const after = saving();
+
+    expect(rows(after)).toEqual(['Check the fuel', 'Wash the car']);
+    expect(Array.from(after.querySelectorAll('input[type="checkbox"]'), (box) => box.matches(':checked'))).toEqual([
+      true,
+      false,
+    ]);
+    addTodo(after, 'Call Mia');
+    expect(Array.from(after.querySelectorAll('li'), (row) => row.textContent)).toHaveLength(3);
+  });
+
+  it('does the same in the example on GitHub', async () => {
+    const example = import.meta.glob('../../../../../examples/todo/src/main.tsx');
+    const load = async (): Promise<void> => {
+      vi.resetModules();
+      document.body.replaceChildren();
+      await Object.values(example)[0]?.();
+    };
+    await load();
+    addTodo(document.body, 'Wash the car');
+    tick(document.body.querySelector('li') ?? document.body);
+
+    await load();
+
+    expect(rows(document.body)).toEqual(['Buy tyres', 'Check the fuel', 'Wash the car']);
+    expect(document.body.textContent).toContain('2 left');
+    document.body.replaceChildren();
   });
 
   it('sends the reader on to StackBlitz and to the example on GitHub', () => {

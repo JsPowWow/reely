@@ -23,6 +23,7 @@ const docs: Record<string, Record<string, string>> = {
     'todo.list.tsx': '<For',
     'todo.add.tsx': 'preventDefault',
     'todo.toggle.tsx': 'done.value',
+    'todo.persist.tsx': 'JSON.stringify',
   },
   elements: { 'step2.jsx.tsx': '<section' },
   components: { 'step3.components.tsx': '<LinkItem' },
