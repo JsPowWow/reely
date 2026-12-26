@@ -77,6 +77,23 @@ describe('withOwner', () => {
     expect(released).toHaveBeenCalledOnce();
   });
 
+  it('rethrows the error of the work, not that of a cleanup released because of it, which is reported', () => {
+    const reportError = vi.fn();
+    vi.stubGlobal('reportError', reportError);
+    onTestFinished(() => void vi.unstubAllGlobals());
+
+    expect(() =>
+      withOwner(() => {
+        onCleanup(() => {
+          throw new Error('socket closed');
+        });
+        throw new Error('broken board');
+      })
+    ).toThrow('broken board');
+
+    expect(reportError.mock.calls).toEqual([[new Error('socket closed')]]);
+  });
+
   it('runs work later under an owner captured with `getOwner`', () => {
     const released: string[] = [];
     let later = (): void => undefined;

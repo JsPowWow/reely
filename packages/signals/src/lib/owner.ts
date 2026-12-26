@@ -81,7 +81,7 @@ export const onCleanup = (cleanup: () => void): void => {
 /**
  * Runs `fn` under a new owner nested in `parent` and passes it `dispose`. Every cleanup runs even
  * when one throws; the first error is rethrown after all have run and later ones are reported as
- * uncaught. Under a disposed `parent`, the new owner is disposed at once, and so is everything `fn`
+ * uncaught. When `fn` throws, its error is rethrown and every cleanup error is reported. Under a disposed `parent`, the new owner is disposed at once, and so is everything `fn`
  * registers with it.
  */
 export const withOwner = <T>(fn: (dispose: () => void) => T, parent: Nullable<Owner> = currentOwner): T => {
@@ -99,7 +99,12 @@ export const withOwner = <T>(fn: (dispose: () => void) => T, parent: Nullable<Ow
   } catch (error) {
     // work that failed leaves nothing subscribed
     currentOwner = previous;
-    dispose();
+    try {
+      dispose();
+    } catch (cleanupError) {
+      // the error of the work is the one to throw
+      reportUncaught(cleanupError);
+    }
     throw error;
   } finally {
     currentOwner = previous;
