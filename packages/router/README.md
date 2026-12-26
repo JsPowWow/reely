@@ -8,7 +8,7 @@ A small typed router for any web app, without a framework. Route params are type
 npm i @reely/router
 ```
 
-Its types need TypeScript 5.4 or newer.
+Its types need TypeScript 5.4 or newer. They name DOM types (`Node`), so a project without `lib: ["dom"]`, such as a server's, needs `skipLibCheck: true`.
 
 `@reely/signals` is a peer dependency, which npm installs with it: an app holds one signal graph, shared with `@reely/dommy` and anything else built on it.
 
@@ -86,6 +86,14 @@ export const routes = defineRoutes({
 
 `routes` is a plain function, `(address) => Promise<Page | undefined>`, so a test calls it without a browser: `await routes('/search?q=lamp')`.
 
+### How an address is matched
+
+- An address is a path with its query. No address makes `routes` reject; only a route that fails does.
+- Empty segments are ignored: `/cart/`, `//cart` and `/cart` are one path. A leading `//` never names a host, so `//evil.example/cart` is the path `/evil.example/cart`. A full `http:` or `https:` URL is matched by its path and query, whatever its host.
+- `.` and `..` segments, percent-encoded ones too, are resolved before matching (`/files/a/../b` is `/files/b`), so a param never holds one as a whole segment.
+- Params are decoded, except that a segment which would decode into a slash stays as it came: `/users/a%2Fb` gives `id` `'a%2Fb'`, and `/files/..%2Fsecret` gives `path` `'..%2Fsecret'`. So `:id` never holds a `/`, and the only slashes of `*path` separate its segments. Use `*name` for a value with slashes. A segment that is not valid percent-encoding stays as it came too.
+- A param is still what a stranger typed: check it before it names a file or goes into a query or a page. It may hold a backslash, which Windows reads as a separator.
+
 ## Links and moves
 
 A route's pattern is its name. Keep the patterns in one object, and `href` fills one in for a link: the params are type-checked and encoded, so a link and the route it opens share one path.
@@ -132,6 +140,66 @@ export const routes = defineRoutes({
   },
   '/login': (_params, query) => loginPage(query.get('next') ?? '/'),
 });
+```
+
+## On a server
+
+`defineRoutes` and `href` need no DOM, so a Node server and the browser can share one table of paths:
+
+```ts
+import { defineRoutes, href } from '@reely/router';
+
+// paths.ts, imported by the server and by the browser's routes
+export const paths = { user: '/api/users/:id', rest: '/*rest' } as const;
+
+// what this server answers with; any value can be a page, such as a handler per method
+interface Reply {
+  writeHead: (status: number, headers?: Record<string, string>) => unknown;
+  end: (body: string) => unknown;
+}
+type Answer = (reply: Reply) => void;
+
+const json =
+  (status: number, body: unknown): Answer =>
+  (reply) => {
+    reply.writeHead(status, { 'content-type': 'application/json' });
+    reply.end(JSON.stringify(body));
+  };
+
+declare const users: Map<string, string>;
+
+const routes = defineRoutes({
+  // nothing for an unknown id: the next route answers
+  [paths.user]: ({ id }) => {
+    const name = users.get(id);
+    return name === undefined ? undefined : json(200, { name, self: href(paths.user, { id }) });
+  },
+  [paths.rest]: () => json(404, { error: 'not found' }),
+});
+
+// `createServer(serve).listen(3000)`, with `createServer` of `node:http`
+export const serve = async (request: { url?: string | undefined }, reply: Reply): Promise<void> => {
+  const answer = await routes(request.url ?? '/');
+  (answer ?? json(404, { error: 'not found' }))(reply);
+};
+```
+
+- A route gets the params and the query, nothing else: there is no method routing, request context or middleware. Answer with a function that takes the request, or with a handler per method, and check the method yourself.
+- A route that returns nothing passes the address on. One that writes the response itself and returns nothing lets the next route write it again: return the answer instead.
+- Empty segments are ignored, so `//admin` is `/admin`: check access in the route, not by a path prefix in a proxy.
+- A route that throws rejects the promise: catch it, or the request is left unanswered.
+- `startRouter` is for the browser, or runs anywhere with a `memoryHistory` (Node too, where its `show` gets whatever your pages are). `navigate`, `currentPath()` and `pageLoading()` need a browser.
+
+## Deploying
+
+- The server must answer every path of the app with its `index.html`, or a reload on `/messages/42` is the server's own 404. On Netlify that is `/*  /index.html  200` in `_redirects`, in nginx `try_files $uri $uri/ /index.html;`.
+- There is no base option. An app under a sub-path writes it into its patterns (`'/admin/users'`, which `href` then includes), tells the bundler where its files are (Vite's `base: '/admin/'`), and has the server fall back to `/admin/index.html`.
+- The router takes over the links to every path of the site, not only the app's own. Mark a link that leaves the app's part of the site `rel="external"`, so the browser loads it:
+
+```ts
+const legacy = Object.assign(document.createElement('a'), { href: '/old/report.html', textContent: 'Old report' });
+legacy.rel = 'external';
+document.body.append(legacy);
 ```
 
 ## Settings that stay in the address
@@ -235,7 +303,7 @@ The browser's router opens each page the way the reader expects:
 
 ## A router inside part of the page
 
-A widget, a dialog or a help panel can have pages of its own and leave the address bar alone. `memoryHistory(start)` keeps the address in memory; `followLinks(root, navigate)` hands it the plain clicks on the links inside `root`. A relative link is resolved against the memory address (so `href="7"` on `/orders/3` goes to `/orders/7`). The memory history has no back stack, so `replace` changes nothing there:
+A widget, a dialog or a help panel can have pages of its own and leave the address bar alone. `memoryHistory(start)` keeps the address in memory; `followLinks(root, navigate)` hands it the plain clicks on the links inside `root`. A relative link is resolved against the memory address (so `href="7"` on `/orders/3` goes to `/orders/7`). The memory history has no back stack, so `replace` changes nothing there. It needs no DOM, so it runs in Node too:
 
 ```ts
 import { defineRoutes, followLinks, href, memoryHistory, startRouter } from '@reely/router';
