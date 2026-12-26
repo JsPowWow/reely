@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
 import { mounted, typeInto } from '../../../testing/dom.testing';
 import { TryUrl } from './try.url';
 
@@ -7,6 +10,13 @@ const row = (host: Element, pattern: string): string =>
 const settled = (): Promise<void> => new Promise((done) => setTimeout(done));
 
 describe('TryUrl', () => {
+  // jsdom lays nothing out: measured in a browser, where a phone wraps the Russian answer to two lines
+  it('holds two lines for its answer on a phone, so one that comes after the page pushes nothing down', () => {
+    const css = readFileSync(resolve(__dirname, 'router.page.module.css'), 'utf8');
+
+    expect(css).toMatch(/@media \(max-width: 45em\) \{\s*\.result \{\s*min-height: 2lh;/);
+  });
+
   it('shows which pattern answers the address typed, with its params', async () => {
     const view = mounted(TryUrl);
 
