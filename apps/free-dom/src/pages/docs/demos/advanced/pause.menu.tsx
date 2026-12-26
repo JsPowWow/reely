@@ -5,7 +5,8 @@ import { t } from '../../../../demo/demo.words';
 
 import css from '../demos.module.css';
 
-// A component runs before its nodes are in the document; `later(0)` runs once they are.
+// A component runs before its nodes are in the document;
+// `later(0)` runs once they are.
 export const PauseMenu = (): Node => {
   const paused = signal(false);
 

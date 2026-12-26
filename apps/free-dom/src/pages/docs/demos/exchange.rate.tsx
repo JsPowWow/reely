@@ -9,7 +9,8 @@ export const quoteDelay = 900;
 
 const rates = [1.084, 1.086, 1.083, 1.089];
 
-// the bank answers a request later: with the rate, or, on the third request, with a failure
+// the bank answers a request later: with the rate, or, on
+// the third request, with a failure
 const askBank = (request: number): Promise<number> =>
   new Promise((resolve, reject) => {
     setTimeout(() => {
@@ -21,8 +22,10 @@ const askBank = (request: number): Promise<number> =>
     }, quoteDelay);
   });
 
-// `Await` shows the fallback while the bank answers, then the rate or the failure; a newer request drops the older one.
-// With `reload='keep'` a refresh leaves the last rate up until the next answer comes.
+// `Await` shows the fallback while the bank answers, then
+// the rate or the failure; a newer request drops the older
+// one. With `reload='keep'` a refresh leaves the last rate
+// up until the next answer comes.
 export const ExchangeRate = (): Node => {
   const request = signal(0);
   const keep = signal(false);

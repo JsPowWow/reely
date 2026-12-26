@@ -62,7 +62,7 @@ export const advancedTextRu: DocsText['topics']['advanced'] = {
         <code>batch</code> на следующей строке результат уже готов. С привязками так же: сразу после присваивания DOM
         уже обновлён. <code>batch</code> придерживает эффекты, пока не сделаны все записи, и запускает каждый один раз с
         итоговыми значениями. Он действует только на записи, сделанные до возврата из его функции: после{' '}
-        <code>await</code> он уже не работает. Подробнее — <DocLink slug='batch'>Группировка записей</DocLink>.
+        <code>await</code> он уже не работает. Подробнее — <DocLink slug='batch'>Пакетная запись: batch</DocLink>.
       </p>
       <Code caption='cart.ts' source={batchSource} />
 
@@ -273,7 +273,7 @@ export const advancedTextRu: DocsText['topics']['advanced'] = {
         <li>
           <strong>Эффект срабатывает несколько раз на одно действие.</strong> Каждая запись запускает его. Оберните
           записи в <code>batch</code>; после <code>await</code> нужен свой <code>batch</code>.{' '}
-          <DocLink slug='batch'>Группировка записей</DocLink>.
+          <DocLink slug='batch'>Пакетная запись: batch</DocLink>.
         </li>
         <li>
           <strong>Очищенное числовое поле становится нулём.</strong> <code>Number('')</code> равно 0, и привязка пишет

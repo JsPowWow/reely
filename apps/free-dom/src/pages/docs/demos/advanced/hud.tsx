@@ -4,7 +4,8 @@ import { say, t } from '../../../../demo/demo.words';
 
 import css from '../demos.module.css';
 
-// `shown` reads health or ammo, never both, so only that one can run it again.
+// `shown` reads health or ammo, never both, so only that
+// one can run it again.
 export const Hud = (): Node => {
   const view = signal<'health' | 'ammo'>('health');
   const health = signal(100);
@@ -12,7 +13,8 @@ export const Hud = (): Node => {
   const runs = signal(0);
 
   const shown = computed(() => {
-    // only this demo counts here: keep a computed free of writes
+    // only this demo counts here:
+    // keep a computed free of writes
     runs.value = runs.peek() + 1;
     return view.value === 'health' ? health.value : ammo.value;
   });

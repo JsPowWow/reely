@@ -8,7 +8,8 @@ import { t } from '../../../demo/demo.words';
 
 import css from './links.module.css';
 
-// Every tag is a function: `a(props, ...children)` returns a real `HTMLAnchorElement`.
+// Every tag is a function: `a(props, ...children)` returns
+// a real `HTMLAnchorElement`.
 export const ReelyLinks = (): HTMLElement =>
   section(
     { className: css.card },

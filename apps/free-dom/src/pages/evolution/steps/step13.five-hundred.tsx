@@ -18,7 +18,8 @@ const timingWindow = 60;
 /** …once at least this many are timed: fewer say little about a percentile. */
 const timingMinimum = 20;
 
-// three letters per stock, all different: 263 and 26³ share no factor
+// three letters per stock, all
+// different: 263 and 26³ share no factor
 const symbolOf = (slot: number): string => {
   const code = (slot * 263 + 1331) % 26 ** 3;
   return [code / 26 ** 2, code / 26, code]
@@ -33,7 +34,8 @@ const marketAtOpen = (size: number): Stock[] =>
     change: 0,
   }));
 
-// Every stock has its own drift, and its own good and bad ticks: a made-up market, the same on every visit.
+// Every stock has its own drift, and its own good and bad
+// ticks: a made-up market, the same on every visit.
 const tickMove = (stock: Stock, tick: number): number =>
   ((Number(stock.id) * 37 + tick * 13 + Math.abs(stock.change)) % 97) - 48;
 
@@ -62,10 +64,12 @@ const percentile = (
         Math.ceil(share * timings.length) - 1
       ];
 
-// Top movers of a whole index: `For` renders a row once per `by` key. A new order moves the rows
-// that changed places, and each row's bindings rewrite only the texts that changed. An update is
-// timed from the write to the finished layout, in this browser; a key that changes every update
-// makes `For` build every row again.
+// Top movers of a whole index: `For` renders a row once per
+// `by` key. A new order moves the rows that changed places,
+// and each row's bindings rewrite only the texts that
+// changed. An update is timed from the write to the
+// finished layout, in this browser; a key that changes
+// every update makes `For` build every row again.
 export const Board = (): Node => {
   const size = signal<number>(500);
   const market = signal<readonly Stock[]>(marketAtOpen(size.value));
@@ -82,7 +86,8 @@ export const Board = (): Node => {
       tick.value += 1;
       market.value = priceTick(market.value, tick.value);
     });
-    // reading the height makes the browser lay out the new order now, inside the timing
+    // reading the height makes the browser lay out the new
+    // order now, inside the timing
     void tower?.offsetHeight;
     timings.value = [
       ...timings.value.slice(1 - timingWindow),
@@ -120,7 +125,8 @@ export const Board = (): Node => {
     });
   };
   // #region focus
-  // `peek` reads without subscribing: the key is read while the list updates, not to update it
+  // `peek` reads without subscribing: the key is read while
+  // the list updates, not to update it
   const keyOf = (stock: Stock): string =>
     newKeys.peek() ? `${tick.peek()}:${stock.id}` : stock.id;
 

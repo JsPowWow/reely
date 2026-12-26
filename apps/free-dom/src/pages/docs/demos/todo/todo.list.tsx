@@ -1,6 +1,6 @@
 import { For, signal } from '@reely/dommy';
 
-import { t, wordName } from '../../../../demo/demo.words';
+import { sayName, t } from '../../../../demo/demo.words';
 
 import css from './todo.module.css';
 
@@ -20,7 +20,9 @@ export const TodoList = (): Node => {
     <div className={css.row}>
       <ul className={css.list}>
         <For each={todos} by={(todo) => todo.id}>
-          {(todo) => <li className={css.item}>{wordName(todo().title)}</li>}
+          {(todo) => (
+            <li className={css.item}>{() => sayName(todo().title)}</li>
+          )}
         </For>
       </ul>
       <button onClick={() => (todos.value = [...todos.value].reverse())}>

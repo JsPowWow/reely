@@ -5,7 +5,8 @@ import { t } from '../../../../demo/demo.words';
 
 import css from '../demos.module.css';
 
-// The view under test takes its signal, so a test can write it.
+// The view under test takes its
+// signal, so a test can write it.
 export const TicketTotal = ({ tickets }: { tickets: Signal<number> }): Node => (
   <p className={css.plate}>
     {t('Tickets:')} {tickets}

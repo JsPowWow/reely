@@ -5,14 +5,16 @@ import { t } from '../../../../demo/demo.words';
 
 import css from '../demos.module.css';
 
-// A node built in a click handler has no owner: taking it off the page does not unsubscribe it.
+// A node built in a click handler has no owner: taking it
+// off the page does not unsubscribe it.
 export const Leak = (): Node => {
   const score = signal(0);
   const listening = signal(0);
   const shown = signal(false);
   const Score = (): Node => <output className={css.value}>{score}</output>;
   const slot = <div />;
-  // how many bindings still read `score`, asked after each click
+  // how many bindings still read
+  // `score`, asked after each click
   const count = (): number => (listening.value = subscriberCount(score));
 
   // #region focus

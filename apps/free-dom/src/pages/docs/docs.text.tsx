@@ -86,9 +86,10 @@ const en = {
           <h2>Mount a view</h2>
           <Code caption='main.tsx' source={mountSource} />
           <p>
-            <code>mount</code> renders once. After that, only the nodes bound to a signal change: in this view, a
-            keystroke rewrites the one text node of the counter and nothing else. <code>unmount()</code> removes the
-            view with every binding it made.
+            A <DocLink slug='signals'>signal</DocLink> is a value that remembers who reads it and updates them when it
+            is written. <code>mount</code> renders once. After that, only the nodes bound to a signal change: in this
+            view, a keystroke rewrites the one text node of the counter and nothing else. <code>unmount()</code> removes
+            the view with every binding it made.
           </p>
           <p>
             The textarea writes with <code>message.set(text)</code>, the like button with <code>likes.value += 1</code>:
@@ -116,22 +117,23 @@ const en = {
             view above in it: <code>npm run dev</code> shows it.
           </p>
           <h2>Turn on the warnings</h2>
+          <p>
+            With a logger, dommy tells you in the console about what it cannot do for you: a list rendered as text, a
+            binding nobody will release, a <code>For</code> key used twice. Install it first, then hand it to dommy.
+          </p>
+          <Code caption='Terminal: the logger' source={plain('npm i -D @reely/logger')} />
           <Code
             caption='main.tsx: warnings'
             source={plain(
               "import { defineDommyConfig } from '@reely/dommy';\nimport { scopedLogger } from '@reely/logger';\n\ndefineDommyConfig({ useLogger: true, logger: scopedLogger(), warnUnowned: true });"
             )}
           />
-          <p>
-            With <code>npm i -D @reely/logger</code>, dommy tells you in the console about what it cannot do for you: a
-            list rendered as text, a binding nobody will release, a <code>For</code> key used twice.
-          </p>
-          <h2>Coming from React</h2>
+          <h2 id='common-mistakes'>Common mistakes</h2>
           <ul>
             <li>
-              <code>{'{count.value}'}</code> and <code>{'{`${count.value} left`}'}</code> are read once, when the view
-              is built. Pass the signal, <code>{'{count}'}</code>, or a function,{' '}
-              <code>{'{() => `${count.value} left`}'}</code>.
+              A component runs once. <code>{'{count.value}'}</code>, <code>{'{`${count}`}'}</code> and{' '}
+              <code>{'{`${count.value} left`}'}</code> are read once, when the view is built, and never change. Pass the
+              signal, <code>{'{count}'}</code>, or a function, <code>{'{() => `${count} left`}'}</code>.
             </li>
             <li>
               <code>todos.value.push(todo)</code> changes the array but tells nobody: write a new one,{' '}
@@ -139,19 +141,12 @@ const en = {
             </li>
             <li>
               A list is <code>For</code> with <code>by</code>, not <code>.map()</code> with <code>key</code>; a branch
-              is <code>Show</code>, whose <code>when</code> takes a signal or a function.
+              is <code>Show</code>, whose <code>when</code> takes a signal or a function, not a boolean.
             </li>
             <li>
               A cleanup goes to <code>onCleanup</code>: an effect that returns one does not type-check.
             </li>
           </ul>
-          <p>
-            The rest, React and Solid side by side:{' '}
-            <a href='https://github.com/JsPowWow/reely/tree/main/packages/dommy#coming-from-react-or-solid'>
-              the dommy README
-            </a>
-            .
-          </p>
         </>
       ),
     },
@@ -527,6 +522,14 @@ const en = {
             goes back to 0, because the cleanup the stopwatch registered ran and cleared its timer.
           </p>
           <h2>Who takes a view down</h2>
+          <p>
+            What a view releases is held by its owner: the list of its bindings, effects and cleanups. Every mount,
+            branch and row has one of its own; see{' '}
+            <DocLink slug='advanced' at='what-an-owner-releases'>
+              what an owner releases
+            </DocLink>
+            .
+          </p>
           <ul>
             <li>
               <code>unmount()</code>, the function <code>mount</code> returned.

@@ -12,7 +12,8 @@ const loadForecast = (city: string): Promise<Forecast> =>
 
 const city = signal('Lisbon');
 
-// A resource: the getter reads `city`, so a new city loads again, and a late answer for the old one is dropped.
+// A resource: the getter reads `city`, so a new city loads
+// again, and a late answer for the old one is dropped.
 export const Weather = (): Node => (
   <section>
     <select onChange={(event) => city.set(event.currentTarget.value)}>

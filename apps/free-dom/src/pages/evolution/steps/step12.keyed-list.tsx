@@ -11,7 +11,8 @@ interface Stock {
   change: number;
 }
 
-// three letters per stock, all different: 263 and 26³ share no factor
+// three letters per stock, all
+// different: 263 and 26³ share no factor
 const symbolOf = (slot: number): string => {
   const code = (slot * 263 + 1331) % 26 ** 3;
   return [code / 26 ** 2, code / 26, code]
@@ -26,7 +27,8 @@ const marketAtOpen = (size: number): Stock[] =>
     change: 0,
   }));
 
-// Every stock has its own drift, and its own good and bad ticks: a made-up market, the same on every visit.
+// Every stock has its own drift, and its own good and bad
+// ticks: a made-up market, the same on every visit.
 const tickMove = (stock: Stock, tick: number): number =>
   ((Number(stock.id) * 37 + tick * 13 + Math.abs(stock.change)) % 97) - 48;
 
@@ -41,8 +43,9 @@ const priceTick = (market: readonly Stock[], tick: number): Stock[] =>
 const formatChange = (change: number): string =>
   `${change < 0 ? '−' : '+'}${(Math.abs(change) / 100).toFixed(2)}%`;
 
-// Top movers: `For` renders a row once per `by` key. A new order moves the rows that changed
-// places, and each row's bindings rewrite only the texts that changed.
+// Top movers: `For` renders a row once per `by` key. A new
+// order moves the rows that changed places, and each row's
+// bindings rewrite only the texts that changed.
 export const Board = (): Node => {
   const market = signal<readonly Stock[]>(marketAtOpen(8));
   const tick = signal(0);

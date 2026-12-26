@@ -2,7 +2,8 @@ import { button, div, effect, output, signal } from '@reely/dommy';
 
 import css from './tickets.module.css';
 
-// A signal holds the state; an effect reads it, so it redraws the output after every change.
+// A signal holds the state; an effect reads it, so it
+// redraws the output after every change.
 export const Tickets = (): HTMLElement => {
   let result: HTMLOutputElement | undefined;
   const tickets = signal(0);
