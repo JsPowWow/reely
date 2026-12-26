@@ -58,11 +58,11 @@ export const advancedTextRu: DocsText['topics']['advanced'] = {
 
       <h3 id='effects-and-batch'>{titles['effects-and-batch']}</h3>
       <p>
-        Эффект выполняется прямо во время записи, которая изменила прочитанное им, поэтому на следующей строке результат
-        уже готов. С привязками так же: когда запись вернула управление, DOM уже обновлён. <code>batch</code>{' '}
-        придерживает эффекты, пока не сделаны все записи, и запускает каждый один раз с итоговыми значениями. Он
-        действует только на записи, сделанные до возврата из его функции: после <code>await</code> он уже не работает.
-        Подробнее — <DocLink slug='batch'>Группировка записей</DocLink>.
+        Эффект выполняется прямо во время записи, которая изменила прочитанное им, поэтому вне эффекта и{' '}
+        <code>batch</code> на следующей строке результат уже готов. С привязками так же: сразу после присваивания DOM
+        уже обновлён. <code>batch</code> придерживает эффекты, пока не сделаны все записи, и запускает каждый один раз с
+        итоговыми значениями. Он действует только на записи, сделанные до возврата из его функции: после{' '}
+        <code>await</code> он уже не работает. Подробнее — <DocLink slug='batch'>Группировка записей</DocLink>.
       </p>
       <Code caption='cart.ts' source={batchSource} />
 
@@ -103,14 +103,17 @@ export const advancedTextRu: DocsText['topics']['advanced'] = {
       <h3 id='self-referencing'>{titles['self-referencing']}</h3>
       <p>
         Собственная запись не перезапускает эффект, поэтому читать и писать один сигнал можно: зацикливания не будет.
-        Запись извне эффект по-прежнему запускает, а это и нужно, чтобы держать значение в границах.
+        Запись извне эффект по-прежнему запускает, а это и нужно, чтобы держать значение в границах. Но поправка
+        происходит после записи: эффект, подписавшийся раньше, или чтение внутри того же <code>batch</code> ещё увидят
+        130. Если этого нельзя допустить, ограничивайте там, где пишете.
       </p>
       <Code caption='health.ts' source={selfWriteSource} />
       <p>
-        Это один шаг на каждую запись извне, а не повторение до конечного значения:{' '}
-        <code>if (x.value {'<'} 10) x.value++</code> остановится на 1. Через <code>computed</code> то же самое: эффект,
-        который читает его и пишет в сигнал под ним, останется со старым значением до следующей записи извне. Если
-        значение просто следует из других, вычисляйте его в <code>computed</code>, а не записывайте.
+        Это один шаг на каждую запись извне, а не повторение до конечного значения. Если в эффекте стоит{' '}
+        <code>if (x.value {'<'} 10) x.value++</code>, а <code>x</code> был 0, он станет 1, а не 10. С{' '}
+        <code>computed</code> так же: эффект читает его и пишет в сигнал, от которого этот <code>computed</code>{' '}
+        зависит, но сам остаётся со старым значением до следующей записи извне. Если значение просто следует из других,
+        вычисляйте его в <code>computed</code>, а не записывайте.
       </p>
 
       <h3 id='errors'>{titles.errors}</h3>
@@ -131,8 +134,8 @@ export const advancedTextRu: DocsText['topics']['advanced'] = {
         </li>
         <li>
           На экране: привязка сохраняет прежний текст. Ветка <code>Show</code> остаётся пустой, пока <code>when</code>{' '}
-          не сменит истинность, ветка <code>Keyed</code> — до следующего значения. <code>For</code>, у которого не
-          построилась новая строка, оставляет прежний список.
+          не станет из истинного ложным или наоборот, ветка <code>Keyed</code> — до следующего значения.{' '}
+          <code>For</code>, у которого не построилась новая строка, оставляет прежний список.
         </li>
         <li>
           Границ ошибок (error boundary) нет. Представление для ошибки (<code>catch</code>) есть только у{' '}
@@ -157,15 +160,18 @@ export const advancedTextRu: DocsText['topics']['advanced'] = {
       <Code caption='score.ts' source={cycleSource} />
 
       <h2 id='owner'>{titles.owner}</h2>
-      <p>Здесь о том, что и когда перестаёт слушать изменения, чтобы убранный интерфейс ничего не стоил.</p>
+      <p>
+        Здесь о том, что и когда перестаёт слушать изменения, чтобы убранный интерфейс не тратил ни память, ни время.
+      </p>
 
       <h3 id='what-an-owner-releases'>{titles['what-an-owner-releases']}</h3>
       <p>
         Владелец (owner) — это список того, что потом нужно отменить: эффекты и привязки, созданные, пока он был
         текущим, и функции из <code>onCleanup</code>. Свой владелец есть у каждого <code>mount</code>, у каждой ветки{' '}
         <code>Show</code>, <code>Keyed</code>, <code>For</code> и <code>Await</code> и у каждого запуска эффекта. Когда
-        его освобождают, весь список отменяется. Сами сигналы освобождать не надо: тот, который никто не читает, уберёт
-        сборщик мусора, как любой объект. Подробнее — <DocLink slug='lifecycle'>Монтирование и очистка</DocLink>.
+        его освобождают, весь список отменяется. Сами сигналы освобождать не надо: когда на сигнал никто не ссылается,
+        его уберёт сборщик мусора, как любой объект. Подробнее —{' '}
+        <DocLink slug='lifecycle'>Монтирование и очистка</DocLink>.
       </p>
       <Code caption='scoreboard.tsx' source={ownerSource} />
 
@@ -175,8 +181,8 @@ export const advancedTextRu: DocsText['topics']['advanced'] = {
         обработчике клика и вставили вручную, владельца нет, и он обновляется, пока жив сигнал.
       </p>
       <p>
-        Попробуйте: несколько раз нажмите «Переключить через Show», потом «Переключить вручную». После <code>Show</code>{' '}
-        счётчик возвращается к нулю, а от ручной вставки растёт с каждым новым узлом, даже если его уже убрали.
+        Попробуйте: нажмите «Переключить через Show» два раза, и счётчик снова ноль. Потом несколько раз нажмите
+        «Переключить вручную»: он растёт с каждым новым узлом, даже если тот уже убрали.
       </p>
       {leak}
       <p>
@@ -192,7 +198,7 @@ export const advancedTextRu: DocsText['topics']['advanced'] = {
         Чтение сигнала внутри эффекта подписывает на него. Если значение нужно сейчас, а перезапускаться из-за него не
         надо, читайте через <code>untracked</code> или <code>peek()</code>.
       </p>
-      <Code caption='chat.ts' source={untrackedSource} />
+      <Code caption='laps.ts' source={untrackedSource} />
 
       <h3 id='signal-dom-node'>{titles['signal-dom-node']}</h3>
       <p>
@@ -213,8 +219,7 @@ export const advancedTextRu: DocsText['topics']['advanced'] = {
       <h3 id='not-there'>{titles['not-there']}</h3>
       <ul>
         <li>
-          <strong>Страница пуста, пока не выполнится скрипт.</strong> Серверного рендеринга и гидратации нет. Этот сайт
-          при сборке записывает свои страницы в файлы, а приложение потом рисует их заново.{' '}
+          <strong>Страница пуста, пока не выполнится скрипт.</strong> Серверного рендеринга и гидратации нет.{' '}
           <a href={`${sitePaths.dommy}#status`}>Что такое dommy и чего в нём пока нет</a>.
         </li>
         <li>
@@ -223,7 +228,7 @@ export const advancedTextRu: DocsText['topics']['advanced'] = {
           <a href={`${sitePaths.dommy}#status`}>Что такое dommy и чего в нём пока нет</a>.
         </li>
         <li>
-          <strong>Одна упавшая привязка бросает исключение из вашей записи.</strong> Границ ошибок нет: кроме{' '}
+          <strong>Ошибка в привязке вылетает там, где вы меняете сигнал.</strong> Границ ошибок нет: кроме{' '}
           <code>catch</code> у <code>Await</code> и <code>Router</code>, ловите ошибку там, где пишете.{' '}
           <DocLink slug='advanced' at='errors'>
             {titles.errors}
@@ -231,8 +236,8 @@ export const advancedTextRu: DocsText['topics']['advanced'] = {
           .
         </li>
         <li>
-          <strong>Нет контекста и стора.</strong> Импортируйте сигнал из модуля или передайте пропсом, по одному на
-          каждую изменяющуюся вещь.{' '}
+          <strong>Нет контекста и стора.</strong> Импортируйте сигнал из модуля или передайте пропсом, отдельный на
+          каждое изменяемое значение.{' '}
           <DocLink slug='advanced' at='signal-granularity'>
             {titles['signal-granularity']}
           </DocLink>
@@ -244,8 +249,8 @@ export const advancedTextRu: DocsText['topics']['advanced'] = {
           <DocLink slug='lifecycle'>Монтирование и очистка</DocLink>.
         </li>
         <li>
-          <strong>В старом браузере не запустится.</strong> Нужны TypeScript 5.4 или новее и{' '}
-          <code>AbortSignal.any</code>: Chrome и Edge 116, Firefox 124, Safari 17.4 или новее.{' '}
+          <strong>Нужны свежие компилятор и браузер.</strong> Для проверки типов — TypeScript 5.4 или новее, для запуска
+          — <code>AbortSignal.any</code>: Chrome и Edge 116, Firefox 124, Safari 17.4 или новее.{' '}
           <DocLink slug='getting-started' at='set-up-jsx'>
             Настройка JSX
           </DocLink>
@@ -276,8 +281,8 @@ export const advancedTextRu: DocsText['topics']['advanced'] = {
           <DocLink slug='bindings'>Привязки</DocLink>.
         </li>
         <li>
-          <strong>Узел из сигнала виден текстом или не виден вовсе.</strong> Привязанный дочерний элемент — это текст.
-          Храните данные и пользуйтесь <code>Show</code>.{' '}
+          <strong>Вместо узла из сигнала виден текст или пустое место.</strong> Привязанный дочерний элемент — это
+          текст. Храните данные и пользуйтесь <code>Show</code>.{' '}
           <DocLink slug='advanced' at='signal-dom-node'>
             {titles['signal-dom-node']}
           </DocLink>
@@ -307,7 +312,8 @@ export const advancedTextRu: DocsText['topics']['advanced'] = {
           <strong>
             <code>innerHTML</code> и <code>srcObject</code> не принимаются как пропсы.
           </strong>{' '}
-          Пропсы — это только атрибуты и живое состояние. Всё остальное задавайте через <code>elementRef</code>.{' '}
+          Пропсы задают только атрибуты и состояние вроде <code>value</code> и <code>checked</code>. Всё остальное
+          задавайте через <code>elementRef</code>.{' '}
           <DocLink slug='elements' at='attributes-vs-properties'>
             Атрибуты и свойства
           </DocLink>
@@ -373,7 +379,7 @@ export const advancedTextRu: DocsText['topics']['advanced'] = {
         </li>
         <li>
           <strong>Старый запрос не отменяется.</strong> <code>Await</code> покажет только последний промис, но
-          вытесненный запрос продолжит выполняться. Отмените его в <code>onCleanup</code> внутри геттера.{' '}
+          устаревший запрос продолжит выполняться. Отмените его в <code>onCleanup</code> внутри геттера.{' '}
           <DocLink slug='async' at='latest-promise'>
             Только последний промис
           </DocLink>
@@ -395,8 +401,8 @@ export const advancedTextRu: DocsText['topics']['advanced'] = {
           <DocLink slug='async'>Асинхронность</DocLink>.
         </li>
         <li>
-          <strong>Эффект не доводит значение до цели.</strong> Собственная запись, в отличие от записи извне, не
-          перезапускает его.{' '}
+          <strong>Эффект срабатывает только один раз и не доводит значение до цели.</strong> Собственные записи его не
+          перезапускают, записи из других мест — перезапускают.{' '}
           <DocLink slug='advanced' at='self-referencing'>
             {titles['self-referencing']}
           </DocLink>
@@ -406,7 +412,7 @@ export const advancedTextRu: DocsText['topics']['advanced'] = {
           <strong>
             Ошибка <code>a cycle of effects</code>.
           </strong>{' '}
-          Два эффекта подпитывают друг друга. Одно из значений вычисляйте через <code>computed</code>.{' '}
+          Два эффекта запускают друг друга. Одно из значений вычисляйте через <code>computed</code>.{' '}
           <DocLink slug='advanced' at='cycles'>
             {titles.cycles}
           </DocLink>
@@ -473,8 +479,12 @@ export const advancedTextRu: DocsText['topics']['advanced'] = {
       <p>
         Чтобы вставить интерфейс в страницу, которой вы не управляете, оберните его в свой элемент (custom element).
         Браузер сообщит ему, когда страница его удалит, даже через <code>innerHTML = ''</code>, и он всё освободит.
-        Shadow DOM не пропускает селекторы страницы внутрь, а ваш <code>{'<style>'}</code> не выпускает наружу. Без
-        своего элемента сохраните функцию, которую вернул <code>mount</code>, и вызовите её перед очисткой контейнера.
+        Shadow DOM не пропускает селекторы страницы внутрь, а ваш <code>{'<style>'}</code> не выпускает наружу.
+        Наследуемые стили, например шрифт и цвет, всё же проходят; их сбрасывает <code>:host {'{ all: initial }'}</code>
+        . Без своего элемента сохраните функцию, которую вернул <code>mount</code>, и вызовите её перед очисткой
+        контейнера. В примере все экземпляры показывают один сигнал; свои данные каждому передавайте через атрибуты. При
+        переносе элемента интерфейс освобождается и строится заново, поэтому то, что должно сохраниться, держите вне
+        его.
       </p>
       <Code caption='visitor.count.tsx' source={widgetSource} />
 
@@ -494,8 +504,8 @@ export const advancedTextRu: DocsText['topics']['advanced'] = {
       <p>
         <code>persisted</code> из <code>@reely/dommy-kit</code> — это сигнал, который хранится в{' '}
         <code>localStorage</code>. Если хранилище переполнено или закрыто, значение остаётся в памяти, а{' '}
-        <code>onSaveError</code> узнаёт об ошибке. JSON не сохраняет сигналы, поэтому храните простые данные. Как
-        сделать то же своими руками — в{' '}
+        <code>onSaveError</code> узнаёт об ошибке. JSON не восстанавливает сигналы: сохраняйте простые значения,
+        например <code>done: true</code>, а при загрузке создавайте сигналы заново. Как сделать то же своими руками — в{' '}
         <DocLink slug='first-app' at='saving'>
           списке дел
         </DocLink>
@@ -505,16 +515,16 @@ export const advancedTextRu: DocsText['topics']['advanced'] = {
 
       <h3 id='search'>{titles.search}</h3>
       <p>
-        Дождитесь, пока человек перестанет печатать, потом загружайте и отменяйте запрос, который вытеснен новым.{' '}
-        <code>later</code> внутри эффекта — это debounce для сигнала.
+        Дождитесь, пока человек перестанет печатать, потом загружайте и отменяйте устаревший запрос. <code>later</code>{' '}
+        внутри эффекта — это debounce для сигнала.
       </p>
       <Code caption='search.tsx' source={searchSource} />
 
       <h3 id='custom-elements'>{titles['custom-elements']}</h3>
       <p>
         Объявите тег в <code>HTMLElementTagNameMap</code>, а его событие в <code>HTMLElementEventMap</code>, и JSX будет
-        знать типы обоих. Строковый или числовой проп становится атрибутом, так что элемент его отслеживает. Своему
-        событию нужны <code>on:</code> и точное имя.
+        знать типы обоих. Строковый или числовой проп становится атрибутом, так что элемент его отслеживает. Для своего
+        события пишите <code>on:</code> и его точное имя.
       </p>
       <p>
         Попробуйте: нажмите на звезду. Элемент отправит <code>rating-change</code>, сигнал получит число, и вслед за ним
