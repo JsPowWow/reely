@@ -63,12 +63,15 @@ const TodoApp = (): Node => {
     draft.value = '';
   };
 
-  const remove = (id: number, button: Element): void => {
-    const row = button.closest('li');
+  // a change can take the row of `control` off the list, and the focus with it:
+  // hand it to the same control of the next row, the one before, or the field
+  const keepFocus = (control: Element, change: () => void): void => {
+    const row = control.closest('li');
     const near = row?.nextElementSibling ?? row?.previousElementSibling;
-    todos.value = todos.value.filter((todo) => todo.id !== id);
-    // the button has gone with its row: hand the focus on
-    (near?.querySelector('button') ?? field)?.focus();
+    change();
+    if (row?.parentNode === null) {
+      (near?.querySelector<HTMLElement>(control.localName) ?? field)?.focus();
+    }
   };
 
   return (
@@ -94,14 +97,21 @@ const TodoApp = (): Node => {
                   <input
                     type='checkbox'
                     checked={done}
-                    onChange={(event) => (done.value = event.currentTarget.checked)}
+                    onChange={(event) => {
+                      const box = event.currentTarget;
+                      keepFocus(box, () => (done.value = box.checked));
+                    }}
                   />{' '}
                   {title}
                 </label>
                 <button
                   type='button'
                   aria={{ ariaLabel: `Remove ${title}` }}
-                  onClick={(event) => remove(id, event.currentTarget)}
+                  onClick={(event) =>
+                    keepFocus(event.currentTarget, () => {
+                      todos.value = todos.value.filter((todo) => todo.id !== id);
+                    })
+                  }
                 >
                   Remove
                 </button>
