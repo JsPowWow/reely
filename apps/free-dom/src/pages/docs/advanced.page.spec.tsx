@@ -3,6 +3,7 @@ import { mount } from '@reely/dommy';
 import { chooseLocale } from '../../i18n/locale';
 import { textsLoaded } from '../../i18n/localized';
 import { advancedOutline } from './advanced.outline';
+import { narrowQuery } from './docs.narrow';
 import { DocsPage } from './docs.page';
 
 const disposers: VoidFunction[] = [];
@@ -49,5 +50,39 @@ describe.each(['en', 'ru'] as const)('the advanced topics page (%s)', (locale) =
     expect(shown.querySelector('article')?.firstElementChild?.tagName).toBe('NAV');
     expect(shown.querySelector('section figure')).toBeNull();
     expect(shown.querySelectorAll('article figure')).toHaveLength(5);
+  });
+});
+
+describe('the contents on a phone or a tablet held upright', () => {
+  const widthMatches = (narrow: boolean): void => {
+    vi.stubGlobal('matchMedia', (query: string) =>
+      Object.assign(new EventTarget(), { matches: narrow && query === narrowQuery })
+    );
+  };
+  const contents = (): [boolean | undefined, string | null | undefined] => {
+    const fold = page().querySelector<HTMLDetailsElement>('article nav details');
+    return [fold?.open, fold?.querySelector('summary')?.textContent];
+  };
+
+  afterEach(() => {
+    disposers.splice(0).forEach((dispose) => dispose());
+    vi.unstubAllGlobals();
+    chooseLocale('en');
+  });
+
+  it.each([
+    ['en', `On this page · ${ids().length}`],
+    ['ru', `На этой странице · ${ids().length}`],
+  ] as const)('are one closed disclosure that counts its entries (%s)', async (locale, summary) => {
+    widthMatches(true);
+    await speak(locale);
+
+    expect(contents()).toEqual([false, summary]);
+  });
+
+  it('stand open where the page is wide', () => {
+    widthMatches(false);
+
+    expect(contents()[0]).toBe(true);
   });
 });

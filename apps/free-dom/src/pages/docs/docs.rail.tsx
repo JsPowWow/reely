@@ -5,6 +5,7 @@ import { Localized } from '../../i18n/localized.view';
 import guide from '../../site/guide.module.css';
 import { revealCurrent } from '../../site/rail.reveal';
 import { docHref, sitePaths } from '../../site/site.paths';
+import { narrowQuery } from './docs.narrow';
 import { docsText } from './docs.text';
 import { docGroups, docTopics } from './docs.topics';
 
@@ -24,7 +25,6 @@ const foldLabel = (topic?: DocTopic): string => {
  * page has the screen.
  */
 export const DocsRail = ({ topic }: { topic?: DocTopic }): Node => {
-  const narrowQuery = '(max-width: 60em)';
   const narrow = media(narrowQuery);
   return revealCurrent(
     <nav className={guide.rail} aria={{ ariaLabel: () => docsText().railLabel }}>
