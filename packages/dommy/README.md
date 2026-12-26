@@ -72,9 +72,9 @@ import { a, li, ul } from '@reely/dommy';
 
 const links = ul({ className: 'links' }, li(null, a({ href: '/docs' }, 'Docs')));
 const same = (
-  <ul className="links">
+  <ul className='links'>
     <li>
-      <a href="/docs">Docs</a>
+      <a href='/docs'>Docs</a>
     </li>
   </ul>
 );
@@ -165,7 +165,11 @@ const unread = signal(3);
 const Link = ({ href, children }: { href: string; children?: ReelyNode }): Node => <a href={href}>{children}</a>;
 const Unread = (): ReelyNode => () => `Inbox (${unread.value})`;
 
-document.body.append(<Link href="/inbox"><Unread /></Link>);
+document.body.append(
+  <Link href='/inbox'>
+    <Unread />
+  </Link>
+);
 ```
 
 A component is a plain function, so it can be called as one: `mount(el, () => Card({ file }))` is `<Card file={file} />`; `createElement(Card)` needs props only when `Card` has a required one. A component that wraps an element types its props with `MaybeReactive<T>` (a value, or a signal or getter of it), `DOMElementStyles` and `DOMElementAria`, and fits the `Component` type.
@@ -246,34 +250,34 @@ const progress = (
 );
 ```
 
-A template string is a plain string: `` {`${uploaded}%`} `` renders the value it had then and never updates. Put it in a function, `` {() => `${uploaded}%`} ``, or keep the signal a child of its own, `{uploaded}%`.
+A template string is a plain string: ``{`${uploaded}%`}`` renders the value it had then and never updates. Put it in a function, ``{() => `${uploaded}%`}``, or keep the signal a child of its own, `{uploaded}%`.
 
 A function child renders text; to switch between nodes, use `Show` or `Keyed`. To toggle one class among static ones, bind the whole `className`: `className={() => (flash.value ? 'cell flash' : 'cell')}`, still one attribute write per change. A bound `null` or `undefined` removes the attribute; the state above goes back to what a new element has: an empty value, `false`, `volume={1}`, `playbackRate={1}`, `currentTime={0}`, `selectedIndex={-1}`. A boolean prop (`hidden`, `disabled`, `autoplay`, `noValidate`) takes `true` and `false`: they are written to the element's property, or, where it has none, add or remove the attribute.
 
 ## Coming from React or Solid
 
-| There | In dommy |
-| --- | --- |
-| A component runs again (React) | It runs once. `{count}` and `{() => count.value * 2}` stay bound; `{count.value}` is read once |
-| `useState`, `createSignal` | `signal` |
-| `useMemo`, `createMemo` | `computed` |
-| An effect returns its cleanup (React) | `onCleanup` inside `effect`; an effect that returns a function is a type error |
-| A ref or a JSX variable typed as its element | A JSX tag is a `Node`: take the element from [its factory or `elementRef`](#elements) |
-| `class`, `for`, `classList` | `className`, `htmlFor`, a bound `className` |
-| `style={{ color: 'red' }}` | `styles={{ color: 'red' }}`, an object only |
-| `ref` | `elementRef` |
-| `strokeWidth` on SVG | `stroke-width`, as SVG writes it |
-| `onChange` on each keystroke (React) | `onInput`. `onChange` also compiles, but is the DOM's `change` event |
-| `onDoubleClick` | `onDblClick` |
-| `autoFocus`, `autoComplete` | `autofocus`, `autocomplete` |
-| `dangerouslySetInnerHTML`, `innerHTML` | No prop: children are the content, `elementRef` reaches the element |
-| `items.map(…)` with `key` | [`<For each={items} by={…}>`](#lists); `key` is ignored |
-| `when={count > 0}` (Solid) | `when={() => count.value > 0}`: a signal or a getter, not a boolean |
-| `{count()}` stays live (Solid's compiler wraps it) | No compiler: `{count()}` is read once. Write `{count}` or `{() => count()}` |
+| There                                                 | In dommy                                                                                                        |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| A component runs again (React)                        | It runs once. `{count}` and `{() => count.value * 2}` stay bound; `{count.value}` is read once                  |
+| `useState`, `createSignal`                            | `signal`                                                                                                        |
+| `useMemo`, `createMemo`                               | `computed`                                                                                                      |
+| An effect returns its cleanup (React)                 | `onCleanup` inside `effect`; an effect that returns a function is a type error                                  |
+| A ref or a JSX variable typed as its element          | A JSX tag is a `Node`: take the element from [its factory or `elementRef`](#elements)                           |
+| `class`, `for`, `classList`                           | `className`, `htmlFor`, a bound `className`                                                                     |
+| `style={{ color: 'red' }}`                            | `styles={{ color: 'red' }}`, an object only                                                                     |
+| `ref`                                                 | `elementRef`                                                                                                    |
+| `strokeWidth` on SVG                                  | `stroke-width`, as SVG writes it                                                                                |
+| `onChange` on each keystroke (React)                  | `onInput`. `onChange` also compiles, but is the DOM's `change` event                                            |
+| `onDoubleClick`                                       | `onDblClick`                                                                                                    |
+| `autoFocus`, `autoComplete`                           | `autofocus`, `autocomplete`                                                                                     |
+| `dangerouslySetInnerHTML`, `innerHTML`                | No prop: children are the content, `elementRef` reaches the element                                             |
+| `items.map(…)` with `key`                             | [`<For each={items} by={…}>`](#lists); `key` is ignored                                                         |
+| `when={count > 0}` (Solid)                            | `when={() => count.value > 0}`: a signal or a getter, not a boolean                                             |
+| `{count()}` stays live (Solid's compiler wraps it)    | No compiler: `{count()}` is read once. Write `{count}` or `{() => count()}`                                     |
 | Props are tracked getters; do not destructure (Solid) | Props are plain values: destructure freely, and pass the signal or a getter, not its value, to keep a prop live |
-| `<Switch>`/`<Match>` (Solid) | `Keyed` over the case, or nested `Show` |
-| `<Index>` (Solid): a row per position | `For` over the positions, `by` the position; a row reads `() => cells.value[at()]` |
-| `<Suspense>` (Solid) | [`Await`](#async) around the one promise, or `Promise.all` |
+| `<Switch>`/`<Match>` (Solid)                          | `Keyed` over the case, or nested `Show`                                                                         |
+| `<Index>` (Solid): a row per position                 | `For` over the positions, `by` the position; a row reads `() => cells.value[at()]`                              |
+| `<Suspense>` (Solid)                                  | [`Await`](#async) around the one promise, or `Promise.all`                                                      |
 
 Not in dommy, by choice, with what to use instead:
 
@@ -365,7 +369,7 @@ addEventListener('online', () => online.set(true));
 addEventListener('offline', () => online.set(false));
 
 const status = (
-  <Show when={online} fallback={<p role="alert">You are offline. Changes will sync when you are back.</p>}>
+  <Show when={online} fallback={<p role='alert'>You are offline. Changes will sync when you are back.</p>}>
     <p>All changes saved</p>
   </Show>
 );
@@ -437,7 +441,11 @@ const orders = (
   <Await
     promise={() => loadOrders(page.value)}
     fallback={() => <p>Loading page {page}…</p>}
-    catch={(error) => <p>Page {page} did not load: {error.message}</p>}
+    catch={(error) => (
+      <p>
+        Page {page} did not load: {error.message}
+      </p>
+    )}
   >
     {(orderIds) => (
       <ul>
@@ -463,7 +471,7 @@ const loadScores = (round: number): Promise<number[]> =>
 const round = signal(1);
 
 const scores = (
-  <Await promise={() => loadScores(round.value)} reload="keep" fallback="Loading…" catch={(error) => error.message}>
+  <Await promise={() => loadScores(round.value)} reload='keep' fallback='Loading…' catch={(error) => error.message}>
     {(points) => <p>Best score: {Math.max(...points)}</p>}
   </Await>
 );
@@ -523,12 +531,12 @@ A view is built once, so an error thrown while it is built comes out of `mount`,
 
 There is no error boundary. `Show`, `Keyed` and `For` catch nothing:
 
-| What throws | What is left on screen |
-| --- | --- |
-| A binding | Its text or attribute as it was. It stays bound and runs again on the next change. |
-| A branch of `Show` | An empty place, until the truthiness of `when` changes. |
-| A branch of `Keyed` | An empty place, until the next value. |
-| `by` or a new row of `For` | The list as it was. |
+| What throws                | What is left on screen                                                             |
+| -------------------------- | ---------------------------------------------------------------------------------- |
+| A binding                  | Its text or attribute as it was. It stays bound and runs again on the next change. |
+| A branch of `Show`         | An empty place, until the truthiness of `when` changes.                            |
+| A branch of `Keyed`        | An empty place, until the next value.                                              |
+| `by` or a new row of `For` | The list as it was.                                                                |
 
 The other bindings and effects of the same write still run; the first error is rethrown after them, and every later one is reported as uncaught. The [`@reely/signals`](https://www.npmjs.com/package/@reely/signals) README covers the rest: what an effect keeps after a throw, and how computeds behave.
 
@@ -577,9 +585,17 @@ import { signal } from '@reely/dommy';
 const goal = signal(0.4); // the share of today's steps goal
 
 const ring = (
-  <svg viewBox="0 0 36 36" className="goal">
-    <circle cx={18} cy={18} r={15.9} fill="none" stroke="#e5e7eb" stroke-width={3} />
-    <circle cx={18} cy={18} r={15.9} fill="none" stroke="#16a34a" stroke-width={3} stroke-dasharray={() => `${goal.value * 100} 100`} />
+  <svg viewBox='0 0 36 36' className='goal'>
+    <circle cx={18} cy={18} r={15.9} fill='none' stroke='#e5e7eb' stroke-width={3} />
+    <circle
+      cx={18}
+      cy={18}
+      r={15.9}
+      fill='none'
+      stroke='#16a34a'
+      stroke-width={3}
+      stroke-dasharray={() => `${goal.value * 100} 100`}
+    />
   </svg>
 );
 ```
@@ -596,7 +612,7 @@ const titled =
   };
 
 const standings = (
-  <svg viewBox="0 0 36 36" aria={{ role: 'img', ariaLabel: 'Race standings' }}>
+  <svg viewBox='0 0 36 36' aria={{ role: 'img', ariaLabel: 'Race standings' }}>
     <circle cx={18} cy={18} r={6} elementRef={titled('Comet leads')} />
   </svg>
 );
@@ -678,12 +694,10 @@ const routes = defineRoutes({
   '/': () => () => <h1>Inbox</h1>,
   '/messages/:id':
     ({ id }) =>
-    () =>
-      <h1>Message {id}</h1>,
+    () => <h1>Message {id}</h1>,
   '/*rest':
     ({ rest }) =>
-    () =>
-      <h1>No page at /{rest}</h1>,
+    () => <h1>No page at /{rest}</h1>,
 });
 
 mount(document.body, () => <Router routes={routes} catch={(error) => <p role='alert'>{error.message}</p>} />);
