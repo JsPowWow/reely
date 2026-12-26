@@ -43,7 +43,9 @@ export const MemoryCard = ({
       data-side={lies}
       tabIndex={tabIndex}
       aria={{
-        ariaLabel: () => gamesText().game.card[lies()](row, column, face),
+        // the words on the face, so that voice control finds the card by them
+        ariaLabel: () =>
+          gamesText().game.card[lies()](row, column, `@reely/${face}`),
       }}
       onFocus={onFocus}
       onClick={onTurn}

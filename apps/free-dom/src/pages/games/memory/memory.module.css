@@ -310,14 +310,16 @@
 }
 /* #endregion */
 
-/* The face turned away is out of sight by `backface-visibility` alone, which neither a screen reader nor axe can
+/* The side turned away is out of sight by `backface-visibility` alone, which neither a screen reader nor axe can
    tell: hide it for them too, once it has turned. */
-.card[data-side='down'] .face {
+.card[data-side='down'] .face,
+.card:not([data-side='down']) .back {
   visibility: hidden;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .card[data-side='down'] .face {
+  .card[data-side='down'] .face,
+  .card:not([data-side='down']) .back {
     transition: visibility 0s 360ms;
   }
 }

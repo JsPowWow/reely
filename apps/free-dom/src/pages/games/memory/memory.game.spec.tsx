@@ -46,6 +46,19 @@ describe('memory game', () => {
     expect(counter(game, 'Pairs')).toBe('0/8');
   });
 
+  it('names a turned card by the words its face shows', () => {
+    const game = play();
+
+    turn(game, 0);
+
+    const [card] = cards(game);
+    const shown = Array.from(
+      card?.querySelectorAll('[class*="scope"], [class*="name"]') ?? [],
+      (part) => part.textContent
+    );
+    expect(card?.getAttribute('aria-label')).toBe(`Card, row 1, column 1, ${shown.join('')}`);
+  });
+
   it('keeps a found pair open and counts one move and one pair', () => {
     const game = play();
 
@@ -55,7 +68,7 @@ describe('memory game', () => {
 
     expect(sides(game)[0]).toBe('found');
     expect(sides(game)[8]).toBe('found');
-    expect(cards(game)[0]?.getAttribute('aria-label')).toBe('Card, row 1, column 1, basics, found');
+    expect(cards(game)[0]?.getAttribute('aria-label')).toBe('Card, row 1, column 1, @reely/basics, found');
     expect(counter(game, 'Moves')).toBe('1');
     expect(counter(game, 'Pairs')).toBe('1/8');
   });
