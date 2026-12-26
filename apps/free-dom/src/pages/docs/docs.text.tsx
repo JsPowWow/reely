@@ -4,8 +4,8 @@ import { packageHref } from '../../site/site.paths';
 import { advancedText } from './advanced.text';
 import { Code, DocLink, plain } from './docs.live';
 import {
-  factoriesSource,
   aboutPageSource,
+  factoriesSource,
   forecastSource,
   listsSource,
   listsTableSource,
@@ -384,13 +384,13 @@ const en = {
               follow later updates of that key, so the row updates through its bindings instead of being built again.
             </li>
           </ul>
-          <h2 id='keys-and-items'>Keys and items</h2>
           <h2 id='table-rows'>Rows of a table</h2>
           <p>
             A table needs no wrapper: put <code>For</code> inside <code>&lt;tbody&gt;</code> and give each item a{' '}
             <code>&lt;tr&gt;</code>.
           </p>
           <Code caption='orders.table.tsx' source={listsTableSource} />
+          <h2 id='keys-and-items'>Keys and items</h2>
           <p>
             Keys must differ: of the items with one key, only the first gets a row, and the only report is a warning
             through the dommy logger, when one is set. Items are compared by <code>Object.is</code>, so an item changed
@@ -567,9 +567,27 @@ const en = {
     },
     routing: {
       title: 'Routing',
-      lead: 'defineRoutes turns path patterns into the routes of an app: an address gets the page of the first route that matches and answers. Press the addresses below: /products/42 hands its id to the page, /cart takes a moment, as a page behind import() would, and /orders/7 falls through to /*rest. Router, from @reely/dommy/router, does the same for the address bar: it shows the page and follows links, back and forward, without loading the document. It is @reely/router in a component; that package works in an app without dommy too.',
+      lead: 'defineRoutes turns path patterns into the routes of an app: an address gets the page of the first route that matches and answers. Press the addresses below.',
       Details: (): Node => (
         <>
+          <ul>
+            <li>
+              <code>/products/42</code> hands its id to the page.
+            </li>
+            <li>
+              <code>/cart</code> takes a moment, as a page behind <code>import()</code> would.
+            </li>
+            <li>
+              <code>/orders/7</code> falls through to <code>/*rest</code>.
+            </li>
+            <li>
+              <code>Router</code>, from <code>@reely/dommy/router</code>, does the same for the address bar: it shows
+              the page and follows links, back and forward, without loading the document.
+            </li>
+            <li>
+              It is <code>@reely/router</code> in a component; that package works in an app without dommy too.
+            </li>
+          </ul>
           <h2 id='patterns'>Patterns and params</h2>
           <ul>
             <li>
@@ -608,6 +626,11 @@ const en = {
               answers, still have a view.
             </li>
           </ul>
+          <p>
+            That place has to be in the page when it is shown. For an anchor inside loaded data, load the data in the
+            route, an <code>async</code> one, not with <code>Await</code> inside the page.
+          </p>
+          <Code caption='orders.tsx' source={routingAnchorSource} />
           <h2>Links and the page shown</h2>
           <ul>
             <li>
@@ -626,11 +649,6 @@ const en = {
             </li>
             <li>
               A route gets the query after its params: <code>{"'/search': (_params, query) => …"}</code>.
-          <p>
-            That place has to be in the page when it is shown. For an anchor inside loaded data, load the data in the
-            route, an <code>async</code> one, not with <code>Await</code> inside the page.
-          </p>
-          <Code caption='orders.tsx' source={routingAnchorSource} />
             </li>
           </ul>
           <h2 id='url-search'>Search kept in the address</h2>
@@ -657,8 +675,7 @@ const en = {
             <a href={packageHref('router')}>@reely/router</a>.
           </p>
           <p>
-            This site runs on it: its pages load as separate chunks, the home page aside, so the first visit loads about
-            a fifth of the code it used to.
+            This site runs on it: every page but the home page is a separate chunk, downloaded when it is first opened.
           </p>
         </>
       ),
