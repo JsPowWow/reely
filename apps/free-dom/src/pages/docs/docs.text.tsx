@@ -234,10 +234,10 @@ const en = {
         <>
           <h2>What a component returns</h2>
           <p>
-            A <code>ReelyNode</code>, the counterpart of React’s <code>ReactNode</code>: a node, text, a number, a
-            getter, nothing (<code>null</code>, <code>undefined</code>, a boolean) or a list of these.{' '}
-            <code>children</code> are a <code>ReelyNode</code> too. A component that returns markup declares{' '}
-            <code>(): Node</code>; one that may return text or nothing declares <code>(): ReelyNode</code>.
+            A <code>ReelyNode</code>: a node, text, a number, a getter, nothing (<code>null</code>,{' '}
+            <code>undefined</code>, a boolean) or a list of these. <code>children</code> are a <code>ReelyNode</code>{' '}
+            too. A component that returns markup declares <code>(): Node</code>; one that may return text or nothing
+            declares <code>(): ReelyNode</code>.
           </p>
           <h2>A JSX expression is a node</h2>
           <p>
