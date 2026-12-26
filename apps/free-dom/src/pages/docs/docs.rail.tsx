@@ -50,6 +50,13 @@ export const DocsRail = ({ topic }: { topic?: DocTopic }): Node => {
                     </a>
                   </li>
                 ))}
+              {group === 'deeper' && (
+                <li>
+                  <a className={css.topicLink} href={sitePaths.memory}>
+                    {() => `${docsText().memory} →`}
+                  </a>
+                </li>
+              )}
             </ul>
           </section>
         ))}
