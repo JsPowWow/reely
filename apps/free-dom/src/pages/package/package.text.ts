@@ -17,6 +17,11 @@ const en = {
     title: 'Paste and run',
     claim: 'A whole program: install the package, paste this into a TypeScript module of an empty page, and it runs.',
   },
+  canvas: {
+    title: 'A sharp canvas in one call',
+    claim:
+      'canvasFit(canvas) returns a computed of { ctx, width, height, dpr }: the 2d context, the size in CSS pixels and the screen’s pixel ratio. Read it in an effect and draw in CSS pixels; give the canvas its size in CSS. Paste this into a TypeScript module of an empty page and click the line.',
+  },
   examples: {
     basics: {
       title: 'One tracker blocked, the order still counted',

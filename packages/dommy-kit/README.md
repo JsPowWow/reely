@@ -58,19 +58,26 @@ effect(() => console.log(phone.value, theme.value, width.value));
 `canvasFit(canvas)` returns a computed of `{ ctx, width, height, dpr }`, called the fit; `dpr` is the screen's device pixel ratio. It keeps the bitmap at `width × dpr` by `height × dpr` pixels and the 2d context scaled by `dpr`, so you draw in CSS pixels and the result stays sharp. When the box or the pixel ratio changes, a new fit clears the canvas, so draw in an effect that reads the computed.
 
 ```ts
-import { effect, signal } from '@reely/dommy';
 import { canvasFit } from '@reely/dommy-kit';
+import { effect, signal } from '@reely/signals';
 
 const lap = signal(0.25); // how far round the car is, 0 to 1
+
 const track = document.createElement('canvas');
-track.style.cssText = 'width: 100%; height: 40px';
+track.style.cssText = 'display: block; width: 100%; height: 40px';
+document.body.append(track);
+
+// `ctx` is the 2d context; `width` and `height` are CSS pixels
 const fit = canvasFit(track);
 
+// draws again on every new fit (a resize, another screen) and every new `lap`
 effect(() => {
   const { ctx, width, height } = fit.value;
   ctx.clearRect(0, 0, width, height);
   ctx.fillRect(lap.value * (width - 8), height / 2 - 4, 8, 8);
 });
+
+track.addEventListener('click', () => (lap.value = (lap.value + 0.1) % 1));
 ```
 
 - Give the canvas its size in CSS. Without one, its box follows the bitmap, so `canvasFit` fixes `style.width` and `style.height` at the size it had, and the canvas no longer resizes with the page.

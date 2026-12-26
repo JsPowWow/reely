@@ -12,6 +12,7 @@ import { showHead } from '../../site/page.head';
 import { SiteHeader } from '../../site/site.header';
 import { sitePackages } from '../../site/site.packages';
 import { docHref, packageHref } from '../../site/site.paths';
+import { CanvasSnippet } from './canvas.snippet';
 import { packageText } from './package.text';
 import { StartSnippet } from './start.snippet';
 
@@ -114,6 +115,7 @@ export const PackagePage = ({ name, examples }: PackagePageProps): Node => {
             {index === 0 && <StartSnippet name={name} />}
           </>
         ))}
+        {name === 'dommy-kit' && <CanvasSnippet />}
         <ApiReference name={name} />
       </main>
     </>
