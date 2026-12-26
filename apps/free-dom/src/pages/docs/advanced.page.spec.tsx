@@ -49,7 +49,7 @@ describe.each(['en', 'ru'] as const)('the advanced topics page (%s)', (locale) =
 
     expect(shown.querySelector('article')?.firstElementChild?.tagName).toBe('NAV');
     expect(shown.querySelector('section figure')).toBeNull();
-    expect(shown.querySelectorAll('article figure')).toHaveLength(5);
+    expect(shown.querySelectorAll('article figure')).toHaveLength(6);
   });
 });
 

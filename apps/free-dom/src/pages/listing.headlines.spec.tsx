@@ -41,6 +41,7 @@ const docs: Record<string, Record<string, string>> = {
     'pause.menu.tsx': 'later(',
     'canvas.race.tsx': 'requestAnimationFrame',
     'star.rating.tsx': 'on:rating-change',
+    'crew.list.tsx': '.focus()',
   },
   testing: { 'ticket.total.tsx': 'TicketTotal' },
   performance: { 'step13.five-hundred.tsx': '<For' },

@@ -1,5 +1,7 @@
 import { CanvasRace } from './demos/advanced/canvas.race';
 import canvasRaceSource from './demos/advanced/canvas.race.tsx?highlight';
+import { CrewList } from './demos/advanced/crew.list';
+import crewListSource from './demos/advanced/crew.list.tsx?highlight';
 import { Hud } from './demos/advanced/hud';
 import hudSource from './demos/advanced/hud.tsx?highlight';
 import { Leak } from './demos/advanced/leak';
@@ -17,6 +19,7 @@ export interface AdvancedExamples {
   pauseMenu: Node;
   canvasRace: Node;
   starRating: Node;
+  crewList: Node;
 }
 
 export const advancedExamples = (): AdvancedExamples => ({
@@ -25,4 +28,5 @@ export const advancedExamples = (): AdvancedExamples => ({
   pauseMenu: <Live Demo={PauseMenu} caption='pause.menu.tsx' source={pauseMenuSource} />,
   canvasRace: <Live Demo={CanvasRace} caption='canvas.race.tsx' source={canvasRaceSource} />,
   starRating: <Live Demo={RideRating} caption='star.rating.tsx' source={starRatingSource} />,
+  crewList: <Live Demo={CrewList} caption='crew.list.tsx' source={crewListSource} />,
 });

@@ -33,6 +33,7 @@ class StarRating extends HTMLElement {
   public attributeChangedCallback(): void {
     this.marks.forEach((mark, index) => {
       mark.textContent = index < this.stars ? '★' : '☆';
+      mark.setAttribute('aria-pressed', String(index + 1 === this.stars));
     });
   }
 }
@@ -56,6 +57,8 @@ export const RideRating = (): Node => {
     <div className={css.row}>
       <span>{t('Rate the ride')}</span>
       <star-rating
+        role='group'
+        aria={{ ariaLabel: t('Rate the ride') }}
         stars={stars}
         on:rating-change={(event) => (stars.value = event.detail)}
       />

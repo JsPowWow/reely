@@ -268,6 +268,8 @@ export const ru = {
   Add: 'Добавить',
   Remove: 'Удалить',
   'Remove {title}': 'Удалить: {title}',
+  Cars: 'Машины',
+  '{title} removed': '{title}: убрано из списка',
   '{count} left': 'Осталось: {count}',
   'Nothing here.': 'Здесь пусто.',
   All: 'Все',
