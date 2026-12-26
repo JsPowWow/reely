@@ -99,9 +99,9 @@ const en = {
           </p>
           <Code caption='index.html' source={plain(noBuildText)} />
           <p>
-            One entry is enough: <a href='https://esm.sh'>esm.sh</a> fetches what dommy depends on by itself. The version
-            is pinned, so a later release cannot change your page. Upload the file to any static host and open it; there
-            are no types to check it, and the script is plain JavaScript.
+            One entry is enough: <a href='https://esm.sh'>esm.sh</a> fetches what dommy depends on by itself. The
+            version is pinned, so a later release cannot change your page. Upload the file to any static host and open
+            it; there are no types to check it, and the script is plain JavaScript.
           </p>
           <h2>From an empty Vite project</h2>
           <Code

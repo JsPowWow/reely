@@ -1,12 +1,12 @@
-import { todoExample } from '../../site/site.paths';
+import { packageHref, todoExample } from '../../site/site.paths';
 
 import type { ExamplesText } from './docs.text';
 import type { FirstAppExamples } from './first.app.examples';
 
 export const firstAppText: ExamplesText<FirstAppExamples> = {
   title: 'Your first app: a todo list',
-  lead: 'The finished app is below: add a task, tick it, remove it, filter the list. Tick a box and read the write counter: one attribute edit strikes the row through and one text edit updates the count. The five steps after it build it.',
-  Details: ({ state, list, adding, toggling }: FirstAppExamples): Node => (
+  lead: 'The finished app is below: add a task, tick it, remove it, filter the list. Tick a box and read the write counter: one attribute edit strikes the row through and one text edit updates the count. The six steps after it build it and make it remember.',
+  Details: ({ state, list, adding, toggling, saving }: FirstAppExamples): Node => (
     <>
       <h2>1. State is a signal</h2>
       <p>
@@ -42,11 +42,28 @@ export const firstAppText: ExamplesText<FirstAppExamples> = {
         <code>Show</code> puts a line up when there is nothing to show. The app at the top of this page is this step,
         and its listing opens on these lines.
       </p>
+      <h2>6. Keep it across reloads</h2>
+      <p>
+        A signal cannot go into <code>localStorage</code> as it is: <code>JSON.stringify</code> writes only its value,
+        so <code>done</code> would come back as a plain <code>true</code> with no <code>.value</code>. Store plain data,{' '}
+        <code>{'{ id, title, done }'}</code>, and build the signals again on the way in.
+      </p>
+      <p>
+        An <code>effect</code> saves. It reads the list and every <code>done</code>, so adding, ticking and removing
+        each run it again. Ids go on from the highest one stored. Tick a task, then reload the page.
+      </p>
+      {saving}
+      <p>
+        This needs nothing beyond <code>@reely/dommy</code>. <code>persisted</code> from{' '}
+        <a href={packageHref('dommy-kit')}>@reely/dommy-kit</a> is a second package that does the storing for one
+        signal: it also follows other tabs, and survives a storage that is full or blocked. It would still hold the
+        plain data, not the signals.
+      </p>
       <h2>Run it yourself</h2>
       <p>
         <a href={todoExample.stackBlitz}>Open in StackBlitz</a> to edit it in the browser, or read{' '}
         <a href={todoExample.github}>the example on GitHub</a>: a Vite and TypeScript project on the published{' '}
-        <code>@reely/dommy</code>, started with <code>npm install</code> and <code>npm run dev</code>.
+        <code>@reely/dommy</code>, saving included, started with <code>npm install</code> and <code>npm run dev</code>.
       </p>
     </>
   ),

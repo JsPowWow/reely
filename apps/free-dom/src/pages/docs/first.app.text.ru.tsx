@@ -1,12 +1,12 @@
-import { todoExample } from '../../site/site.paths';
+import { packageHref, todoExample } from '../../site/site.paths';
 
 import type { DocsText } from './docs.text';
 import type { FirstAppExamples } from './first.app.examples';
 
 export const firstAppTextRu: DocsText['topics']['first-app'] = {
   title: 'Первое приложение: список дел',
-  lead: 'Ниже — готовое приложение: добавьте дело, отметьте его, удалите, отфильтруйте список. Поставьте галочку и посмотрите на счётчик записей: одна правка атрибута зачёркивает строку, одна правка текста обновляет число. Дальше — пять шагов, которыми оно собрано.',
-  Details: ({ state, list, adding, toggling }: FirstAppExamples): Node => (
+  lead: 'Ниже — готовое приложение: добавьте дело, отметьте его, удалите, отфильтруйте список. Поставьте галочку и посмотрите на счётчик записей: одна правка атрибута зачёркивает строку, одна правка текста обновляет число. Дальше — шесть шагов: пять собирают приложение, шестой учит его запоминать дела.',
+  Details: ({ state, list, adding, toggling, saving }: FirstAppExamples): Node => (
     <>
       <h2>1. Состояние — это сигнал</h2>
       <p>
@@ -43,11 +43,30 @@ export const firstAppTextRu: DocsText['topics']['first-app'] = {
         <code>visible</code>. <code>Show</code> выводит строку, когда показывать нечего. Приложение в начале страницы —
         и есть этот шаг, а его листинг открыт на этих строках.
       </p>
+      <h2>6. Сохраняем между перезагрузками</h2>
+      <p>
+        Положить сигнал в <code>localStorage</code> как есть не получится: <code>JSON.stringify</code> запишет только
+        значение, и <code>done</code> вернётся обычным <code>true</code>, у которого нет <code>.value</code>. Поэтому
+        сохраняют простые данные, <code>{'{ id, title, done }'}</code>, а при загрузке создают сигналы заново.
+      </p>
+      <p>
+        Сохраняет <code>effect</code>. Он читает список и каждый <code>done</code>, поэтому выполняется после любого
+        добавления, галочки и удаления. Новые <code>id</code> продолжаются с самого большого из сохранённых. Отметьте
+        дело и перезагрузите страницу.
+      </p>
+      {saving}
+      <p>
+        Здесь хватает самого <code>@reely/dommy</code>. <code>persisted</code> из{' '}
+        <a href={packageHref('dommy-kit')}>@reely/dommy-kit</a> — это ещё один пакет, который берёт хранение одного
+        сигнала на себя: следит за другими вкладками и не ломается, когда хранилище переполнено или закрыто. Но и в нём
+        лежали бы простые данные, а не сигналы.
+      </p>
       <h2>Запустите сами</h2>
       <p>
         <a href={todoExample.stackBlitz}>Открыть в StackBlitz</a> и править прямо в браузере или посмотреть{' '}
         <a href={todoExample.github}>пример на GitHub</a>: проект на Vite и TypeScript с опубликованным{' '}
-        <code>@reely/dommy</code>, запускается командами <code>npm install</code> и <code>npm run dev</code>.
+        <code>@reely/dommy</code>. Сохранение в нём уже есть; запускается он командами <code>npm install</code> и{' '}
+        <code>npm run dev</code>.
       </p>
     </>
   ),

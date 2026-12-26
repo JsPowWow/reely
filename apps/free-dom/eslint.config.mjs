@@ -18,6 +18,8 @@ export default [
       'src/pages/evolution/evolution.steps.ts',
       'src/pages/docs/docs.topics.tsx',
       'src/pages/docs/advanced.examples.tsx',
+      'src/pages/docs/first.app.examples.tsx',
+      'src/pages/docs/docs.snippets.ts',
       'src/pages/package/package.examples.tsx',
       'src/pages/package/router.examples.tsx',
       'src/pages/package/package.starts.ts',
