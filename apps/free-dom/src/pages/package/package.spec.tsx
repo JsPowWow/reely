@@ -89,8 +89,8 @@ describe('PackagePage', () => {
     open('basics');
 
     expect(host.querySelector('main > section:last-child h2')?.textContent).toBe('What it exports');
-    expect(host.querySelector('article#forEachSettled pre')?.textContent).toMatch(/^forEachSettled<T>\(/);
-    expect(host.querySelector('article#messageOf')).not.toBeNull();
+    expect(host.querySelector('article#api-forEachSettled pre')?.textContent).toMatch(/^forEachSettled<T>\(/);
+    expect(host.querySelector('article#api-messageOf')).not.toBeNull();
   });
 
   it('speaks Russian once it is chosen', async () => {

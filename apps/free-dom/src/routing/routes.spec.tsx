@@ -42,8 +42,8 @@ describe('routes', () => {
     const api = await renderAt('/dommy/api');
 
     expect(api.querySelector('h1')?.textContent).toBe('@reely/dommy API');
-    expect(api.querySelector('[id="mount"]')).not.toBeNull();
-    expect(api.querySelector('[id="Router"]')?.textContent).toContain('@reely/dommy/router');
+    expect(api.querySelector('[id="api-mount"]')).not.toBeNull();
+    expect(api.querySelector('[id="api-Router"]')?.textContent).toContain('@reely/dommy/router');
     expect(api.querySelector('nav[aria-label="@reely/dommy"] [aria-current="true"]')?.textContent).toBe('API');
   });
 

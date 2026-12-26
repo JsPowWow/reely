@@ -17,9 +17,10 @@ describe('ApiReference', () => {
     dispose = mount(host, () => <ApiReference name={name} page={page} />);
   };
 
-  const entry = (id: string): Element | null => host.querySelector(`[id="${id}"]`);
+  const byId = (id: string): Element | null => host.querySelector(`[id="${id}"]`);
+  const entry = (name: string): Element | null => byId(`api-${name}`);
 
-  const hidden = (id: string): boolean => entry(id)?.closest('[hidden]') !== null;
+  const hidden = (name: string): boolean => entry(name)?.closest('[hidden]') !== null;
   const types = (): HTMLDetailsElement | null => host.querySelector('details');
   const count = (): string | null | undefined => host.querySelector('[role="status"]')?.textContent;
   const filterBox = (): HTMLInputElement | null => host.querySelector('input[type="search"]');
@@ -40,7 +41,7 @@ describe('ApiReference', () => {
     expect(entry('signal')?.querySelector('a')?.getAttribute('href')).toMatch(
       /^https:\/\/github\.com\/JsPowWow\/reely\/blob\/main\/packages\/signals\/src\/.+#L\d+$/
     );
-    expect(host.querySelector('nav a[href="#signal"]')?.textContent).toBe('signal');
+    expect(host.querySelector('nav a[href="#api-signal"]')?.textContent).toBe('signal');
   });
 
   // speech input follows the words a reader sees, so the link's name has to hold them
@@ -59,12 +60,24 @@ describe('ApiReference', () => {
 
     expect(groups()).toEqual(['Functions and values', 'Types 5']);
     expect(types()?.open).toBe(false);
-    expect(types()?.querySelector('[id="Signal"] pre')?.textContent).toContain('interface Signal<T>');
-    expect(host.querySelector('nav a[href="#Signal"]')).toBeNull();
+    expect(types()?.querySelector('[id="api-Signal"] pre')?.textContent).toContain('interface Signal<T>');
+    expect(host.querySelector('nav a[href="#api-Signal"]')).toBeNull();
+  });
+
+  // `main` is a tag factory, and the id of the page's own landmark
+  it('gives no anchor an id the page uses, and no link an anchor that is missing', () => {
+    open('dommy');
+    const ids = Array.from(host.querySelectorAll('[id]'), (element) => element.id);
+    const links = Array.from(host.querySelectorAll('a[href^="#"]'), (link) => link.getAttribute('href')?.slice(1));
+
+    expect(ids.filter((id) => ['main', 'top', 'content'].includes(id))).toEqual([]);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(links.filter((id) => !ids.includes(id ?? ''))).toEqual([]);
+    expect(entry('main')?.getAttribute('href')).toContain('github.com');
   });
 
   it('unfolds the types when the address names one of them', () => {
-    location.hash = '#Signal';
+    location.hash = '#api-Signal';
 
     open('signals');
 
@@ -85,7 +98,7 @@ describe('ApiReference', () => {
     const groupOf = (id: string): string | null | undefined =>
       entry(id)?.parentElement?.querySelector('h3')?.textContent;
     expect(['createElement', 'For', 'signal', 'mount', 'navigate'].map(groupOf)).toEqual(groups().slice(0, 5));
-    expect(host.querySelector('nav a[href="#mount"]')).not.toBeNull();
+    expect(host.querySelector('nav a[href="#api-mount"]')).not.toBeNull();
   });
 
   it('writes the code of a summary as code', () => {
@@ -107,10 +120,10 @@ describe('ApiReference', () => {
     expect(entry('div')?.getAttribute('href')).toMatch(/tags\.predefined\.ts#L\d+$/);
     expect(entry('div')?.closest('article')?.id).toBe('tag-factories');
     expect(entry('circle')?.closest('article')?.id).toBe('tag-factories');
-    expect(entry('tag-factories')?.querySelector('h4')?.textContent).toBe('Tag factories');
-    expect(entry('tag-factories')?.querySelector('p')?.textContent).toMatch(/^A tag factory/);
+    expect(byId('tag-factories')?.querySelector('h4')?.textContent).toBe('Tag factories');
+    expect(byId('tag-factories')?.querySelector('p')?.textContent).toMatch(/^A tag factory/);
     expect(host.querySelector('nav a[href="#tag-factories"]')).not.toBeNull();
-    expect(host.querySelector('nav a[href="#div"]')).toBeNull();
+    expect(host.querySelector('nav a[href="#api-div"]')).toBeNull();
   });
 
   it('adds nothing to an entry the source leaves without a description', () => {
