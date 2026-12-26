@@ -15,6 +15,7 @@ export { default as widgetSource } from './snippets/advanced.widget.tsx?highligh
 export { default as aboutPageSource } from './snippets/about.page.tsx?highlight';
 export { default as forecastSource } from './snippets/async.forecast.tsx?highlight';
 export { default as factoriesSource } from './snippets/elements.factories.tsx?highlight';
+export { default as listsTableSource } from './snippets/lists.table.tsx?highlight';
 export { default as listsSource } from './snippets/lists.inbox.tsx?highlight';
 export { default as productsSpecSource } from './snippets/products.search.spec.tsx?highlight';
 export { default as productsSource } from './snippets/products.search.tsx?highlight';

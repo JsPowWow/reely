@@ -8,6 +8,7 @@ import {
   aboutPageSource,
   forecastSource,
   listsSource,
+  listsTableSource,
   mountSource,
   noBuildText,
   productsSource,
@@ -383,6 +384,12 @@ const en = {
             </li>
           </ul>
           <h2 id='keys-and-items'>Keys and items</h2>
+          <h2 id='table-rows'>Rows of a table</h2>
+          <p>
+            A table needs no wrapper: put <code>For</code> inside <code>&lt;tbody&gt;</code> and give each item a{' '}
+            <code>&lt;tr&gt;</code>.
+          </p>
+          <Code caption='orders.table.tsx' source={listsTableSource} />
           <p>
             Keys must differ: of the items with one key, only the first gets a row, and the only report is a warning
             through the dommy logger, when one is set. Items are compared by <code>Object.is</code>, so an item changed

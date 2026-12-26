@@ -7,6 +7,7 @@ import {
   aboutPageSource,
   forecastSource,
   listsSource,
+  listsTableSource,
   mountSource,
   noBuildText,
   productsSource,
@@ -375,6 +376,12 @@ export const ru: DocsText = {
               не строится заново.
             </li>
           </ul>
+          <h2 id='table-rows'>Строки таблицы</h2>
+          <p>
+            Таблице обёртка не нужна: поставьте <code>For</code> внутрь <code>&lt;tbody&gt;</code> и отдавайте на каждый
+            элемент по <code>&lt;tr&gt;</code>.
+          </p>
+          <Code caption='orders.table.tsx' source={listsTableSource} />
           <h2 id='keys-and-items'>Ключи и элементы</h2>
           <p>
             Ключи должны различаться: из элементов с одним ключом строку получает только первый, и сообщает об этом лишь
