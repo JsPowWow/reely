@@ -77,6 +77,8 @@ const en = {
     title: 'Links, redirects and guards',
     claim:
       '`href` fills a pattern in, typed and encoded; `navigate` moves from code. A guard is a route that sends the reader elsewhere and returns `undefined`. It is a convenience for the reader, not protection: the server must still check.',
+    anchor:
+      'The router scrolls to `#place` only if the page it shows already has it. For an anchor inside loaded data, load the data in the route, an `async` one, not after the page is shown.',
     more: 'README: links and moves',
   } satisfies Topic,
   loading: {
