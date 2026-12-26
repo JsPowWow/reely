@@ -111,3 +111,63 @@ describe('the handover to the app', () => {
     await expect(ready('/gone')).resolves.toBeUndefined();
   });
 });
+
+describe('a link to a place, opened in another language than its file', () => {
+  let loaded: PromiseWithResolvers<readonly FontFace[]>;
+  const load = vi.fn();
+
+  beforeEach(() => {
+    loaded = Promise.withResolvers();
+    load.mockReturnValue(loaded.promise);
+    Object.defineProperty(document, 'fonts', { configurable: true, value: { load } });
+    document.documentElement.dataset['pending'] = '';
+    history.replaceState(null, '', '/#server');
+  });
+
+  afterEach(() => {
+    Reflect.deleteProperty(document, 'fonts');
+    delete document.documentElement.dataset['pending'];
+    history.replaceState(null, '', '/');
+    document.body.replaceChildren();
+    load.mockReset();
+    vi.useRealTimers();
+  });
+
+  const readied = async (): Promise<() => void> => {
+    const done = vi.fn();
+    void handover(prerendered('<main>file</main>'), async () => undefined)
+      .ready('/')
+      .then(done);
+    await vi.advanceTimersByTimeAsync(0);
+    return done;
+  };
+
+  it('is ready once the faces of its words are in, so that it is first seen at the place', async () => {
+    vi.useFakeTimers();
+    const done = await readied();
+    expect(done).not.toHaveBeenCalled();
+
+    loaded.resolve([]);
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(done).toHaveBeenCalled();
+    expect(load).toHaveBeenCalledWith('400 1em "Golos Text"', expect.any(String));
+  });
+
+  it('waits three seconds for them at most', async () => {
+    vi.useFakeTimers();
+    const done = await readied();
+
+    await vi.advanceTimersByTimeAsync(3000);
+
+    expect(done).toHaveBeenCalled();
+  });
+
+  it('asks for none without a place to hold', async () => {
+    history.replaceState(null, '', '/');
+
+    await handover(prerendered('<main>file</main>'), async () => undefined).ready('/');
+
+    expect(load).not.toHaveBeenCalled();
+  });
+});
