@@ -16,25 +16,31 @@ const city = signal('Lisbon');
 // again, and a late answer for the old one is dropped.
 export const Weather = (): Node => (
   <section>
-    <select onChange={(event) => city.set(event.currentTarget.value)}>
+    <select
+      aria={{ ariaLabel: 'City' }}
+      onChange={(event) => city.set(event.currentTarget.value)}
+    >
       <option>Lisbon</option>
       <option>Oslo</option>
       <option>Nairobi</option>
     </select>
-    <Await
-      promise={() => loadForecast(city.value)}
-      fallback={() => <p>Loading {city}…</p>}
-      catch={(error) => (
-        <p>
-          {city} did not load: {error.message}
-        </p>
-      )}
-    >
-      {(forecast) => (
-        <p>
-          {forecast.city}: {forecast.celsius} °C
-        </p>
-      )}
-    </Await>
+    {/* there before the answer, so a screen reader hears it */}
+    <div role='status'>
+      <Await
+        promise={() => loadForecast(city.value)}
+        fallback={() => <p>Loading {city}…</p>}
+        catch={(error) => (
+          <p role='alert'>
+            {city} did not load: {error.message}
+          </p>
+        )}
+      >
+        {(forecast) => (
+          <p>
+            {forecast.city}: {forecast.celsius} °C
+          </p>
+        )}
+      </Await>
+    </div>
   </section>
 );

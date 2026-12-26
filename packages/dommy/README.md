@@ -24,10 +24,14 @@ import { mount, signal } from '@reely/dommy';
 const message = signal('');
 
 mount(document.body, () => (
-  <label>
-    <textarea maxLength={280} onInput={(event) => message.set(event.currentTarget.value)} />
-    <output>{() => 280 - message.value.length}</output> characters left
-  </label>
+  <div>
+    <label>
+      Message <textarea maxLength={280} onInput={(event) => message.set(event.currentTarget.value)} />
+    </label>
+    <p>
+      <output>{() => 280 - message.value.length}</output> characters left
+    </p>
+  </div>
 ));
 ```
 
