@@ -1,4 +1,7 @@
+import { noop } from '@reely/utils';
+
 import { pageEnd, pageStart } from './head.html';
+import * as painting from './painted';
 import { handover, staticPage } from './static.page';
 
 const prerendered = (inner: string): HTMLElement => {
@@ -83,6 +86,17 @@ describe('the handover to the app', () => {
     handover(document.createElement('div'), async () => undefined).takeOver();
 
     expect(document.documentElement.dataset['starting']).toBeUndefined();
+  });
+
+  it("is not ready before the file's page has been painted, which the app is about to replace", async () => {
+    vi.spyOn(painting, 'painted').mockReturnValue(new Promise(noop));
+    const { ready } = handover(prerendered('<main>file</main>'), async () => undefined);
+    const done = vi.fn();
+    void ready('/').then(done);
+    await new Promise((turn) => setTimeout(turn, 20));
+
+    expect(done).not.toHaveBeenCalled();
+    vi.restoreAllMocks();
   });
 
   it('passes on an address no route answers, and gets ready even for one that fails to load', async () => {
