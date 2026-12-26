@@ -5,7 +5,7 @@ import { showHead } from '../../site/page.head';
 import { sitePaths, todoExample } from '../../site/site.paths';
 import { siteText } from '../../site/site.text';
 import { LikeButton } from '../docs/demos/like.button';
-import { StartSnippet } from '../package/start.snippet';
+import { StartSnippet } from '../package/package.snippets';
 import { Example } from './dommy.example';
 import { dommyExamples } from './dommy.examples';
 import { DommyHeader } from './dommy.header';
