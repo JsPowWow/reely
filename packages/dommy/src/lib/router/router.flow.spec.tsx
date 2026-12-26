@@ -255,4 +255,14 @@ describe('Router', () => {
     expect(document.activeElement).toBe(input);
     expect(built).toHaveBeenCalledOnce();
   });
+
+  it('passes `readerMoved` on, so a reader of a prerendered page stays where they are', async () => {
+    history.replaceState(null, '', '/orders/7#delivery');
+    dispose = mount(document.body, () => (
+      <Router routes={shop} readerMoved={() => true} catch={(error) => <p role='alert'>{error.message}</p>} />
+    ));
+    await settle();
+
+    expect(document.getElementById('delivery')?.scrollIntoView).not.toHaveBeenCalled();
+  });
 });
