@@ -120,7 +120,8 @@ export const Await = <T>({
       }
     );
   } else {
-    wait(promise);
+    // a caller without the types may pass what is no promise: it resolves, as from a getter
+    wait(Promise.resolve(promise));
   }
   return slot.fragment;
 };

@@ -331,8 +331,8 @@ export const advancedText: ExamplesText<AdvancedExamples> = {
           <strong>
             <code>For</code> rejects your array.
           </strong>{' '}
-          It takes a signal or a getter, so that it can follow changes. Keys must differ too: a second item with the
-          same key gets no row.{' '}
+          It takes a signal or a getter, so that it can follow changes; in plain JavaScript an array renders once, with
+          a warning. Keys must differ too: a second item with the same key gets no row.{' '}
           <DocLink slug='lists' at='keys-and-items'>
             Keys and items
           </DocLink>

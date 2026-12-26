@@ -3,6 +3,7 @@ import { describe, expect, expectTypeOf, it } from 'vitest';
 import { signal } from '@reely/signals';
 
 import { For } from './flow.for';
+import { Keyed } from './flow.keyed';
 import { Show } from './flow.show';
 
 import type { ForProps } from './flow.for';
@@ -78,5 +79,23 @@ describe('flow types', () => {
     );
 
     expect(misuse).toBeTypeOf('function');
+  });
+
+  it('`Keyed` rejects a plain value in `value`, which would never change', () => {
+    const name = signal('Ada');
+    const misuse = (): Node => (
+      // @ts-expect-error a signal or a getter goes in, not the value read from it
+      <Keyed value={name.value}>{(current) => current}</Keyed>
+    );
+
+    expect(misuse).toBeTypeOf('function');
+  });
+
+  it('`Show` and `Keyed` name the fix in the type a plain value is checked against', () => {
+    type When = Extract<Parameters<typeof Show<string>>[0]['when'], string>;
+    type Value = Extract<Parameters<typeof Keyed<string>>[0]['value'], string>;
+
+    expectTypeOf<When>().toHaveProperty('readsItReactively');
+    expectTypeOf<Value>().toHaveProperty('readsItReactively');
   });
 });

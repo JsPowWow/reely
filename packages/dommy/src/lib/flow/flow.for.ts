@@ -1,5 +1,5 @@
-import { forEachSettled, hasSome } from '@reely/basics';
-import { getOwner, signal, subscribe, withOwner } from '@reely/signals';
+import { forEachSettled, hasSome, isSomeFunction } from '@reely/basics';
+import { getOwner, signal, subscribe, untracked, withOwner } from '@reely/signals';
 import type { Signal } from '@reely/signals';
 import { hasProperty, isInstanceOf, isNil } from '@reely/utils';
 
@@ -7,6 +7,7 @@ import { getDommyLogger } from '../config';
 import { toNodes } from '../utils/element.children';
 import { createAnchors, insertBefore, rangeOf, removeNodes } from '../utils/element.range';
 import { reportIfUnowned } from '../utils/element.unowned';
+import { warnPlainValue } from './flow.plain';
 
 import type { ReactiveValue, ReelyNode } from '../types/dommy.types';
 
@@ -186,7 +187,12 @@ export const For = <T>({ each, by, children }: ForProps<T>): DocumentFragment =>
   };
 
   reportIfUnowned();
-  // every notification re-reads the list, not only a new array: a list changed in place is diffed too
-  subscribe(each, update);
+  if (isSomeFunction(each)) {
+    // every notification re-reads the list, not only a new array: a list changed in place is diffed too
+    subscribe(each, update);
+  } else {
+    warnPlainValue('For', 'each');
+    untracked(() => update(each));
+  }
   return fragment;
 };
