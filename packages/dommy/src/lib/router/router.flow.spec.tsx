@@ -1,4 +1,4 @@
-import { defineRoutes, followLinks, memoryHistory, navigate, pageLoading } from '@reely/router';
+import { currentQuery, defineRoutes, followLinks, memoryHistory, navigate, pageLoading } from '@reely/router';
 import { onCleanup } from '@reely/signals';
 
 import { mount } from '../mount';
@@ -217,5 +217,42 @@ describe('Router', () => {
     expect(whileLoading).toBe(false);
     expect(bar?.hidden).toBe(true);
     expect(heading()).toBe('Cart');
+  });
+
+  it('keeps the input of a search page focused while typing, its results following the query', async () => {
+    const built = vi.fn();
+    const search: Page = () => {
+      built();
+      return (
+        <main>
+          <h1>Search</h1>
+          <input onInput={(event) => navigate(`/?q=${event.currentTarget.value}`, { replace: true })} />
+          <output>{() => `Results for ${currentQuery().get('q') ?? ''}`}</output>
+        </main>
+      );
+    };
+    history.replaceState(null, '', '/');
+    dispose = mount(document.body, () => (
+      <Router
+        routes={defineRoutes({ '/': () => search })}
+        keep={['q']}
+        catch={(error) => <p role='alert'>{error.message}</p>}
+      />
+    ));
+    await settle();
+    const input = document.querySelector('input');
+    input?.focus();
+
+    for (const typed of ['l', 'la', 'lam', 'lamp']) {
+      if (input) {
+        input.value = typed;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      await settle();
+    }
+
+    expect(document.querySelector('output')?.textContent).toBe('Results for lamp');
+    expect(document.activeElement).toBe(input);
+    expect(built).toHaveBeenCalledOnce();
   });
 });
