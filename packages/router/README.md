@@ -42,7 +42,7 @@ startRouter(routes, {
 });
 ```
 
-That is the whole setup. Links stay plain `<a href="/messages/42">`: the router takes over a plain click on any link of the site, and back, forward and reload work as they do on an ordinary multi-page site. Below, a **move** is any change of address the router follows: a link click, back, forward or `navigate`.
+That is the whole setup. Links stay plain `<a href="/messages/42">`: the router takes over a plain click on any link of the site, and back, forward and reload work as they do on an ordinary multi-page site, as long as the server answers every path with `index.html` ([Deploying](#deploying)). Below, a **move** is any change of address the router follows: a link click, back, forward or `navigate`.
 
 - A **route** is a path pattern with the function that answers it with a page. `:id` takes one segment, `*rest` the rest of the path; the params arrive decoded and typed from the pattern, so `({ topic })` on `'/messages/:id'` does not compile.
 - A **page** is whatever your app shows: here a function that makes the view, but an element or `{ title, view }` works as well. Its type is inferred from what the routes answer, and `show` and `fail` are checked against it.
@@ -201,6 +201,33 @@ const legacy = Object.assign(document.createElement('a'), { href: '/old/report.h
 legacy.rel = 'external';
 document.body.append(legacy);
 ```
+
+## Testing
+
+`routes` is a plain function, so a test calls it without a browser: `await routes('/messages/7')`. To test moves, start the router on a `memoryHistory` and move with its `navigate`; the browser's `navigate` needs a browser:
+
+```ts
+import { defineRoutes, memoryHistory, startRouter } from '@reely/router';
+
+const routes = defineRoutes({ '/': () => 'Inbox', '/messages/:id': ({ id }) => `Message ${id}` });
+const history = memoryHistory('/');
+const shown: string[] = [];
+
+const router = startRouter(routes, {
+  history,
+  show: (page) => {
+    shown.push(page);
+    return [];
+  },
+  fail: (error) => error.message,
+});
+history.navigate('/messages/7'); // then wait for `shown` to end with 'Message 7'
+router.stop();
+```
+
+## Layouts
+
+There are no nested routes and no outlet. What stays on screen goes outside the router: `show` fills one element, so a header or a sidebar beside it is built once; with dommy, put them around `<Router>`. A layout shared by a few screens is a function their routes call, built again on each move, so keep its state outside (in a signal).
 
 ## Settings that stay in the address
 
@@ -435,8 +462,7 @@ const routes = defineRoutes({
   [paths.topics]: () => () => <h2>How can we help?</h2>,
   [paths.topic]:
     ({ slug }) =>
-    () =>
-      <h2>About {slug}</h2>,
+    () => <h2>About {slug}</h2>,
 });
 
 export const HelpWidget = (): Node => {
