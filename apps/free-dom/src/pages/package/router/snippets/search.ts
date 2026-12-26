@@ -21,6 +21,7 @@ const searchPage = (): Node => {
   return page;
 };
 
+// open /search
 startRouter(defineRoutes({ '/search': () => searchPage }), {
   // `q` is a setting, not a page: typing keeps this page, its field and the focus in it
   keep: ['q'],

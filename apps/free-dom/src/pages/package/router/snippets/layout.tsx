@@ -24,7 +24,7 @@ const routes = defineRoutes({
   ),
 });
 
-// what stands on every screen goes outside <Router>: it is built once and keeps its state
+// open /settings/profile. What stands on every screen goes outside <Router>: it is built once and keeps its state
 export const App = (): Node => (
   <>
     <header>Acme</header>

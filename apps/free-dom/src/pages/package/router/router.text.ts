@@ -23,13 +23,14 @@ const en = {
     api: 'API',
   },
   start: {
-    dommy: 'The same app with dommy’s `<Router>` component, which takes each page down when the next one is shown:',
+    dommy:
+      'Needs TypeScript 5.4 or newer. The same app with dommy’s `<Router>`, which takes each page down when the next is shown. `@reely/dommy` brings the router: import everything below from `@reely/dommy/router`, and give `keep` to `<Router>`.',
     docs: 'Routing in dommy’s docs',
   },
   click: {
     title: 'From a click to a page',
     claim:
-      'Links stay plain `<a href>`: you write no click handlers. Back, forward and reload work as on any multi-page site, once the server answers every path with `index.html`.',
+      'Links stay plain `<a href>`: you write no click handlers. Back, forward and reload work as on any multi-page site, once the server answers every path with `index.html`; back and forward also restore where the reader had scrolled.',
     more: 'README: scroll and focus',
   } satisfies Topic,
   rules: {
@@ -84,14 +85,14 @@ const en = {
     more: 'README: the path shown, and loading',
   } satisfies Topic,
   errors: {
-    title: 'One function for failures: `fail` or `catch`',
+    title: 'Not found and failures: `fail` or `catch`',
     claim:
       'The same thing under two names: `fail` in `startRouter`, `catch` on dommy’s `<Router>`. It gets whatever went wrong: a route that throws or fails to load, a page that throws while shown, an address no route answers. Give unknown paths their own `/*rest` route, and only real failures are left for it. A second click on the link tries again.',
   },
   layouts: {
     title: 'A header that stays, screens inside screens',
     claim:
-      'There are no nested routes and no outlet component. What stays on screen goes outside the router: around `<Router>`, or in the element `show` fills. A layout for a few screens is a function their routes call; it is built again on each move, so keep its state in a signal outside.',
+      'There are no nested routes and no outlet component. What stays on screen goes outside the router: around `<Router>`, or beside the element `show` fills. A layout for a few screens is a function their routes call; it is built again on each move, so keep its state in a signal outside.',
     more: 'README: layouts',
   } satisfies Topic,
   server: {
@@ -99,15 +100,16 @@ const en = {
     claim:
       '`defineRoutes` and `href` need no browser, so Node matches requests with the same patterns. It is a matcher, not a web framework: a route gets params and query, no method or request.',
     more: 'README: on a server',
-    methods: 'No method routing or middleware: check `request.method` yourself.',
-    throws: 'A route that throws rejects the promise: catch it, or the request hangs.',
-    browser: '`startRouter` and `navigate` are for the browser; `memoryHistory` runs anywhere.',
+    methods:
+      'No method routing or middleware: answer with a function that takes the request, and check `request.method` there.',
+    throws: 'A route that throws rejects the promise: catch it, or the unhandled rejection stops Node.',
+    browser: '`navigate` and `currentPath()` need a browser; `startRouter` runs in Node too, on a `memoryHistory`.',
     skipLib: 'Without `lib: ["dom"]` set `skipLibCheck: true`: the types name `Node`.',
   },
   deploy: {
     title: 'Deploy: every path answers with index.html',
     claim:
-      'Without this rule a reload on `/messages/7` is the server’s own 404. There is no base option: an app under a sub-path writes it into its patterns (`/admin/users`) and into the bundler (Vite `base`). There is no hash mode either.',
+      'Without this rule a reload on `/messages/7` is the server’s own 404. There is no base option: an app under a sub-path writes it into its patterns (`/admin/users`) and into the bundler (Vite `base`), and the server falls back to `/admin/index.html`. There is no hash mode either.',
     more: 'README: deploying',
     any: 'Any server: for a path that is no file, send `index.html` with status 200.',
   },

@@ -167,9 +167,10 @@
 }
 
 .shared {
+  position: relative;
   justify-self: center;
   width: max-content;
-  margin: 0 auto;
+  margin: 0 auto 1.5rem;
   padding: 0.5rem 1.25rem;
   border-radius: 4px;
   background: var(--signal);
@@ -183,22 +184,44 @@
   gap: 0.75rem;
 }
 
-/* a short rule down from the table to each side */
+/* the table branches to both sides: a stem, a bar, and a rule down to each */
+.shared::after,
+.sides::before,
+.sideBox::before {
+  position: absolute;
+  content: '';
+}
+
+.shared::after {
+  top: 100%;
+  left: 50%;
+  height: 0.75rem;
+  border-left: 2px solid var(--slate);
+}
+
+.sides {
+  position: relative;
+}
+
+.sides::before {
+  top: -0.75rem;
+  right: calc(25% - 0.2rem);
+  left: calc(25% - 0.2rem);
+  border-top: 2px solid var(--slate);
+}
+
 .sideBox {
   position: relative;
-  margin-top: 1.5rem;
   padding: 0.75rem;
   border: 1px solid var(--slate);
   border-radius: 4px;
 }
 
 .sideBox::before {
-  position: absolute;
   bottom: 100%;
   left: 50%;
-  height: 1.5rem;
+  height: 0.75rem;
   border-left: 2px solid var(--slate);
-  content: '';
 }
 
 .sideBox ol {
@@ -235,11 +258,10 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .sideBox {
-    margin-top: 0.75rem;
-  }
-
+  /* stacked, a line from one side to the other would read as a sequence */
+  .shared::after,
+  .sides::before,
   .sideBox::before {
-    height: 0.75rem;
+    content: none;
   }
 }

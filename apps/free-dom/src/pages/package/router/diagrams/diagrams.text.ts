@@ -8,7 +8,7 @@ const en = {
     click: 'Click on a link',
     mine: 'This site, plain left click?',
     browser: 'No: the browser does it',
-    url: 'The address changes',
+    url: 'Yes: the address changes',
     routes: 'Routes, top to bottom',
     next: '`undefined`: try the next',
     none: 'None answers, or one throws: `fail`',
@@ -43,10 +43,10 @@ const en = {
       'A module paths.ts holds the patterns. The Node server imports it, matches the request with defineRoutes and answers with a status and JSON. The browser imports the same module, matches the address and shows a page. Both build links with href, so the two sides cannot drift apart.',
     file: 'paths.ts',
     server: 'Server (Node)',
-    serverSteps: ['`defineRoutes` matches the request', 'status and JSON'],
+    serverSteps: ['`defineRoutes` matches the request', 'status, then JSON or index.html'],
     browser: 'Browser',
     browserSteps: ['`defineRoutes` matches the address', '`show` puts the page on screen'],
-    both: 'Both build links with `href`',
+    both: 'Both import the patterns and build links with `href`',
   },
 };
 
