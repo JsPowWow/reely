@@ -6,6 +6,7 @@ export { Show, type ShowProps } from './lib/flow/flow.show';
 export { Await, type AwaitProps } from './lib/flow/flow.await';
 export { Keyed, type KeyedProps } from './lib/flow/flow.keyed';
 
+export type { Truthy } from '@reely/utils';
 export * from './lib/types/dommy.types';
 export * from './lib/types/event.types';
 export { Fragment } from './lib/jsx-runtime';
