@@ -163,11 +163,62 @@
   text-align: right;
 }
 
+/* The contents of a long topic: each section's link above plates that lead to its parts. */
+.contents ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contents > ul {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.contents ul ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+
+.details > .contents a {
+  display: inline-block;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.details > .contents a:hover {
+  text-decoration: underline;
+}
+
+.details > .contents ul ul a {
+  box-sizing: border-box;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel);
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+/* a heading a link leads to keeps a little air above it */
+.details > h2,
+.details > h3 {
+  scroll-margin-top: 1rem;
+}
+
 /* A finger needs a row it can hit, and so does a phone's width. */
 @media (pointer: coarse), (max-width: 60em) {
   .topicLink {
     display: grid;
     box-sizing: border-box;
+    align-content: center;
+    min-height: 2.75rem;
+  }
+
+  .details > .contents a {
+    display: inline-grid;
     align-content: center;
     min-height: 2.75rem;
   }

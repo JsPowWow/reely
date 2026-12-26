@@ -1,9 +1,17 @@
 // The code the docs pages show beside their prose, highlighted at build time.
 import { packages } from '../../measure/measures';
 
-export { default as derivationSource } from './snippets/advanced.derivation.ts?highlight';
+export { default as batchSource } from './snippets/advanced.batch.ts?highlight';
+export { default as cycleSource } from './snippets/advanced.cycle.ts?highlight';
 export { default as errorsSource } from './snippets/advanced.errors.ts?highlight';
 export { default as granularitySource } from './snippets/advanced.granularity.ts?highlight';
+export { default as nodesSource } from './snippets/advanced.nodes.tsx?highlight';
+export { default as ownerSource } from './snippets/advanced.owner.tsx?highlight';
+export { default as persistedSource } from './snippets/advanced.persisted.ts?highlight';
+export { default as searchSource } from './snippets/advanced.search.tsx?highlight';
+export { default as selfWriteSource } from './snippets/advanced.self.write.ts?highlight';
+export { default as untrackedSource } from './snippets/advanced.untracked.ts?highlight';
+export { default as widgetSource } from './snippets/advanced.widget.tsx?highlight';
 export { default as forecastSource } from './snippets/async.forecast.tsx?highlight';
 export { default as factoriesSource } from './snippets/elements.factories.tsx?highlight';
 export { default as listsSource } from './snippets/lists.inbox.tsx?highlight';

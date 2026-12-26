@@ -135,27 +135,6 @@ describe('docs', () => {
       expect(page.querySelector('article h2')?.textContent).toBe('The props');
     });
 
-    it('answers the advanced topics with a live demo each', () => {
-      const page = renderPage('advanced');
-      const headings = Array.from(page.querySelectorAll('article h2'), (heading) => heading.textContent);
-
-      expect(page.querySelectorAll('figure')).toHaveLength(8);
-      expect(headings).toEqual([
-        'Conditional bindings',
-        'DOM attributes vs. properties',
-        'Custom elements and events',
-        'Why can’t a signal hold a DOM node?',
-        'Signal granularity',
-        'The scope of DOM updates',
-        'Advanced state derivation',
-        'Self-referencing in effects',
-        'Releasing bindings',
-        'Lifecycle hooks',
-        'Errors',
-        'Limitations and pitfalls',
-      ]);
-    });
-
     it('links the neighbouring topics, and ends with reely evolution', () => {
       const signals = renderPage('signals');
       const last = renderPage(docTopics.at(-1)?.slug);
@@ -191,18 +170,19 @@ describe('docs', () => {
     it('keeps the advanced demos as the reader left them when the language changes', async () => {
       const host = document.createElement('div');
       const dispose = mount(host, () => <DocsPage slug='advanced' />);
-      clickButton(host, 'Switch view');
-      const built = host.querySelector('[data-built]');
+      clickButton(host, 'Shoot');
+      clickButton(host, 'Take damage');
+      const runs = host.querySelector('[data-runs]');
 
       chooseLocale('ru');
       await textsLoaded();
 
-      expect(host.querySelector('article h2')?.textContent).toBe('Условные привязки');
-      expect(host.querySelector('[data-built]')).toBe(built);
-      expect(built?.textContent).toBe('2');
+      expect(host.querySelector('article h2')?.textContent).toBe('Как всё выполняется');
+      expect(host.querySelector('[data-runs]')).toBe(runs);
+      expect(runs?.textContent).toBe('2');
 
       chooseLocale('en');
-      expect(host.querySelector('[data-built]')).toBe(built);
+      expect(host.querySelector('[data-runs]')).toBe(runs);
       dispose();
     });
 

@@ -26,8 +26,6 @@ const pages: readonly (readonly [string, () => Node])[] = [
 
 // elements no line of the listing makes by name, and why
 const unavoidable: Readonly<Record<string, readonly string[]>> = {
-  // `address.view` renders `<Tag>`, a tag chosen at run time, so they take the lines of the `<div>` around
-  'docs/advanced': ['pre.', 'span.'],
   // the router demos' frame is built by `frame.ts`, which no listing shows
   'package/router': ['div.app', 'div.body', 'nav.menu', 'p.address', 'section.page'],
   // `ConsoleEcho` around the demo is not part of its module

@@ -12,8 +12,6 @@ import { Tickets as DerivedTickets } from '../evolution/steps/step8.derived';
 import derivedSource from '../evolution/steps/step8.derived.ts?highlight';
 import { Tickets as GetterTickets } from '../evolution/steps/step9.getter';
 import getterSource from '../evolution/steps/step9.getter.ts?highlight';
-import { DeliveryCost } from './demos/advanced/delivery.cost';
-import deliveryCostSource from './demos/advanced/delivery.cost.tsx?highlight';
 import { DeliveryTracker } from './demos/delivery.tracker';
 import deliveryTrackerSource from './demos/delivery.tracker.tsx?highlight';
 import { ExchangeRate } from './demos/exchange.rate';
@@ -54,16 +52,20 @@ export type DocSlug =
   | 'testing'
   | 'performance';
 
-/** One docs page: one question, its answer running with DOM writes counted, then the details. */
-export interface DocTopic {
-  slug: DocSlug;
-  group: DocGroup;
-  Demo: () => Node;
-  /** The module's file, as the source caption names it. */
-  file: string;
-  /** The module that renders the demo, highlighted at build time. */
-  source: SourceLines;
-}
+/**
+ * One docs page: one question, its answer running with DOM writes counted, then the details. A page of
+ * several answers has no demo of its own: each stands under its heading.
+ */
+export type DocTopic = { slug: DocSlug; group: DocGroup } & (
+  | {
+      Demo: () => Node;
+      /** The module's file, as the source caption names it. */
+      file: string;
+      /** The module that renders the demo, highlighted at build time. */
+      source: SourceLines;
+    }
+  | { Demo?: never; file?: never; source?: never }
+);
 
 export const docTopics: readonly DocTopic[] = [
   { slug: 'getting-started', group: 'start', Demo: LikeButton, file: 'like.button.tsx', source: likeButtonSource },
@@ -84,7 +86,7 @@ export const docTopics: readonly DocTopic[] = [
   { slug: 'async', group: 'structure', Demo: ExchangeRate, file: 'exchange.rate.tsx', source: exchangeRateSource },
   { slug: 'lifecycle', group: 'structure', Demo: StopwatchSlot, file: 'stopwatch.tsx', source: stopwatchSource },
   { slug: 'routing', group: 'structure', Demo: ShopAddress, file: 'shop.routes.tsx', source: shopRoutesSource },
-  { slug: 'advanced', group: 'deeper', Demo: DeliveryCost, file: 'delivery.cost.tsx', source: deliveryCostSource },
+  { slug: 'advanced', group: 'deeper' },
   { slug: 'testing', group: 'deeper', Demo: TicketOrder, file: 'ticket.total.tsx', source: ticketTotalSource },
   {
     slug: 'performance',

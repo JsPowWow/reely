@@ -9,7 +9,7 @@ const transformed = (code: string): string | undefined => addOrigins(code, file)
 describe('isDemoModule', () => {
   it.each([
     'pages/evolution/steps/step7.bind.ts',
-    'pages/docs/demos/advanced/flavours.tsx',
+    'pages/docs/demos/advanced/hud.tsx',
     'pages/dommy/examples/real.element.ts',
     'pages/package/demos/router/mail.client.ts',
     'pages/labs/demos/panels.into.tsx',

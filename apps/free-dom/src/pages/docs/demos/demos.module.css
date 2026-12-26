@@ -141,3 +141,12 @@
   border-radius: 3px;
   color: var(--ink);
 }
+
+/* A canvas track of the game loop recipe: it scales with the column, on the panel's asphalt. */
+.road {
+  display: block;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--graphite);
+}
