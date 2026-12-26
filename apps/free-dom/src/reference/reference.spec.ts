@@ -24,6 +24,17 @@ describe('the reference of the published packages', () => {
     expect(undocumented?.map((entry) => entry.name)).toEqual([]);
   });
 
+  // the docs of the overloads of one name are shown as one text
+  it.each(sitePackages)('says each thing of an export of @reely/%s once', (name) => {
+    const opening = (sentence: string): string => sentence.slice(0, 30);
+    const repeated = references[name]?.filter(({ summary }) => {
+      const openings = summary.split(/(?<=\.) /).map(opening);
+      return new Set(openings).size < openings.length;
+    });
+
+    expect(repeated?.map((entry) => entry.name)).toEqual([]);
+  });
+
   it.each(sitePackages)('says in Russian too what each export of @reely/%s is', (name) => {
     const untranslated = references[name]?.filter(({ summary }) => summary !== '' && !Object.hasOwn(ru, summary));
 
