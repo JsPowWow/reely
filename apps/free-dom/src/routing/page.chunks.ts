@@ -1,7 +1,7 @@
 import type { Page } from '@reely/dommy/router';
 
 import { textsLoaded } from '../i18n/localized';
-import { examplesOf } from '../pages/package/examples.of';
+import { examplesOf, guideOf } from '../pages/package/examples.of';
 import { reloadOnStaleChunk } from './stale.chunk';
 
 import type { PackageExample } from '../pages/package/package.examples';
@@ -11,6 +11,7 @@ import type { PagedPackage } from '../site/site.packages';
 interface PackageModule {
   PackagePage: typeof PackagePage;
   examples: readonly PackageExample[];
+  Guide: Awaited<ReturnType<typeof guideOf>>;
 }
 
 // `sessionStorage` is read inside the listener's guard: where it is blocked, the getter itself throws
@@ -39,9 +40,13 @@ export const dommyChunk = chunk(() => import('../pages/dommy/dommy.page'));
 export const docsChunk = chunk(() => import('../pages/docs/docs.page'));
 export const evolutionChunk = chunk(() => import('../pages/evolution/evolution.page'));
 export const labsChunk = chunk(() => import('../pages/labs/labs.page'));
-// with the examples of this package alone: the router's nine would double every other package's page
+// with the examples of this package alone: the router's demos would double every other package's page
 export const packageChunk = (name: PagedPackage): ((render: (module: PackageModule) => Node) => Promise<Page>) =>
   chunk(async (): Promise<PackageModule> => {
-    const [page, examples] = await Promise.all([import('../pages/package/package.page'), examplesOf(name)]);
-    return { PackagePage: page.PackagePage, examples };
+    const [page, examples, Guide] = await Promise.all([
+      import('../pages/package/package.page'),
+      examplesOf(name),
+      guideOf(name),
+    ]);
+    return { PackagePage: page.PackagePage, examples, Guide };
   });

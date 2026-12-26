@@ -43,7 +43,7 @@ describe('PackagePage', () => {
       Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
       open(name);
 
-      const start = host.querySelector('main > section:nth-of-type(3)');
+      const start = host.querySelector('#paste-title')?.closest('section');
       start?.querySelector('button')?.click();
 
       expect(start?.querySelector('h2')?.textContent).toBe('Paste and run');

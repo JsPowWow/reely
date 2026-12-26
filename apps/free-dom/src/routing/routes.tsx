@@ -22,11 +22,13 @@ export const siteRoutes = defineRoutes({
   [sitePaths.package]: ({ name }) => {
     const paged = pagedPackageOf(name);
     return (
-      paged && packageChunk(paged)(({ PackagePage, examples }) => <PackagePage name={paged} examples={examples} />)
+      paged &&
+      packageChunk(paged)(({ PackagePage, examples, Guide }) => (
+        <PackagePage name={paged} examples={examples} {...(Guide && { Guide })} />
+      ))
     );
   },
   [sitePaths.unknown]:
     ({ rest }) =>
-    (): Node =>
-      <NotFoundPage pathname={`/${rest}`} />,
+    (): Node => <NotFoundPage pathname={`/${rest}`} />,
 });

@@ -36,47 +36,22 @@ const en = {
     router: {
       title: 'A mail client where every message has an address',
       claim:
-        'Open a folder, then a letter: each is an address, /:folder/:id, and its route gets the params already typed. The links come from href and the same pattern, so renaming a route can’t leave a stale link behind. Try a folder that isn’t there: it answers nothing and drops through to the page for unknown paths. The address bar on top belongs to the demo, whose history lives in memory.',
-    },
-    routerLazy: {
-      title: 'Settings that load when you open them',
-      claim:
-        'Billing and Notifications are chunks that take their time. Meanwhile the page you’re on stays put, and the bar under the address says something’s coming. Click Billing and then Notifications straight away: Billing still loads, but only the last click wins, so you never see it. Reports never loads at all, and fail gives that a page too.',
-    },
-    routerSearch: {
-      title: 'A search you can send as a link',
-      claim:
-        'The form goes to /search?q=…&sort=…, and the route reads both from the query it gets right after its params. So a link is a search: Chairs by price, the sort links and More lamps are plain links. Nothing hides outside the address, and each page is just an element.',
+        'Open a folder, then a letter: each is an address, /:folder/:id, and its route gets the params already typed. The links come from href and the same patterns. Try the folder that is not there, archive: its route returns undefined, so the next pattern, the page for unknown paths, answers.',
     },
     routerGuard: {
       title: 'A guard that sends you to sign in, and back',
       claim:
-        'Orders and Account open only for a signed-in reader. Signed out, the route sends you to /login?next=… and answers nothing; signing in takes you on to next. Both moves pass { replace: true }, so the sign-in page never clogs Back. The guard is just a function around the route’s answer: the router doesn’t even know it’s there.',
-    },
-    routerGallery: {
-      title: 'A gallery you can flip with the keyboard',
-      claim:
-        'The album and every photo have addresses, and Previous and Next wrap round the album. Focus the gallery and press the arrows: the keys read path() and move with navigate, a move from code like any other. Escape takes you back to the album. A photo that isn’t there answers nothing, and fail says so.',
+        'Orders and Account open only for a signed-in reader. Signed out, the route sends you to /login?next=… and returns undefined; signing in takes you on to next. Both moves pass { replace: true }, so the sign-in page never clogs Back.',
     },
     routerHelp: {
       title: 'With dommy: a help widget with pages of its own',
       claim:
-        '<Router> gets its own history, so the widget has pages while the site’s address stays put; followLinks hands it the widget’s links. The menu’s aria-current follows path(), and the bar under the address follows loading() while the help desk thinks. Each page lives under its own owner: vote on Returns, leave and come back, and the vote has gone with its page. A topic no route answers lands in catch.',
+        '<Router> gets its own history, so the widget has pages while the site’s address stays put; followLinks hands it the widget’s links. The menu marks the current topic, and the bar under the address shows loading() while a topic is being fetched. A topic no route answers lands in catch.',
     },
     routerKeep: {
       title: 'With dommy: a currency that rides along',
       claim:
-        'keep names the query params that are settings of the app, not pages. Pick USD, open a lamp, head back: the currency travels in the address on every move, and no route ever sees it. Now type a quantity and switch the currency: only a setting changed, so the page isn’t built again and your number stays. This site keeps ?lang the same way, so any address you copy opens in the language you see.',
-    },
-    routerFiles: {
-      title: 'With dommy: a drive with folders in the path',
-      claim:
-        '/drive/*path takes the rest of the path, slashes and all, decoded. The route walks the folders and answers with a folder, a file or nothing. The crumbs are links from href, which encodes each segment and keeps the slashes: look at Office%20party in the address.',
-    },
-    routerIssues: {
-      title: 'With dommy: issue filters that are links',
-      claim:
-        'State and label live in /issues?state=…&label=…, so each filter is a link that keeps the other one. The page binds to a signal of the issues: close one, go back to the open list, and it’s already one shorter, the count and the For list following the signal without another load.',
+        'keep names the query params that are settings of the app, not pages. Pick USD, open a lamp, go back: the currency stays in the address, and no route sees it. Now type a quantity and switch the currency: only a setting changed, so the page is not built again and your number stays.',
     },
     'dommy-kit': {
       title: 'A text size that outlives a reload',
