@@ -58,11 +58,11 @@ export const advancedText: ExamplesText<AdvancedExamples> = {
 
       <h3 id='effects-and-batch'>{titles['effects-and-batch']}</h3>
       <p>
-        An effect runs during the write that changes something it read, so the next line already sees the result.
-        Bindings work the same way: the DOM is up to date when the write returns. <code>batch</code> holds the effects
-        back until all its writes are made, then runs each once, with the final values. It covers only the writes made
-        before its function returns, not those after an <code>await</code>. More in{' '}
-        <DocLink slug='batch'>Batch</DocLink>.
+        An effect runs during the write that changes something it read, so outside an effect or a <code>batch</code> the
+        next line already sees the result. Bindings work the same way: the DOM is up to date when the write returns.{' '}
+        <code>batch</code> holds the effects back until all its writes are made, then runs each once, with the final
+        values. It covers only the writes made before its function returns, not those after an <code>await</code>. More
+        in <DocLink slug='batch'>Batch</DocLink>.
       </p>
       <Code caption='cart.ts' source={batchSource} />
 
@@ -102,7 +102,9 @@ export const advancedText: ExamplesText<AdvancedExamples> = {
       <h3 id='self-referencing'>{titles['self-referencing']}</h3>
       <p>
         An effect is not run again by its own writes, so reading and writing one signal does not loop. Writes from
-        outside still run it, which is what a clamp needs.
+        outside still run it, which is what a clamp needs. The clamp acts after the write: an effect that subscribed
+        earlier, or a read inside the same <code>batch</code>, still sees 130. If nobody may see it, clamp where you
+        write.
       </p>
       <Code caption='health.ts' source={selfWriteSource} />
       <p>
@@ -161,7 +163,7 @@ export const advancedText: ExamplesText<AdvancedExamples> = {
         An owner is the list of things to undo: the effects and bindings made while it was current, and the{' '}
         <code>onCleanup</code> callbacks. Every <code>mount</code>, every branch of <code>Show</code>,{' '}
         <code>Keyed</code>, <code>For</code> and <code>Await</code>, and every run of an effect has one. Disposing it
-        undoes the list. Signals need no release: one that nothing reads is collected like any object. More in{' '}
+        undoes the list. Signals need no release: once nothing refers to one, it is collected like any object. More in{' '}
         <DocLink slug='lifecycle'>Mount and cleanup</DocLink>.
       </p>
       <Code caption='scoreboard.tsx' source={ownerSource} />
@@ -172,8 +174,8 @@ export const advancedText: ExamplesText<AdvancedExamples> = {
         append yourself has no owner, so it keeps updating for as long as the signal lives.
       </p>
       <p>
-        Try it: press Toggle with Show a few times, then Toggle by hand. The count goes back to 0 after{' '}
-        <code>Show</code>, and grows with every node you added by hand, removed or not.
+        Try it: press Toggle with Show twice, and the count is back to 0. Then press Toggle by hand several times: it
+        grows with every node you add by hand, removed or not.
       </p>
       {leak}
       <p>
@@ -189,7 +191,7 @@ export const advancedText: ExamplesText<AdvancedExamples> = {
         Reading a signal inside an effect subscribes to it. When you need a value now but should not run again for it,
         read it with <code>untracked</code> or <code>peek()</code>.
       </p>
-      <Code caption='chat.ts' source={untrackedSource} />
+      <Code caption='laps.ts' source={untrackedSource} />
 
       <h3 id='signal-dom-node'>{titles['signal-dom-node']}</h3>
       <p>
@@ -209,8 +211,7 @@ export const advancedText: ExamplesText<AdvancedExamples> = {
       <h3 id='not-there'>{titles['not-there']}</h3>
       <ul>
         <li>
-          <strong>The page is empty until the script runs.</strong> There is no server rendering or hydration. This site
-          writes its pages into files at build time, then the app renders them anew.{' '}
+          <strong>The page is empty until the script runs.</strong> There is no server rendering or hydration.{' '}
           <a href={`${sitePaths.dommy}#status`}>What dommy is, and what it is not yet</a>.
         </li>
         <li>
@@ -239,7 +240,7 @@ export const advancedText: ExamplesText<AdvancedExamples> = {
           <DocLink slug='lifecycle'>Mount and cleanup</DocLink>.
         </li>
         <li>
-          <strong>An old browser fails to run it.</strong> It needs TypeScript 5.4 or newer and{' '}
+          <strong>It needs a recent compiler and browser.</strong> To type-check, TypeScript 5.4 or newer; to run,{' '}
           <code>AbortSignal.any</code>: Chrome and Edge 116, Firefox 124, Safari 17.4 or newer.{' '}
           <DocLink slug='getting-started' at='set-up-jsx'>
             Set up JSX
@@ -388,8 +389,8 @@ export const advancedText: ExamplesText<AdvancedExamples> = {
           outside. <DocLink slug='async'>Async</DocLink>.
         </li>
         <li>
-          <strong>An effect stops short of its target.</strong> It is not run again by its own writes, unlike by a write
-          from outside.{' '}
+          <strong>An effect stops short of its target.</strong> Its own writes do not run it again; writes from
+          elsewhere do.{' '}
           <DocLink slug='advanced' at='self-referencing'>
             {titles['self-referencing']}
           </DocLink>
@@ -467,8 +468,11 @@ export const advancedText: ExamplesText<AdvancedExamples> = {
       <p>
         To put a view into a page you do not control, wrap it in a custom element. The browser tells the element when
         the page removes it, even by <code>innerHTML = ''</code>, and it disposes. The shadow root keeps the page’s
-        selectors out and your <code>{'<style>'}</code> in. Without a custom element, keep the function{' '}
-        <code>mount</code> returns and call it before clearing the container.
+        selectors out and your <code>{'<style>'}</code> in. Inherited styles such as the font and color still come
+        through; <code>:host {'{ all: initial }'}</code> resets them. Without a custom element, keep the function{' '}
+        <code>mount</code> returns and call it before clearing the container. In the listing every instance shows the
+        same signal; give each its own data through attributes. Moving the element disposes the view and builds it
+        again, so keep state that must survive outside the view.
       </p>
       <Code caption='visitor.count.tsx' source={widgetSource} />
 
@@ -487,8 +491,9 @@ export const advancedText: ExamplesText<AdvancedExamples> = {
       <h3 id='saving'>{titles.saving}</h3>
       <p>
         <code>persisted</code> from <code>@reely/dommy-kit</code> is a signal kept in <code>localStorage</code>. If the
-        storage is full or blocked, the value stays in memory and <code>onSaveError</code> hears it. JSON keeps no
-        signals, so store plain data. To do the same by hand, follow{' '}
+        storage is full or blocked, the value stays in memory and <code>onSaveError</code> hears it. JSON does not bring
+        signals back: store plain values, such as <code>done: true</code>, and create the signals again when you load.
+        To do the same by hand, follow{' '}
         <DocLink slug='first-app' at='saving'>
           the todo app
         </DocLink>

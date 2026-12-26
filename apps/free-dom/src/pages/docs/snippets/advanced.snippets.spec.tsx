@@ -42,12 +42,12 @@ describe('the listings of the advanced topics', () => {
     expect(kickOff).toThrow('a cycle of effects');
   });
 
-  it('logs a message once, whatever the author is renamed to', async () => {
-    const { author, message, log } = await import('./advanced.untracked');
+  it('logs a lap once, whoever the driver is renamed to', async () => {
+    const { driver, lap, log } = await import('./advanced.untracked');
 
-    message.value = 'hi';
-    author.value = 'Grace';
+    lap.value = 1;
+    driver.value = 'Grace';
 
-    expect(log.value).toEqual(['Ada: hi']);
+    expect(log.value).toEqual(['lap 1: Ada']);
   });
 });

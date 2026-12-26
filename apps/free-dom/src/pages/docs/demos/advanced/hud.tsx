@@ -12,6 +12,7 @@ export const Hud = (): Node => {
   const runs = signal(0);
 
   const shown = computed(() => {
+    // only this demo counts here: keep a computed free of writes
     runs.value = runs.peek() + 1;
     return view.value === 'health' ? health.value : ammo.value;
   });

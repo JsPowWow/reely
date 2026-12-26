@@ -2,7 +2,7 @@ import { effect, signal } from '@reely/dommy';
 
 export const health = signal(80);
 
-// Never above 100, whoever writes it.
+// Brought back to 100 after every write from outside.
 effect(() => {
   if (health.value > 100) health.value = 100;
 });

@@ -13,7 +13,8 @@ export const Search = ({ find }: { find: Find }): Node => {
   const load = (): Promise<string> => {
     const request = new AbortController();
     onCleanup(() => request.abort()); // a newer query drops this one
-    return find(query.value, request.signal);
+    const text = query.value;
+    return text === '' ? Promise.resolve('') : find(text, request.signal);
   };
   return (
     <div>

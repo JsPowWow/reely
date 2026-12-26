@@ -77,8 +77,8 @@ describe('the listings of the advanced topics on owners and the recipes', () => 
     type('teapot');
     await vi.advanceTimersByTimeAsync(300);
 
-    expect(asked.map(([query]) => query)).toEqual(['', 'tea', 'teapot']);
-    expect(asked[1]?.[1].aborted).toBe(true);
+    expect(asked.map(([query]) => query)).toEqual(['tea', 'teapot']);
+    expect(asked[0]?.[1].aborted).toBe(true);
     dispose();
   });
 });

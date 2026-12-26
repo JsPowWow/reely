@@ -1,13 +1,13 @@
 import { effect, signal, untracked } from '@reely/dommy';
 
-export const author = signal('Ada');
-export const message = signal('');
+export const driver = signal('Ada');
+export const lap = signal(0);
 export const log = signal<readonly string[]>([]);
 
-// Runs for a new message, not for a new author name.
+// Runs for a new lap, not for a new driver name.
 effect(() => {
-  const text = message.value;
-  if (text === '') return;
-  const name = untracked(() => author.value); // or `author.peek()`
-  log.value = [...log.peek(), `${name}: ${text}`];
+  const number = lap.value;
+  if (number === 0) return;
+  const name = untracked(() => driver.value); // or `driver.peek()`
+  log.value = [...log.peek(), `lap ${number}: ${name}`];
 });
