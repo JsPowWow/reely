@@ -24,7 +24,7 @@ describe('docs', () => {
     chooseLocale('en');
   });
 
-  it('walks a newcomer from an empty Vite project to the dev warnings and the React traps', async () => {
+  it('walks a newcomer from an empty Vite project to the dev warnings and the common mistakes', async () => {
     const page = renderPage('getting-started');
     const headings = (): string[] =>
       Array.from(page.querySelectorAll('article h2'), (heading) => heading.textContent ?? '');
@@ -33,12 +33,17 @@ describe('docs', () => {
     chooseLocale('ru');
     await textsLoaded();
 
-    expect(english.slice(-3)).toEqual(['From an empty Vite project', 'Turn on the warnings', 'Coming from React']);
-    expect(headings().slice(-3)).toEqual([
-      'С пустого проекта Vite',
-      'Включите предупреждения',
-      'Если вы пришли из React',
-    ]);
+    expect(english.slice(-3)).toEqual(['From an empty Vite project', 'Turn on the warnings', 'Common mistakes']);
+    expect(headings().slice(-3)).toEqual(['С пустого проекта Vite', 'Включите предупреждения', 'Частые ошибки']);
+  });
+
+  it('puts the logger install before the code that imports it', () => {
+    const page = renderPage('getting-started');
+    const listings = Array.from(page.querySelectorAll('article pre code'), (code) => code.textContent ?? '');
+    const install = listings.findIndex((text) => text.includes('npm i -D @reely/logger'));
+
+    expect(install).toBeGreaterThan(-1);
+    expect(listings.findIndex((text) => text.includes("from '@reely/logger'"))).toBe(install + 1);
   });
 
   it('has a unique slug for every topic', () => {

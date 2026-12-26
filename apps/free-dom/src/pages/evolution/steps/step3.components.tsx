@@ -34,7 +34,8 @@ const links: readonly ReelyLink[] = [
   },
 ];
 
-// A component is a plain function of its props: it runs once and returns DOM nodes.
+// A component is a plain function of its props: it runs
+// once and returns DOM nodes.
 const LinkItem = ({ title, hint, href, icon }: ReelyLink): Node => (
   <a className={css.link} href={href}>
     <img src={icon} alt='' />

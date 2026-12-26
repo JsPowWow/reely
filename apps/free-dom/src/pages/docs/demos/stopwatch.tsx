@@ -7,7 +7,8 @@ import css from './demos.module.css';
 
 const runningTimers = signal(0);
 
-// A view that owns a timer: `onCleanup` stops it when the view is taken down.
+// A view that owns a timer: `onCleanup`
+// stops it when the view is taken down.
 const Stopwatch = (): Node => {
   const tenths = signal(0);
   const timer = setInterval(() => (tenths.value += 1), 100);

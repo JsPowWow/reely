@@ -6,7 +6,8 @@ import { t } from '../../../demo/demo.words';
 
 import css from './links.module.css';
 
-// JSX compiles to the same calls: `<a href='…'>` becomes `jsx('a', { href: '…', children })`.
+// JSX compiles to the same calls: `<a href='…'>` becomes
+// `jsx('a', { href: '…', children })`.
 export const ReelyLinks = (): Node => (
   <section className={css.card}>
     <h2>{t('Where reely lives')}</h2>

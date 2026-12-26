@@ -67,6 +67,14 @@ describe('docs: your first app', () => {
     expect(meters(page)).toHaveLength(6);
   });
 
+  it('says the rule a component runs once by, and links to the mistakes it prevents', () => {
+    const page = firstApp();
+
+    expect(page.querySelector('article')?.textContent).toContain('The component itself runs once, so');
+    expect(page.querySelector('article a[href="/dommy/docs/getting-started#common-mistakes"]')).not.toBeNull();
+    expect(page.querySelector('article a[href="/dommy/docs/signals"]')).not.toBeNull();
+  });
+
   it('adds a task and counts what is left', () => {
     const [app] = meters(firstApp());
 

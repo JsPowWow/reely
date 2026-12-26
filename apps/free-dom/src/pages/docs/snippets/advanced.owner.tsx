@@ -12,4 +12,5 @@ export const openScoreboard = (slot: HTMLElement): VoidFunction =>
   mount(slot, () => <Scoreboard />);
 
 // const close = openScoreboard(slot);
-// close(); // the view goes, the timer stops, `lap` has no readers
+// close(); // the view goes, the timer stops,
+//          // `lap` has no readers

@@ -4,7 +4,8 @@ import { say } from '../../../demo/demo.words';
 
 import css from './tickets.module.css';
 
-// `batch` applies both writes first, then runs each binding once: the summary is written once.
+// `batch` applies both writes first, then runs each binding
+// once: the summary is written once.
 export const Tickets = (): HTMLElement => {
   const tickets = signal(0);
   const seatsLeft = signal(40);

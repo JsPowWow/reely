@@ -11,7 +11,8 @@ const en = {
   why: {
     basics:
       'Typed guards and error helpers: hasSome, isPlainObject, and forEachSettled, which calls every callback even when one throws.',
-    signals: 'Reactive signal, computed, effect and batch, with owners that release what they subscribed. No DOM.',
+    signals:
+      'Reactive signal, computed, effect and batch. An owner, such as a mounted view, releases what was subscribed under it. No DOM.',
     router:
       'Typed routes, lazy pages, links and Back taken over, scroll and focus where the reader expects them, and settings like ?lang that stay in the address. Any app, no framework.',
     dommy: 'Tag factories and JSX that return real DOM nodes; a signal updates only the node bound to it.',

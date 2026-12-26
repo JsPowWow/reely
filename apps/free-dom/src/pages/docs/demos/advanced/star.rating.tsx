@@ -4,7 +4,8 @@ import { t } from '../../../../demo/demo.words';
 
 import css from '../demos.module.css';
 
-// An element of its own, as a library would ship it: an attribute in, an event out.
+// An element of its own, as a library would ship it: an
+// attribute in, an event out.
 class StarRating extends HTMLElement {
   public static readonly observedAttributes = ['stars'];
 
@@ -37,7 +38,8 @@ class StarRating extends HTMLElement {
 }
 customElements.define('star-rating', StarRating);
 
-// what types the tag and the event, in JSX and `createElement`
+// what types the tag and the event,
+// in JSX and `createElement`
 declare global {
   interface HTMLElementTagNameMap {
     'star-rating': StarRating;

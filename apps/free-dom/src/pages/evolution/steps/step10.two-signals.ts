@@ -4,8 +4,9 @@ import { say } from '../../../demo/demo.words';
 
 import css from './tickets.module.css';
 
-// A ticket in the cart is a seat taken from the hall: two signals change on every press, so the
-// summary that reads both is written twice.
+// A ticket in the cart is a seat taken from the hall: two
+// signals change on every press, so the summary that reads
+// both is written twice.
 export const Tickets = (): HTMLElement => {
   const tickets = signal(0);
   const seatsLeft = signal(40);

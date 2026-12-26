@@ -15,7 +15,8 @@ const page =
     <p className={className}>{text}</p>;
 
 // #region focus
-// Each pattern names its params, typed: `id` is a string here, `topic` would not compile.
+// Each pattern names its params, typed: `id` is a string
+// here, `topic` would not compile.
 const shop = defineRoutes({
   '/': () => page(t('Shop: 24 products')),
   '/products/:id': ({ id }) => page(t('Product #{id}', { id })),
@@ -29,8 +30,9 @@ const shop = defineRoutes({
 
 const addresses = ['/', '/products/42', '/cart', '/orders/7'];
 
-// The routes answer an address with its page; here `Await` shows it, while on this site
-// a `Router` does the same for the address bar, following every link.
+// The routes answer an address with its page; here `Await`
+// shows it, while on this site a `Router` does the same for
+// the address bar, following every link.
 export const ShopAddress = (): Node => {
   const address = signal('/products/42');
 

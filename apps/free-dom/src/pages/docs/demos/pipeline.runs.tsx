@@ -13,13 +13,15 @@ interface Run {
 const stepChips = (steps: readonly DemoWord[]): Node[] =>
   steps.map((step) => <span className={css.chip}>{t(step)}</span>);
 
-// `For` keeps the row of a key; `Keyed` rebuilds the part of it that was made from the item object.
+// `For` keeps the row of a key; `Keyed` rebuilds the part
+// of it that was made from the item object.
 export const PipelineRuns = (): Node => {
   const runs = signal<readonly Run[]>([
     { id: 'web', attempt: 1, steps: ['lint passed', 'test failed'] },
     { id: 'api', attempt: 1, steps: ['build passed'] },
   ]);
-  // a re-run is a new object under the same id; the other runs stay the objects they were
+  // a re-run is a new object under the same id; the other
+  // runs stay the objects they were
   const rerun = (): void => {
     runs.value = runs.value.map((run) =>
       run.id === 'web'

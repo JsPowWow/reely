@@ -31,7 +31,8 @@ export const TodoApp = (): Node => {
   const draft = signal('');
 
   // #region focus
-  // `done` is read only when a filter needs it, so in "All" a tick leaves the list alone
+  // `done` is read only when a filter needs it, so in "All"
+  // a tick leaves the list alone
   const visible = computed(() =>
     todos.value.filter(
       (todo) =>

@@ -2,7 +2,8 @@ import { mount, signal } from '@reely/dommy';
 
 const message = signal('');
 
-// `mount` appends the view and returns the function that takes it down.
+// `mount` appends the view and returns
+// the function that takes it down.
 const unmount = mount(document.body, () => (
   <label>
     <textarea
