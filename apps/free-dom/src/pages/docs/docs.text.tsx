@@ -9,6 +9,7 @@ import {
   granularitySource,
   listsSource,
   mountSource,
+  noBuildText,
   routingSource,
   signalsSource,
   testingSource,
@@ -89,6 +90,17 @@ const en = {
           <p>
             The textarea writes with <code>message.set(text)</code>, the like button with <code>likes.value += 1</code>:
             both ways of writing a signal are first-class and mix freely.
+          </p>
+          <h2>Without a build step</h2>
+          <p>
+            For a small widget on a static site you need no bundler and no <code>npm</code>: an import map points the
+            package name at a CDN. JSX has to be compiled, so here every element comes from its tag function.
+          </p>
+          <Code caption='index.html' source={plain(noBuildText)} />
+          <p>
+            One entry is enough: <a href='https://esm.sh'>esm.sh</a> fetches what dommy depends on by itself. The version
+            is pinned, so a later release cannot change your page. Upload the file to any static host and open it; there
+            are no types to check it, and the script is plain JavaScript.
           </p>
           <h2>From an empty Vite project</h2>
           <Code

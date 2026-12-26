@@ -1,4 +1,6 @@
 // The code the docs pages show beside their prose, highlighted at build time.
+import { packages } from '../../measure/measures';
+
 export { default as derivationSource } from './snippets/advanced.derivation.ts?highlight';
 export { default as errorsSource } from './snippets/advanced.errors.ts?highlight';
 export { default as granularitySource } from './snippets/advanced.granularity.ts?highlight';
@@ -18,5 +20,41 @@ export const tsconfigText = `{
     "jsxImportSource": "@reely/dommy"
   }
 }`;
+/** A whole page with no bundler: esm.sh serves the published package and resolves its dependencies. */
+export const noBuildText = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tickets</title>
+  <script type="importmap">
+    { "imports": { "@reely/dommy": "https://esm.sh/@reely/dommy@${packages.dommy.version}" } }
+  </script>
+</head>
+<body>
+  <script type="module">
+    import { computed, input, label, mount, output, p, signal } from '@reely/dommy';
+
+    const count = signal(2);
+    const total = computed(() => count.value * 12);
+
+    mount(document.body, () =>
+      p(
+        label(
+          'Tickets ',
+          input({
+            type: 'number',
+            min: '0',
+            value: count.peek(),
+            onInput: (event) => (count.value = Number(event.currentTarget.value)),
+          })
+        ),
+        ' Total: €',
+        output(total)
+      )
+    );
+  </script>
+</body>
+</html>`;
 // the testing recipe is the spec that runs
 export { default as testingSource } from './demos/testing/ticket.total.spec.tsx?highlight';
