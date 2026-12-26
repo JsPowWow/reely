@@ -124,6 +124,38 @@ export const Board = (): Node => {
       timings.value = [];
     });
   };
+  const controls = (
+    <div className={css.controls}>
+      <button onClick={startOrStop}>
+        {() => say(running.value ? 'Stop' : 'Start')}
+      </button>
+      <p className={css.status}>
+        {t('Update')} {tick}
+      </p>
+      <fieldset className={css.sizes}>
+        <legend>{t('Stocks')}</legend>
+        {marketSizes.map((option) => (
+          <label>
+            <input
+              type='radio'
+              name='market-size'
+              checked={option === size.value}
+              onChange={() => resize(option)}
+            />
+            {option}
+          </label>
+        ))}
+      </fieldset>
+      <label className={css.mode}>
+        <input
+          type='checkbox'
+          onChange={(event) => switchKeys(event.currentTarget.checked)}
+        />
+        {t('New keys every update')}
+      </label>
+    </div>
+  );
+
   // #region focus
   // `peek` reads without subscribing: the key is read while
   // the list updates, not to update it
@@ -136,6 +168,7 @@ export const Board = (): Node => {
 
   return (
     <div className={css.board}>
+      {controls}
       <ol
         className={`${css.tower} ${css.scroller}`}
         tabIndex={0}
@@ -157,35 +190,6 @@ export const Board = (): Node => {
           )}
         </For>
       </ol>
-      <div className={css.controls}>
-        <button onClick={startOrStop}>
-          {() => say(running.value ? 'Stop' : 'Start')}
-        </button>
-        <p className={css.status}>
-          {t('Update')} {tick}
-        </p>
-        <fieldset className={css.sizes}>
-          <legend>{t('Stocks')}</legend>
-          {marketSizes.map((option) => (
-            <label>
-              <input
-                type='radio'
-                name='market-size'
-                checked={option === size.value}
-                onChange={() => resize(option)}
-              />
-              {option}
-            </label>
-          ))}
-        </fieldset>
-        <label className={css.mode}>
-          <input
-            type='checkbox'
-            onChange={(event) => switchKeys(event.currentTarget.checked)}
-          />
-          {t('New keys every update')}
-        </label>
-      </div>
       <dl className={css.timing}>
         <div>
           <dt>{t('Last update')}</dt>

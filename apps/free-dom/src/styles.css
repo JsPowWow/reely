@@ -72,6 +72,11 @@ body {
   line-height: 1.5;
 }
 
+/* the browser's own grey is 3:1 on the dark panel */
+::placeholder {
+  color: var(--slate);
+}
+
 ::selection {
   background: var(--signal);
   color: var(--graphite);

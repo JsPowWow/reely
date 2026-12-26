@@ -74,8 +74,14 @@ const PackagePlate = ({ name, pointed }: { name: SitePackage; pointed: Signal<Si
       onBlur={leave}
     >
       <span className={css.plateHead}>
-        <span className={css.scope}>@reely/</span>
-        <span className={css.name}>{name}</span>
+        {/* two cells of the plate, one name to a screen reader */}
+        <span className='visually-hidden'>{npmName(name)}</span>
+        <span className={css.scope} aria={{ ariaHidden: 'true' }}>
+          @reely/
+        </span>
+        <span className={css.name} aria={{ ariaHidden: 'true' }}>
+          {name}
+        </span>
         <span className={css.version}>{version}</span>
       </span>
       <span className={css.why}>{() => packagesText().short[name]}</span>
