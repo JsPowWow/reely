@@ -35,7 +35,7 @@ export const DocsRail = ({ topic }: { topic?: DocTopic }): Node => {
         </a>
         {docGroups.map((group) => (
           <section className={css.group} aria={{ ariaLabel: () => docsText().groups[group] }}>
-            <h2 className={css.groupName}>{() => docsText().groups[group]}</h2>
+            <p className={css.groupName}>{() => docsText().groups[group]}</p>
             <ul className={css.topics}>
               {docTopics
                 .filter((item) => item.group === group)

@@ -54,6 +54,13 @@ describe('docs', () => {
     expect(deeper?.querySelector('li:last-child a')?.getAttribute('href')).toBe('/games/memory');
   });
 
+  // the rail stands before the page in the document: a heading there would outrank the page's own
+  it('starts the outline of a page at its title, not at a group of the rail', () => {
+    const page = renderPage('advanced');
+
+    expect(page.querySelector('h1, h2, h3, h4, h5, h6')?.tagName).toBe('H1');
+  });
+
   describe('the rail on a phone or a tablet held upright', () => {
     const narrowQuery = '(max-width: 60em)';
     let screen = new EventTarget();
@@ -156,7 +163,7 @@ describe('docs', () => {
 
       expect(host.querySelector('h1')?.textContent).toBe('Условный показ');
       expect(host.querySelector('article h2')?.textContent).toBe('Пропсы');
-      expect(host.querySelector('nav h2')?.textContent).toBe('Начало');
+      expect(host.querySelector('nav section p')?.textContent).toBe('Начало');
       expect(host.querySelector('a[rel="prev"]')?.textContent).toBe('Назад: Списки с ключами');
       expect(document.title).toBe('Условный показ | документация reely');
       expect(host.querySelector('figure p')).toBe(branch);
