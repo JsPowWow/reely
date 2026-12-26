@@ -1,8 +1,8 @@
-import { forEachSettled } from '@reely/basics';
+import { forEachSettled, isSomeFunction } from '@reely/basics';
 import { signal } from '@reely/signals';
 
 import { focusOn, headingIn } from './router.focus';
-import { anyOrigin } from './router.history';
+import { addressUrl, anyOrigin } from './router.history';
 
 import type { RouterHistory } from './router.history';
 
@@ -11,7 +11,7 @@ import type { RouterHistory } from './router.history';
  * starts at `start` and leaves the document's URL alone. It follows the links `followLinks` gives it.
  */
 export const memoryHistory = (start = '/'): RouterHistory => {
-  let now = new URL(start, anyOrigin);
+  let now = addressUrl(start) ?? new URL(anyOrigin);
   const shown = signal(now.pathname);
   const loading = signal(false);
   const movers = new Set<() => void>();
@@ -35,7 +35,8 @@ export const memoryHistory = (start = '/'): RouterHistory => {
       shown.value = now.pathname;
     },
     arrive: (page, moved): void => {
-      if (moved) {
+      // with no DOM, as in Node, there is nothing to focus
+      if (moved && isSomeFunction(globalThis.Node)) {
         focusOn(headingIn(page));
       }
     },
