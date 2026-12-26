@@ -1,9 +1,10 @@
 import { computed, signal } from '@reely/dommy';
 
-import { prose } from '../site/prose';
+import { Prose } from '../site/prose';
 import { siteText } from '../site/site.text';
 import { absentIdeaOf } from './reference.absent';
 import { valueGroups } from './reference.groups';
+import { referenceText } from './reference.text';
 import { references } from './references';
 
 import exampleCss from '../site/example.module.css';
@@ -35,12 +36,17 @@ const Notes = ({ entry, name }: { entry: ReferenceEntry; name: SitePackage }): N
   </>
 );
 
-const Summary = ({ text }: { text: string }): Node | null =>
-  text === '' ? null : (
-    <p className={css.summary} lang='en'>
-      {prose(text)}
+const Summary = ({ text }: { text: string }): Node | null => {
+  if (text === '') {
+    return null;
+  }
+  const said = (): string | undefined => referenceText()[text];
+  return (
+    <p className={css.summary} lang={() => (said() === undefined ? 'en' : 'ru')}>
+      <Prose text={() => said() ?? text} />
     </p>
   );
+};
 
 interface EntryProps {
   entry: ReferenceEntry;
