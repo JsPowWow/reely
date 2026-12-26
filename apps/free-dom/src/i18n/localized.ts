@@ -4,6 +4,7 @@ import { scopedLogger } from '@reely/logger';
 import { noop } from '@reely/utils';
 
 import { locale } from './locale';
+import { markTranslation } from './translation';
 
 const requests = new Set<Promise<void>>();
 
@@ -24,6 +25,7 @@ export const localized = <T>(en: T, loadRu: () => Promise<T>): (() => T) => {
     }
     request = loadRu().then(
       (text) => {
+        markTranslation();
         ru.value = text;
       },
       (error: unknown) => {

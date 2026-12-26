@@ -1,6 +1,8 @@
 import { batch, computed, effect, signal } from '@reely/dommy';
 import { persisted } from '@reely/dommy-kit';
 
+import { markTranslation } from './translation';
+
 /** The languages the site is written in. */
 export type Locale = 'en' | 'ru';
 
@@ -41,6 +43,8 @@ export const chooseLocale = (language: Locale): void => {
   });
 };
 
+// this runs within the task of a switch, wherever it comes from: the header, or another tab
 effect(() => {
+  markTranslation();
   document.documentElement.lang = locale.value;
 });
