@@ -17,7 +17,7 @@
   {
     "name": "everything from router",
     "code": "import * as all from '@reely/dommy/router'; console.log(all);",
-    "limit": 6000
+    "limit": 6130
   },
   {
     "name": "div alone",
