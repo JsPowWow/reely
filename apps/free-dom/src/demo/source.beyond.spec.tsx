@@ -80,10 +80,10 @@ describe('SourceView', () => {
     const russian = cues();
     pointed.value = [];
 
-    expect(below).toEqual(['above ', 'below line 50']);
+    expect(below).toEqual(['above ', 'below highlighted: line 50']);
     expect(seen).toEqual(['above ', 'below ']);
-    expect(above).toEqual(['above line 52', 'below ']);
-    expect(russian).toEqual(['above строка 52', 'below ']);
+    expect(above).toEqual(['above highlighted: line 52', 'below ']);
+    expect(russian).toEqual(['above подсвечена строка 52', 'below ']);
     expect(cues()).toEqual(['above ', 'below ']);
   });
 });

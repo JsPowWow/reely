@@ -1,4 +1,4 @@
-import { isNil } from '@reely/utils';
+import { hasSome, isNil } from '@reely/utils';
 import type { Nullable } from '@reely/utils';
 
 import type { Beyond } from './source.beyond';
@@ -14,6 +14,8 @@ const wholeLimit = 30;
 const windowLength = 20;
 /** Lines of context above the first marked one. */
 const lead = 3;
+/** The most lines worth opening with rather than folding above: a few imports and types. */
+const shortHead = 9;
 
 const exported = /^export (const|function|class)\b/;
 const exportedComponent = /^export (const|function|class) [A-Z]/;
@@ -35,9 +37,18 @@ const exportStart = (lines: readonly string[]): number => {
 /**
  * What a listing shows while folded: the region with the most of the `marked` lines, else its `focus`,
  * whole and grown to 20 lines around it, else from its component or first export on; `null` for a
- * listing short enough to show whole.
+ * listing short enough to show whole. It starts at line 1 when only a few lines would be folded above.
  */
 export const collapsedWindow = (
+  lines: readonly string[],
+  marked: readonly number[],
+  focus?: Nullable<LineWindow>
+): Nullable<LineWindow> => {
+  const shown = aboutWindow(lines, marked, focus);
+  return hasSome(shown) && shown.from - 1 <= shortHead ? { from: 1, to: shown.to } : shown;
+};
+
+const aboutWindow = (
   lines: readonly string[],
   marked: readonly number[],
   focus?: Nullable<LineWindow>

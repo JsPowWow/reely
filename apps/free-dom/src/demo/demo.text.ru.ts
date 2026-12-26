@@ -68,10 +68,10 @@ export const ru: DemoText = {
   },
   source: {
     title: 'Исходный код',
-    line: (number) => `строка ${number}`,
+    line: (number) => `подсвечена строка ${number}`,
     all: (count) => `Показать весь код: ${count} ${lineWord(count)}`,
     fewer: 'Свернуть код',
-    above: (count) => `Выше ещё ${count} ${lineWord(count)}`,
+    above: (count) => `Свёрнуты строки 1–${count}`,
   },
   panelsLabel: 'Демо и исходный код',
 };

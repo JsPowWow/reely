@@ -186,6 +186,14 @@ describe('a long listing', () => {
     expect(button.getAttribute('aria-controls')).toBe(host.querySelector('pre')?.id);
   });
 
+  it('opens at the first line when only a few would be folded above', () => {
+    const lines = source(60).map((line, index) => (index === 9 ? [{ content: 'export const Demo = () => null;' }] : line));
+    const host = render(() => <SourceView source={lines} caption='long' fold />);
+
+    expect(shownLines(host)).toHaveLength(29);
+    expect(host.querySelector('[data-above]')).toBeNull();
+  });
+
   it('shows the lines added since the previous step, and says how many are above', () => {
     const current = source(60);
     const previous = current.filter((_line, index) => index < 39 || index > 41);
@@ -195,7 +203,7 @@ describe('a long listing', () => {
     const folded = [shownLines(host), above()];
     disclosure(host).click();
 
-    expect(folded).toEqual([span(37, 56), '36 lines above']);
+    expect(folded).toEqual([span(37, 56), 'Lines 1–36 folded']);
     expect(above()).toBe('');
   });
 
@@ -236,7 +244,7 @@ describe('a long listing', () => {
       const named = cue(host).textContent;
       cue(host).click();
 
-      expect(named).toBe('line 42');
+      expect(named).toBe('highlighted: line 42');
       expect(disclosure(host).getAttribute('aria-expanded')).toBe('true');
       expect(shownLines(host)).toHaveLength(60);
     });
@@ -250,7 +258,7 @@ describe('a long listing', () => {
       const held = cue(host).textContent;
       vi.advanceTimersByTime(1);
 
-      expect(held).toBe('line 42');
+      expect(held).toBe('highlighted: line 42');
       expect(cue(host).textContent).toBe('');
     });
 
@@ -261,7 +269,7 @@ describe('a long listing', () => {
 
       cue(host).click();
 
-      expect(cue(host).textContent).toBe('line 2');
+      expect(cue(host).textContent).toBe('highlighted: line 2');
       expect(disclosure(host).getAttribute('aria-expanded')).toBe('false');
     });
   });

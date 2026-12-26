@@ -309,6 +309,33 @@
   min-width: 0;
 }
 
+.sourcePane {
+  position: relative;
+  min-width: 0;
+}
+
+/* A line runs on past the right edge: the code fades out under an arrow, gone once it is scrolled to. */
+.more {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  bottom: 1px;
+  display: flex;
+  justify-content: flex-end;
+  width: 2.5rem;
+  border-radius: 0 5px 5px 0;
+  background: linear-gradient(to right, transparent, var(--pane) 85%);
+  color: var(--code-text);
+  font-family: var(--mono);
+  pointer-events: none;
+}
+
+.more::after {
+  content: '→';
+  align-self: center;
+  padding-right: 0.25rem;
+}
+
 /* Lit lines off the screen: a bar on the listing's edge nearest them, held at the screen's edge. */
 .beyondAbove,
 .beyondBelow {
