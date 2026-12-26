@@ -407,6 +407,14 @@
   }
 }
 
+/* The narrowest phones have no room for a long name beside its size: the size goes under it. */
+@media (max-width: 22em) {
+  .size {
+    grid-area: auto / 1 / auto / -1;
+    justify-self: start;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .plate {
     transition: background-color 120ms ease-out, opacity 120ms ease-out;

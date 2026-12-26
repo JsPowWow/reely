@@ -37,6 +37,19 @@ describe('a narrow phone', () => {
     expect(rule(file, '@container (max-width: 18rem)')).toContain('flex-direction: column');
   });
 
+  it('puts a package size under its name, so a long name does not run into it', () => {
+    expect(rule('../pages/home/home.module.css', '@media (max-width: 22em)')).toMatch(
+      /\.size \{[^}]*grid-area: auto \/ 1 \/ auto \/ -1/
+    );
+  });
+
+  it('lets a todo row drop its remove button under a long task, on the first app page', () => {
+    const css = readFileSync(resolve(__dirname, '../pages/docs/demos/todo/todo.module.css'), 'utf8');
+
+    expect(css).toMatch(/\.item \{[^}]*flex-wrap: wrap/);
+    expect(css).toMatch(/\.label \{[^}]*flex: 1 1 8rem/);
+  });
+
   // Vite copies a composed sheet into the composing page's chunk, where it loads again and undoes the narrow rules
   it('keeps the shared sheets of the site in one copy, so no later one undoes a page on a phone', () => {
     const src = resolve(__dirname, '..');
