@@ -170,6 +170,23 @@ export const ru: DocsText = {
               (<code>@reely/basics</code>) или функцию.
             </li>
           </ul>
+          <h2 id='attributes-vs-properties'>Атрибуты и свойства</h2>
+          <ul>
+            <li>
+              Свойствами задаются, чтобы форма или плеер показывали то, что вы привязали: <code>value</code>,{' '}
+              <code>checked</code>, <code>selected</code>, <code>indeterminate</code>, <code>selectedIndex</code>,{' '}
+              <code>muted</code>, <code>volume</code>, <code>currentTime</code>, <code>playbackRate</code>, значения для
+              сброса формы (<code>defaultValue</code>, <code>defaultChecked</code>) и логические вроде{' '}
+              <code>autoplay</code>.
+            </li>
+            <li>
+              Всё остальное — атрибуты, в том числе <code>list</code>.
+            </li>
+            <li>
+              <code>innerHTML</code> и <code>tagName</code> пропсами не являются. Объект, например{' '}
+              <code>srcObject</code> у видео, задаётся через <code>elementRef</code>.
+            </li>
+          </ul>
           <h2 id='text-stays-text'>Текст остаётся текстом</h2>
           <p>
             Строки и числа становятся текстовыми узлами, поэтому пользовательский ввод никогда не превратится в

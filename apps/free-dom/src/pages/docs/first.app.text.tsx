@@ -42,7 +42,7 @@ export const firstAppText: ExamplesText<FirstAppExamples> = {
         <code>Show</code> puts a line up when there is nothing to show. The app at the top of this page is this step,
         and its listing opens on these lines.
       </p>
-      <h2>6. Keep it across reloads</h2>
+      <h2 id='saving'>6. Keep it across reloads</h2>
       <p>
         A signal cannot go into <code>localStorage</code> as it is: <code>JSON.stringify</code> writes only its value,
         so <code>done</code> would come back as a plain <code>true</code> with no <code>.value</code>. Store plain data,{' '}

@@ -187,6 +187,22 @@ const en = {
               <code>createObjectReference()</code> (<code>@reely/basics</code>), or a function.
             </li>
           </ul>
+          <h2 id='attributes-vs-properties'>Attributes and properties</h2>
+          <ul>
+            <li>
+              Set as properties, so a form or a player shows what you bound: <code>value</code>, <code>checked</code>,{' '}
+              <code>selected</code>, <code>indeterminate</code>, <code>selectedIndex</code>, <code>muted</code>,{' '}
+              <code>volume</code>, <code>currentTime</code>, <code>playbackRate</code>, the reset defaults (
+              <code>defaultValue</code>, <code>defaultChecked</code>) and booleans such as <code>autoplay</code>.
+            </li>
+            <li>
+              Everything else is an attribute, <code>list</code> included.
+            </li>
+            <li>
+              <code>innerHTML</code> and <code>tagName</code> are not props. An object, such as a video’s{' '}
+              <code>srcObject</code>, is set through <code>elementRef</code>.
+            </li>
+          </ul>
           <h2 id='text-stays-text'>Text stays text</h2>
           <p>
             Strings and numbers become text nodes, so user input can never turn into markup; keep it out of{' '}
