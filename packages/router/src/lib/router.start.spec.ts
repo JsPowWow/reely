@@ -1,6 +1,6 @@
 import { effect, onCleanup, withOwner } from '@reely/signals';
 
-import { currentPath, pageLoading } from './router.current';
+import { currentPath, currentQuery, pageLoading } from './router.current';
 import { followLinks } from './router.links';
 import { memoryHistory } from './router.memory';
 import { navigate } from './router.navigate';
@@ -634,11 +634,11 @@ describe('startRouter', () => {
   describe('with settings kept in the address', () => {
     const shows = vi.fn();
 
-    const startKeeping = async (routes: Routes<Page>, at: string): Promise<Router> => {
+    const startKeeping = async (routes: Routes<Page>, at: string, keep = ['lang']): Promise<Router> => {
       history.replaceState(null, '', at);
       document.body.replaceChildren(outlet);
       router = startRouter(routes, {
-        keep: ['lang'],
+        keep,
         show: (page) => {
           shows();
           outlet.replaceChildren(page());
@@ -734,6 +734,64 @@ describe('startRouter', () => {
       expect(shows).toHaveBeenCalledTimes(1);
       expect(place?.scrollIntoView).toHaveBeenCalledOnce();
     });
+
+    it('lets a search kept as a setting follow each keystroke, the page shown once and the input focused', async () => {
+      const search = (): Node => element('section', {}, element('h1', {}, 'Search'), element('input', {}));
+      const { query } = await startKeeping(defineRoutes({ '/search': () => search }), '/search', ['q']);
+      const input = document.querySelector('input');
+      input?.focus();
+      const seen: (string | null)[] = [];
+      const stop = effect(() => void seen.push(query().get('q')));
+
+      for (const typed of ['l', 'la', 'lam']) {
+        navigate(`/search?q=${typed}`, { replace: true });
+        await settle();
+      }
+      stop();
+
+      expect(seen).toEqual([null, 'l', 'la', 'lam']);
+      expect(currentQuery().get('q')).toBe('lam');
+      expect(shows).toHaveBeenCalledTimes(1);
+      expect(document.activeElement).toBe(input);
+    });
+
+    it('brings the query back with an older kept value on the way back', async () => {
+      const { query } = await startKeeping(shop, '/?theme=light', ['theme']);
+      clickLink('Cart');
+      await settle();
+      navigate('/cart?theme=dark', { replace: true });
+      const seen: (string | null)[] = [];
+      const stop = effect(() => void seen.push(currentQuery().get('theme')));
+
+      history.back();
+      await vi.waitFor(() => expect(heading()).toBe('Shop'));
+      stop();
+
+      expect(seen).toEqual(['dark', 'light']);
+      expect(query().get('theme')).toBe('light');
+    });
+  });
+
+  it('keeps the query of the page shown until the next one is, which reads its own while it renders', async () => {
+    const slowCart = Promise.withResolvers<Page>();
+    const rendered: string[] = [];
+    const { query } = await start(
+      defineRoutes({ '/': () => pageNamed('Shop'), '/cart': () => slowCart.promise }),
+      '/?page=2'
+    );
+
+    navigate('/cart?sort=price');
+    await settle();
+    const whileLoading = query().toString();
+    slowCart.resolve(() => {
+      rendered.push(currentQuery().toString());
+      return pageNamed('Cart')();
+    });
+    await settle();
+
+    expect(whileLoading).toBe('page=2');
+    expect(rendered).toEqual(['sort=price']);
+    expect(query().toString()).toBe('sort=price');
   });
 });
 
@@ -837,6 +895,34 @@ describe('memoryHistory', () => {
     await settle();
 
     expect([failed, heading()]).toEqual(['Offline', 'Cart']);
+  });
+
+  it('follows its own query, a setting-only change too', async () => {
+    history.replaceState(null, '', '/site/page?q=site');
+    document.body.replaceChildren(panel);
+    const inPanel = memoryHistory('/search?q=a');
+    const shows = vi.fn();
+    router = startRouter(defineRoutes({ '/search': () => pageNamed('Search') }), {
+      history: inPanel,
+      keep: ['q'],
+      show: (page) => {
+        shows();
+        panel.replaceChildren(page());
+        return panel;
+      },
+      fail: (error) => () => element('p', { role: 'alert' }, error.message),
+    });
+    await settle();
+    const seen: (string | null)[] = [];
+    const stop = effect(() => void seen.push(inPanel.query().get('q')));
+
+    inPanel.navigate('?q=ab');
+    await settle();
+    stop();
+
+    expect(seen).toEqual(['a', 'ab']);
+    expect(router.query().get('q')).toBe('ab');
+    expect(shows).toHaveBeenCalledTimes(1);
   });
 
   it('reads a link against its own address', async () => {

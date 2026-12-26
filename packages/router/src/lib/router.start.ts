@@ -26,6 +26,11 @@ export interface RouterOptions<Page> {
 export interface Router {
   /** The path of the page shown, read like a signal: an effect that reads it follows every move. */
   path: () => string;
+  /**
+   * The query of the page shown, settings included, read like a signal: it follows every move, one that
+   * only changes a setting too.
+   */
+  query: () => URLSearchParams;
   /** Whether a page is loading, read like a signal; the page shown stays until it has loaded. */
   loading: () => boolean;
   /** Goes to an address of this router, as a click on a link to it does. */
@@ -117,16 +122,17 @@ export const startRouter = <Page>(
       load(true);
       return;
     }
-    if (settingOnly) {
-      return;
-    }
     if (address === shown) {
-      // back on the page shown, or a new place on it: a load still pending for another is dropped
-      latest += 1;
-      requested = address;
-      history.loads(false);
-      history.arrive(onScreen, true);
-    } else if (address !== requested) {
+      // no new page is coming to take the address: the one shown reads its settings from it now
+      history.showing();
+      if (!settingOnly) {
+        // back on the page shown, or a new place on it: a load still pending for another is dropped
+        latest += 1;
+        requested = address;
+        history.loads(false);
+        history.arrive(onScreen, true);
+      }
+    } else if (!settingOnly && address !== requested) {
       requested = address;
       load(true);
     }
@@ -142,5 +148,5 @@ export const startRouter = <Page>(
   onCleanup(stop);
   load(false);
 
-  return { path: history.path, loading: history.loading, navigate: history.navigate, stop };
+  return { path: history.path, query: history.query, loading: history.loading, navigate: history.navigate, stop };
 };

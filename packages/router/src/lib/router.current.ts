@@ -17,6 +17,21 @@ export const showPath = (path: string): void => {
   shownPath().value = path;
 };
 
+// its query as a string, so a move that leaves it as it is tells no one
+let search: Signal<string> | undefined;
+
+const shownSearch = (): Signal<string> => (search ??= signal(location.search));
+
+/**
+ * The query of the address the browser's router follows, settings included, read like a signal; while
+ * the next page loads, it is still that of the page shown.
+ */
+export const currentQuery = (): URLSearchParams => new URLSearchParams(shownSearch().value);
+
+export const showQuery = (query: string): void => {
+  shownSearch().value = query;
+};
+
 // and one page loading at a time
 let loading: Signal<boolean> | undefined;
 

@@ -13,12 +13,14 @@ import type { RouterHistory } from './router.history';
 export const memoryHistory = (start = '/'): RouterHistory => {
   let now = addressUrl(start) ?? new URL(anyOrigin);
   const shown = signal(now.pathname);
+  const search = signal(now.search);
   const loading = signal(false);
   const movers = new Set<() => void>();
 
   return {
     url: () => new URL(now),
     path: () => shown.value,
+    query: () => new URLSearchParams(search.value),
     loading: () => loading.value,
     loads: (value): void => {
       loading.value = value;
@@ -33,6 +35,7 @@ export const memoryHistory = (start = '/'): RouterHistory => {
     },
     showing: (): void => {
       shown.value = now.pathname;
+      search.value = now.search;
     },
     arrive: (page, moved): void => {
       // with no DOM, as in Node, there is nothing to focus
