@@ -328,7 +328,7 @@ class Effect extends Computation<void> {
   }
 }
 
-/** Runs the queued effects now; what they write joins as the next wave. Every effect runs, the first error is rethrown. */
+/** Runs the queued effects now; what they write joins as the next wave. Every effect runs; the first error is rethrown, the others are reported. */
 const flushSync = (): void => {
   if (flushing) {
     return;
@@ -354,7 +354,11 @@ const flushSync = (): void => {
         try {
           effect.run();
         } catch (error) {
-          failure ??= { error };
+          if (isNil(failure)) {
+            failure = { error };
+          } else {
+            reportUncaught(error);
+          }
         }
       }
     }
@@ -417,7 +421,7 @@ const endBatch = (): void => {
 
 /**
  * Groups writes: effects run once, when the outermost `batch` ends, even if `fn` throws. An error of
- * `fn` is thrown; one the effects throw after it is reported as uncaught.
+ * `fn` is thrown, and those the effects throw after it are reported as uncaught.
  */
 export const batch = <T>(fn: () => T): T => {
   batchDepth++;
