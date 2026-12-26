@@ -287,6 +287,10 @@
 }
 
 @media (max-width: 45em) {
+  .result {
+    min-height: 2lh;
+  }
+
   .table th,
   .table td {
     padding: 0.4rem 0.5rem;
