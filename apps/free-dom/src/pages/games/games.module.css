@@ -202,12 +202,6 @@
   margin: 1.5rem 0 1.75rem;
 }
 
-.pending {
-  min-height: 6rem;
-  margin: 1.5rem 0;
-  color: var(--slate);
-}
-
 .ending {
   padding-top: 2.5rem;
   border-top: 1px solid var(--line);

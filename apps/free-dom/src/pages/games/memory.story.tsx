@@ -1,5 +1,3 @@
-import { Await } from '@reely/dommy';
-
 import { SourceView } from '../../demo/source.view';
 import { Localized } from '../../i18n/localized.view';
 import { sitePaths } from '../../site/site.paths';
@@ -17,19 +15,11 @@ import type * as Sources from './memory/memory.sources';
  * on what is done and why, and the code it quotes, cut from the modules that
  * run the game by their region markers.
  */
-export const MemoryStory = ({ sources }: { sources: Promise<typeof Sources> }): Node => {
+export const MemoryStory = ({ sources }: { sources: typeof Sources }): Node => {
   const Snippet: Snippet = ({ file, region }) => (
-    <Await
-      promise={sources}
-      fallback={() => <p className={css.pending}>{() => gamesText().loadingSource}</p>}
-      catch={() => <p className={css.pending}>{() => gamesText().sourceFailed}</p>}
-    >
-      {({ snippet }) => (
-        <div className={css.snippet}>
-          <SourceView source={snippet(file, region)} caption={`${file}#${region}`} />
-        </div>
-      )}
-    </Await>
+    <div className={css.snippet}>
+      <SourceView source={sources.snippet(file, region)} caption={`${file}#${region}`} />
+    </div>
   );
 
   return (
