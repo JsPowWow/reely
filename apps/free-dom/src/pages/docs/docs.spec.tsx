@@ -144,6 +144,7 @@ describe('docs', () => {
         'Releasing bindings',
         'Lifecycle hooks',
         'Errors',
+        'Limitations and pitfalls',
       ]);
     });
 

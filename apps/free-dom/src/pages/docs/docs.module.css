@@ -80,6 +80,14 @@
   line-height: 1.05;
 }
 
+.details > h3 {
+  margin: 0.5rem 0 0;
+  font-family: var(--display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
 .details > p,
 .details > ul {
   margin: 0;

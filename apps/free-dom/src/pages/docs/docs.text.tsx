@@ -1,6 +1,6 @@
 import { localized } from '../../i18n/localized';
 import { measured } from '../../measure/measures';
-import { packageHref } from '../../site/site.paths';
+import { packageHref, sitePaths } from '../../site/site.paths';
 import { Code, DocLink, plain } from './docs.live';
 import {
   derivationSource,
@@ -68,7 +68,7 @@ const en = {
           <h2>Install</h2>
           <Code caption='Terminal' source={plain('npm i @reely/dommy')} />
           <p>The package has no third-party dependencies and ships ES modules with TypeScript types.</p>
-          <h2>Set up JSX</h2>
+          <h2 id='set-up-jsx'>Set up JSX</h2>
           <Code caption='tsconfig.json' source={plain(tsconfigText)} />
           <p>
             For TypeScript 5.4 and newer. With 5.x the two module options are needed to find{' '}
@@ -146,7 +146,7 @@ const en = {
       lead: 'Every HTML tag is a function that returns a real element: props first, children after. JSX compiles to the same calls, so both build the same nodes, once. The card below is plain JSX: the write counter shows the nodes it built at first render, and no writes after that, since nothing in it is bound.',
       Details: (): Node => (
         <>
-          <h2>Props are DOM names</h2>
+          <h2 id='dom-names'>Props are DOM names</h2>
           <ul>
             <li>
               <code>className</code>, <code>htmlFor</code>, <code>tabIndex</code>; <code>value</code>,{' '}
@@ -172,7 +172,7 @@ const en = {
               <code>createObjectReference()</code> (<code>@reely/basics</code>), or a function.
             </li>
           </ul>
-          <h2>Text stays text</h2>
+          <h2 id='text-stays-text'>Text stays text</h2>
           <p>
             Strings and numbers become text nodes, so user input can never turn into markup; keep it out of{' '}
             <code>script</code> and <code>style</code>, whose text runs or applies. A string under an <code>on*</code>{' '}
@@ -186,7 +186,7 @@ const en = {
             Name a drawing with <code>aria</code>; give a shape an SVG <code>title</code> by appending one, made with{' '}
             <code>document.createElementNS</code>, in its <code>elementRef</code>.
           </p>
-          <h2>Factories or JSX</h2>
+          <h2 id='factories-or-jsx'>Factories or JSX</h2>
           <p>
             A factory returns its exact type: <code>canvas()</code> is an <code>HTMLCanvasElement</code>. A JSX
             expression is a <code>Node</code>, whatever the tag, because TypeScript gives every JSX expression one type;
@@ -309,7 +309,7 @@ const en = {
               follow later updates of that key, so the row updates through its bindings instead of being built again.
             </li>
           </ul>
-          <h2>Keys and items</h2>
+          <h2 id='keys-and-items'>Keys and items</h2>
           <p>
             Keys must differ: of the items with one key, only the first gets a row, and the only report is a warning
             through the dommy logger, when one is set. Items are compared by <code>Object.is</code>, so an item changed
@@ -323,7 +323,7 @@ const en = {
             outside the longest run that is already in order. That is why a stock that jumps from last to first costs
             one move, though every rank below it changes.
           </p>
-          <h2>A new object under the same key</h2>
+          <h2 id='new-object-same-key'>A new object under the same key</h2>
           <p>
             A row is built once. A binding that reads <code>run()</code> follows the new object, but what the row made
             from the item while it was built, such as <code>{'run().steps.map(…)'}</code>, stays as it was. Press Re-run
@@ -359,7 +359,7 @@ const en = {
               <code>fallback</code> is optional; without it nothing is shown.
             </li>
           </ul>
-          <h2>A plain child or a function</h2>
+          <h2 id='plain-child-or-function'>A plain child or a function</h2>
           <ul>
             <li>
               A plain child, as in the demo above, is cheap: it is built once, even if it is never shown. Hidden, it is
@@ -382,7 +382,7 @@ const en = {
             <code>deliveredAt</code> truthy, so the fallback paragraph goes and the delivery plate comes, two nodes on
             the write counter. Send another brings the same fallback paragraph back, and it already reads five stops.
           </p>
-          <h2>A new branch for a new value</h2>
+          <h2 id='new-branch'>A new branch for a new value</h2>
           <p>
             <code>Show</code> keeps its branch while the truthiness stays. <code>Keyed</code> builds the branch anew,
             with new state, whenever its value changes:{' '}
@@ -418,14 +418,14 @@ const en = {
               always has a view; JavaScript that leaves it out shows the error as text.
             </li>
           </ul>
-          <h2>A resource from a getter</h2>
+          <h2 id='resource-getter'>A resource from a getter</h2>
           <p>
             A getter of the promise is all a resource needs: it reads the signals the request depends on, so a change
             loads again. The fallback shows while the new request runs, and an answer that comes late for the old one is
             dropped.
           </p>
           <Code caption='forecast.tsx' source={forecastSource} />
-          <h2>Only the latest promise</h2>
+          <h2 id='latest-promise'>Only the latest promise</h2>
           <p>
             Press Refresh the rate twice, quickly, while the bank is still answering: the first of the two never shows,
             its answer is dropped. A promise that settles after the view is taken down renders nothing either. The third
@@ -472,7 +472,7 @@ const en = {
       lead: 'defineRoutes turns path patterns into the routes of an app: an address gets the page of the first route that matches and answers. Press the addresses below: /products/42 hands its id to the page, /cart takes a moment, as a page behind import() would, and /orders/7 falls through to /*rest. Router, from @reely/dommy/router, does the same for the address bar: it shows the page and follows links, back and forward, without loading the document. It is @reely/router in a component; that package works in an app without dommy too.',
       Details: (): Node => (
         <>
-          <h2>Patterns and params</h2>
+          <h2 id='patterns'>Patterns and params</h2>
           <ul>
             <li>
               <code>:id</code> takes one segment of the path, <code>*rest</code> the rest of it; both reach the route
@@ -488,7 +488,7 @@ const en = {
               chunk and loads when it is first opened.
             </li>
           </ul>
-          <h2>The router</h2>
+          <h2 id='the-router'>The router</h2>
           <Code caption='main.tsx' source={routingSource} />
           <ul>
             <li>
@@ -561,7 +561,7 @@ const en = {
             <code>effect</code>. Every answer on this page is also checked by the specs of @reely/dommy (
             <code>advanced.topics.spec.tsx</code>).
           </p>
-          <h2>DOM attributes vs. properties</h2>
+          <h2 id='attributes-vs-properties'>DOM attributes vs. properties</h2>
           <p>
             Live state (<code>value</code>, <code>checked</code>, <code>selected</code>, <code>indeterminate</code>,{' '}
             <code>selectedIndex</code>, <code>muted</code>, <code>volume</code>, <code>currentTime</code>,{' '}
@@ -574,7 +574,7 @@ const en = {
             datalist, which the <code>list</code> attribute names by its id.
           </p>
           {flavours}
-          <h2>Custom elements and events</h2>
+          <h2 id='custom-elements'>Custom elements and events</h2>
           <p>
             Declare a custom element’s tag in the DOM’s <code>HTMLElementTagNameMap</code>, and JSX and{' '}
             <code>createElement</code> take it, typed as its class; declare its event in{' '}
@@ -584,7 +584,7 @@ const en = {
             signal takes its value, and the attribute and the number follow.
           </p>
           {starRating}
-          <h2>Why can’t a signal hold a DOM node?</h2>
+          <h2 id='signal-dom-node'>Why can’t a signal hold a DOM node?</h2>
           <p>
             A bound child is text. A node can stand in one place only, so one node bound in two places would leave the
             first one empty. A signal of nodes does not type-check as a child, and from JavaScript it renders as text
@@ -594,7 +594,7 @@ const en = {
             reports it: render a list with <code>For</code>.
           </p>
           {salePrice}
-          <h2>Signal granularity</h2>
+          <h2 id='signal-granularity'>Signal granularity</h2>
           <p>
             A binding runs again when any signal it read changes. Prefer a signal per field that changes on its own;
             when the object stays one signal, read a field through a <code>computed</code>, which passes a change on
@@ -619,7 +619,7 @@ const en = {
             next write, and tells <code>onSaveError</code> that saving failed.
           </p>
           <Code caption='derivation.ts' source={derivationSource} />
-          <h2>Self-referencing in effects</h2>
+          <h2 id='self-referencing'>Self-referencing in effects</h2>
           <p>
             The effect below counts with <code>plays.update</code>, which reads <code>plays</code> untracked, so the
             effect does not depend on it. Tick Playing: the count goes to 1, once. Press Reset: it goes to 0 and stays
@@ -631,7 +631,7 @@ const en = {
             others, throws one when it is read.
           </p>
           {playCounter}
-          <h2>Releasing bindings</h2>
+          <h2 id='releasing-bindings'>Releasing bindings</h2>
           <p>
             Bindings are released by their owner, not collected as garbage when their nodes leave the document, so a
             view built across an <code>await</code> keeps them. A branch that goes releases the signal, the computed and
@@ -650,7 +650,7 @@ const en = {
             <code>mount(list, () =&gt; …)</code>, whose dispose takes it out and releases it; one that lives at module
             level goes under <code>withOwner(fn)</code>, whose dispose releases it.
           </p>
-          <h2>Lifecycle hooks</h2>
+          <h2 id='lifecycle-hooks'>Lifecycle hooks</h2>
           <p>
             A component runs before its nodes are in the document. What must run once they are, such as focusing a field
             or reading the rendered text, goes in <code>later(0, fn)</code> from <code>@reely/dommy-kit</code>; it is
@@ -660,7 +660,7 @@ const en = {
             element’s <code>disconnectedCallback</code>.
           </p>
           {slideCaption}
-          <h2>Errors</h2>
+          <h2 id='errors'>Errors</h2>
           <p>
             A view is built once, so what throws while it is built is thrown by <code>mount</code>, which appends
             nothing. Later, a binding or an effect runs inside the write that triggers it, so that write throws; the
@@ -677,6 +677,204 @@ const en = {
             goes to the write. For React and Preact users: an effect that returns a function does not type-check, since
             that cleanup would never run; register it with <code>onCleanup</code>.
           </p>
+          <h2 id='limitations'>Limitations and pitfalls</h2>
+          <p>
+            What dommy leaves out, and where code that looks right is not. Each item links to the place that explains
+            it.
+          </p>
+          <h3>What dommy does not do</h3>
+          <ul>
+            <li>
+              No server rendering or hydration: the library renders in the browser only. This site writes its pages into
+              files at build time, and the app then renders them anew.{' '}
+              <a href={`${sitePaths.dommy}#status`}>What dommy is, and what it is not yet</a>.
+            </li>
+            <li>
+              No devtools and no component library yet, and at version 0.x a minor release may change the API.{' '}
+              <a href={`${sitePaths.dommy}#status`}>What dommy is, and what it is not yet</a>.
+            </li>
+            <li>
+              No error boundary: apart from the <code>catch</code> of <code>Await</code> and <code>Router</code>, an
+              error is thrown to the write that caused it.{' '}
+              <DocLink slug='advanced' at='errors'>
+                Errors
+              </DocLink>
+              .
+            </li>
+            <li>
+              No context and no store: import a signal from a module or pass a prop, with a signal for each field that
+              changes on its own.{' '}
+              <DocLink slug='advanced' at='signal-granularity'>
+                Signal granularity
+              </DocLink>
+              .
+            </li>
+            <li>
+              No portal: <code>onCleanup(mount(layer, view))</code> renders a view into another parent and takes it down
+              with the component. <DocLink slug='lifecycle'>Mount and cleanup</DocLink>.
+            </li>
+            <li>
+              It needs TypeScript 5.4 or newer and a browser with <code>AbortSignal.any</code>: Chrome and Edge 116,
+              Firefox 124, Safari 17.4 or newer.{' '}
+              <DocLink slug='getting-started' at='set-up-jsx'>
+                Set up JSX
+              </DocLink>
+              .
+            </li>
+          </ul>
+          <h3>Values and elements</h3>
+          <ul>
+            <li>
+              A component runs once, so <code>{'{count.value}'}</code> and a template string are read once. Pass the
+              signal or a function to keep them bound. <DocLink slug='bindings'>Bindings</DocLink>.
+            </li>
+            <li>
+              <code>todos.value.push(todo)</code> tells nobody, and writing the same array back changes nothing: write a
+              new one. <DocLink slug='signals'>Signals</DocLink>.
+            </li>
+            <li>
+              Effects and bindings run after every write. <code>batch</code> joins only the writes made before its
+              function returns, not those after an <code>await</code>. <DocLink slug='batch'>Batch</DocLink>.
+            </li>
+            <li>
+              A signal cannot hold a DOM node: a bound child is text.{' '}
+              <DocLink slug='advanced' at='signal-dom-node'>
+                Why can’t a signal hold a DOM node?
+              </DocLink>
+              .
+            </li>
+            <li>
+              A JSX expression is typed as <code>Node</code>, so it cannot be assigned to an{' '}
+              <code>HTMLInputElement</code>: take the element from its factory or <code>elementRef</code>.{' '}
+              <DocLink slug='elements' at='factories-or-jsx'>
+                Factories or JSX
+              </DocLink>
+              .
+            </li>
+            <li>
+              Props carry DOM names: <code>class</code> and <code>for</code> are type errors, <code>className</code> and{' '}
+              <code>htmlFor</code> are not. <code>onChange</code> is the DOM’s <code>change</code> event; for every
+              keystroke use <code>onInput</code>.{' '}
+              <DocLink slug='elements' at='dom-names'>
+                Props are DOM names
+              </DocLink>
+              .
+            </li>
+            <li>
+              Live state is set as a property and most other props as attributes; <code>innerHTML</code> is no prop, and
+              an object such as <code>srcObject</code> goes through <code>elementRef</code>.{' '}
+              <DocLink slug='advanced' at='attributes-vs-properties'>
+                DOM attributes vs. properties
+              </DocLink>
+              .
+            </li>
+            <li>
+              A custom event needs <code>on:</code> before its exact name: <code>onRatingChange</code> listens to{' '}
+              <code>ratingchange</code>, not <code>rating-change</code>.{' '}
+              <DocLink slug='advanced' at='custom-elements'>
+                Custom elements and events
+              </DocLink>
+              .
+            </li>
+            <li>
+              URLs are written as given, so a user’s <code>javascript:</code> link runs: check the protocol.{' '}
+              <DocLink slug='elements' at='text-stays-text'>
+                Text stays text
+              </DocLink>
+              .
+            </li>
+          </ul>
+          <h3>Branches, lists and lifetime</h3>
+          <ul>
+            <li>
+              <code>For</code> takes a signal or a getter; an array read from one is a type error. Keys must differ: a
+              second item with the same key gets no row.{' '}
+              <DocLink slug='lists' at='keys-and-items'>
+                Keys and items
+              </DocLink>
+              .
+            </li>
+            <li>
+              A row is built once per key: what it computed from the item while it was built stays when a new object
+              arrives under that key.{' '}
+              <DocLink slug='lists' at='new-object-same-key'>
+                A new object under the same key
+              </DocLink>
+              .
+            </li>
+            <li>
+              <code>Show</code> switches only when the truthiness of <code>when</code> changes. For new state with every
+              new value, use <code>Keyed</code>.{' '}
+              <DocLink slug='conditions' at='new-branch'>
+                A new branch for a new value
+              </DocLink>
+              .
+            </li>
+            <li>
+              A plain child of <code>Show</code> is built even while it is hidden, and its bindings keep running. If it
+              needs the value of <code>when</code>, pass a function.{' '}
+              <DocLink slug='conditions' at='plain-child-or-function'>
+                A plain child or a function
+              </DocLink>
+              .
+            </li>
+            <li>
+              Only the latest promise of <code>Await</code> renders, but the request it replaced still runs: abort it in
+              an <code>onCleanup</code> inside the getter.{' '}
+              <DocLink slug='async' at='latest-promise'>
+                Only the latest promise
+              </DocLink>
+              .
+            </li>
+            <li>
+              An <code>Await</code> getter tracks only what it reads before its first <code>await</code>.{' '}
+              <DocLink slug='async' at='resource-getter'>
+                A resource from a getter
+              </DocLink>
+              .
+            </li>
+            <li>
+              A reload shows the fallback again; <code>{'reload="keep"'}</code> keeps the old view up. Either way the
+              next result is built anew, without what was typed into the old one. <DocLink slug='async'>Async</DocLink>.
+            </li>
+            <li>
+              An effect is not run again by its own write, unlike a write from outside.{' '}
+              <DocLink slug='advanced' at='self-referencing'>
+                Self-referencing in effects
+              </DocLink>
+              .
+            </li>
+            <li>
+              A binding or an effect made outside any owner is never released by one, and <code>onCleanup</code> there
+              never runs. <code>warnUnowned</code> warns of bindings only.{' '}
+              <DocLink slug='advanced' at='releasing-bindings'>
+                Releasing bindings
+              </DocLink>
+              .
+            </li>
+            <li>
+              There is no mount hook: a component runs before its nodes are in the document.{' '}
+              <DocLink slug='advanced' at='lifecycle-hooks'>
+                Lifecycle hooks
+              </DocLink>
+              .
+            </li>
+            <li>
+              The router takes over only a plain click on a link of the same origin, with no <code>target</code>,{' '}
+              <code>download</code> or <code>{'rel="external"'}</code>.{' '}
+              <DocLink slug='routing' at='the-router'>
+                The router
+              </DocLink>
+              .
+            </li>
+            <li>
+              The router has no base path option: an app served under a folder writes the folder into its patterns.{' '}
+              <DocLink slug='routing' at='patterns'>
+                Patterns and params
+              </DocLink>
+              .
+            </li>
+          </ul>
         </>
       ),
     },
