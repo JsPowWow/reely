@@ -44,12 +44,13 @@ const titles: Readonly<Record<AdvancedId, string>> = {
   saving: 'Keep state across reloads',
   search: 'Search as you type',
   'custom-elements': 'Use a custom element',
+  accessible: 'Accessible by default',
 };
 
 export const advancedText: ExamplesText<AdvancedExamples> = {
   title: 'Advanced topics',
   lead: 'When effects run, what releases memory, where code that looks right is not, and recipes for common jobs: a widget inside another page, a game loop, saving, search as you type.',
-  Details: ({ hud, leak, pauseMenu, canvasRace, starRating }: AdvancedExamples): Node => (
+  Details: ({ hud, leak, pauseMenu, canvasRace, starRating, crewList }: AdvancedExamples): Node => (
     <>
       <Contents label='On this page' titles={titles} />
 
@@ -524,6 +525,25 @@ export const advancedText: ExamplesText<AdvancedExamples> = {
         itself.
       </p>
       {starRating}
+
+      <h3 id='accessible'>{titles.accessible}</h3>
+      <p>
+        Name every field: wrap it, and nothing else that takes a label, in a <code>{'<label>'}</code>, or give it{' '}
+        <code>{'aria={{ ariaLabel }}'}</code> where no text shows. A placeholder is not a name.
+      </p>
+      <p>
+        Announce what <code>Await</code> brings: keep an element with <code>role='status'</code> around it, on the page
+        before the answer, and give the message of its <code>catch</code> <code>role='alert'</code>, as the forecast of{' '}
+        <DocLink slug='async'>Async loading</DocLink> does.
+      </p>
+      <p>
+        Keep the focus when a row of <code>For</code> goes: the button pressed leaves with it. Take its neighbour before
+        the list is written, and focus it after: the write has updated the page by then.
+      </p>
+      <p>
+        Try it: Tab to a Remove button and press Enter. The focus stays in the list, and the line below says who left.
+      </p>
+      {crewList}
     </>
   ),
 };

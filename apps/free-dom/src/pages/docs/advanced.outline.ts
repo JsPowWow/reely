@@ -6,7 +6,7 @@ export const advancedOutline = [
   ],
   ['owner', ['what-an-owner-releases', 'releasing-bindings', 'untracked', 'signal-dom-node']],
   ['limitations', ['not-there', 'values', 'lifetime']],
-  ['recipes', ['lifecycle-hooks', 'host-page', 'game-loop', 'saving', 'search', 'custom-elements']],
+  ['recipes', ['lifecycle-hooks', 'host-page', 'game-loop', 'saving', 'search', 'custom-elements', 'accessible']],
 ] as const;
 
 type Section = (typeof advancedOutline)[number];

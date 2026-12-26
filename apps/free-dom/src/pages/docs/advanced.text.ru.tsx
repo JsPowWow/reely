@@ -44,12 +44,13 @@ const titles: Readonly<Record<AdvancedId, string>> = {
   saving: 'Сохранить состояние между перезагрузками',
   search: 'Поиск по мере ввода',
   'custom-elements': 'Свой HTML-элемент',
+  accessible: 'Доступность по умолчанию',
 };
 
 export const advancedTextRu: DocsText['topics']['advanced'] = {
   title: 'Продвинутые темы',
   lead: 'Когда выполняются эффекты, что освобождает память, где код только выглядит правильным и как решить частые задачи: виджет на чужой странице, игровой цикл, сохранение и поиск по мере ввода.',
-  Details: ({ hud, leak, pauseMenu, canvasRace, starRating }: AdvancedExamples): Node => (
+  Details: ({ hud, leak, pauseMenu, canvasRace, starRating, crewList }: AdvancedExamples): Node => (
     <>
       <Contents label='На этой странице' titles={titles} />
 
@@ -535,6 +536,26 @@ export const advancedTextRu: DocsText['topics']['advanced'] = {
         обновятся атрибут и цифра. Пять добавленных узлов в счётчике — это звёзды, которые элемент вставляет сам.
       </p>
       {starRating}
+
+      <h3 id='accessible'>{titles.accessible}</h3>
+      <p>
+        Дайте имя каждому полю: оберните его в <code>{'<label>'}</code> (без других элементов, которым нужна подпись)
+        или задайте <code>{'aria={{ ariaLabel }}'}</code>, когда видимого текста нет. Placeholder именем не считается.
+      </p>
+      <p>
+        Объявляйте то, что приносит <code>Await</code>: держите вокруг него элемент с <code>role='status'</code>,
+        который есть на странице ещё до ответа, а сообщению из <code>catch</code> дайте <code>role='alert'</code>, как в
+        прогнозе на странице <DocLink slug='async'>асинхронной загрузки</DocLink>.
+      </p>
+      <p>
+        Сохраняйте фокус, когда строка <code>For</code> исчезает: нажатая кнопка уходит вместе с ней. Возьмите соседнюю
+        строку до записи списка, а фокус переведите после: к этому моменту страница уже обновлена.
+      </p>
+      <p>
+        Попробуйте: дойдите клавишей Tab до кнопки «Удалить» и нажмите Enter. Фокус останется в списке, а строка ниже
+        скажет, кого убрали.
+      </p>
+      {crewList}
     </>
   ),
 };

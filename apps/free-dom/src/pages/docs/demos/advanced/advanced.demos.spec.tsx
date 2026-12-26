@@ -2,6 +2,7 @@ import { mount } from '@reely/dommy';
 
 import { clickButton } from '../../../../testing/dom.testing';
 import { CanvasRace } from './canvas.race';
+import { CrewList } from './crew.list';
 import { Hud } from './hud';
 import { Leak } from './leak';
 import { PauseMenu } from './pause.menu';
@@ -22,6 +23,24 @@ afterEach(() => {
   disposers.splice(0).forEach((dispose) => dispose());
   document.body.replaceChildren();
   vi.useRealTimers();
+});
+
+describe('CrewList', () => {
+  it('announces a removed car and keeps the focus on the next button, then on the list', () => {
+    const host = render(CrewList);
+    const remove = (): [string | null | undefined, string | null | undefined] => {
+      const button = host.querySelector('button');
+      button?.focus();
+      button?.click();
+      return [
+        host.querySelector('[role="status"]')?.textContent,
+        document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.tagName,
+      ];
+    };
+
+    expect(remove()).toEqual(['Comet removed', 'Remove Falcon']);
+    expect(remove()).toEqual(['Falcon removed', 'Cars']);
+  });
 });
 
 describe('Hud', () => {
@@ -107,5 +126,20 @@ describe('RideRating', () => {
     expect(host.querySelector('output')?.textContent).toBe('5');
     expect(host.querySelector('star-rating')?.getAttribute('stars')).toBe('5');
     expect(host.querySelector('star-rating')?.textContent).toBe('★★★★★');
+  });
+
+  it('names its group of stars and presses the one that is the rating', () => {
+    const host = render(RideRating);
+    const rating = host.querySelector('star-rating');
+    const pressed = (): (string | null)[] =>
+      Array.from(host.querySelectorAll('button'), (mark) => mark.getAttribute('aria-pressed'));
+    const before = pressed();
+
+    host.querySelector<HTMLButtonElement>('button[aria-label="5 of 5"]')?.click();
+
+    expect(rating?.getAttribute('role')).toBe('group');
+    expect(rating?.getAttribute('aria-label')).toBe('Rate the ride');
+    expect(before).toEqual(['false', 'false', 'true', 'false', 'false']);
+    expect(pressed()).toEqual(['false', 'false', 'false', 'false', 'true']);
   });
 });
