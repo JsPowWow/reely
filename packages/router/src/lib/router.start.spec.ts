@@ -385,6 +385,48 @@ describe('startRouter', () => {
     expect(scrollTo).toHaveBeenLastCalledWith(0, 220);
   });
 
+  it.each([
+    ['above the window, the first link or text in view takes the focus, so Tab goes on from there', 640, 'Delivery'],
+    ['in the window, the heading takes it', 0, 'Order 7'],
+  ])('on the way back to a scrolled page with its heading %s', async (_, scrolled, focused) => {
+    // where each element stands in the document; jsdom lays nothing out
+    const tops: Record<string, number> = { H1: 100, A: 150, P: 700 };
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      const top = (tops[this.tagName] ?? 0) - window.scrollY;
+      return new DOMRect(0, top, 100, tops[this.tagName] ? 20 : 0);
+    });
+    scrollTo.mockImplementation((_x: number, y: number) => {
+      vi.spyOn(window, 'scrollY', 'get').mockReturnValue(y);
+    });
+    await start(shop, '/orders/7');
+    window.scrollTo(0, scrolled);
+    clickLink('Cart');
+    await settle();
+
+    history.back();
+    await vi.waitFor(() => expect(heading()).toBe('Order 7'));
+
+    expect(document.activeElement?.textContent).toBe(focused);
+  });
+
+  it('leaves a link in the Tab order when it takes the focus on the way back', async () => {
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      const link = this.textContent === 'Cart' && this.tagName === 'A';
+      return new DOMRect(0, link ? 20 : -100, 100, 20);
+    });
+    await start(shop, '/orders/7');
+    vi.spyOn(window, 'scrollY', 'get').mockReturnValue(640);
+    clickLink('Order 7');
+    clickLink('Cart');
+    await settle();
+
+    history.back();
+    await vi.waitFor(() => expect(heading()).toBe('Order 7'));
+
+    expect(document.activeElement?.textContent).toBe('Cart');
+    expect(document.activeElement?.hasAttribute('tabindex')).toBe(false);
+  });
+
   it('keeps a scroll for a page only once that page was shown', async () => {
     let cartLoads = 0;
     const slowCart = Promise.withResolvers<Page>();

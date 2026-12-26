@@ -724,7 +724,7 @@ navigate(href('/messages/:id', { id: '42' }));
 - A route answers with a page, a component without props. `:id` takes one segment and `*rest` the rest of the path; the params reach the route decoded and typed from the pattern.
 - Routes are tried in order; one that answers `undefined` passes the path to the next.
 - A route may answer with a promise of its page, so a page behind `import()` ships in its own chunk: `'/settings': () => import('./settings.page').then(({ SettingsPage }) => SettingsPage)`.
-- The page shown stays until the next one has loaded, and only the latest move (a link click, back, forward or `navigate`) counts. A new page starts at the top, or at the place its URL names, with focus on its heading; back, forward and a reload return to where the reader had scrolled.
+- The page shown stays until the next one has loaded, and only the latest move (a link click, back, forward or `navigate`) counts. A new page starts at the top, or at the place its URL names, with focus on its heading; back, forward and a reload return to where the reader had scrolled, and focus what is in view when the heading is not.
 - `catch` is required, as on `Await`: a page that fails to load or to render, and a path no route answers, still have a view.
 - A route's pattern is its name: `href` fills it in, typed from it, and a plain `<a href>` is all a link needs, since the router takes over every link of the site.
 - A route gets the query after its params, `(params, query)`; a new query (`?sort=price`) shows the page again, a new `#place` only scrolls to it.

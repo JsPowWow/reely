@@ -2,7 +2,7 @@ import { hasSome } from '@reely/basics';
 import type { Nullable } from '@reely/utils';
 
 import { currentPath, currentQuery, pageLoading, showLoading, showPath, showQuery } from './router.current';
-import { focusOn, headingIn } from './router.focus';
+import { focusOn, headingIn, inView } from './router.focus';
 import { pageAddress } from './router.history';
 import { takeOverLinks } from './router.links';
 import { leavingEvent, navigate, navigationEvent } from './router.navigate';
@@ -97,7 +97,8 @@ export const browserHistory = (keep: readonly string[] = [], readerMoved?: () =>
       } else if (moved) {
         window.scrollTo(0, 0);
       }
-      focusOn(place ?? (moved ? headingIn(page) : null));
+      const target = place ?? (moved ? headingIn(page) : null);
+      focusOn(hasSome(scrolled) ? inView(target) : target);
     },
   };
 };
