@@ -2,7 +2,7 @@ import { resolve } from 'node:path';
 
 import { createServer } from 'vite';
 
-import { fontFile } from './font.preload.ts';
+import { codeFacePreload, fontFile } from './font.preload.ts';
 import { headFiles } from './head.html.ts';
 import { stylesOf } from './page.styles.ts';
 import { siteOrigin } from './site.origin.ts';
@@ -56,9 +56,12 @@ const sitePagesIn = async (root: string): Promise<Parameters<typeof headFiles>[1
 export const pageHeads = ({
   faces,
   russianFaces,
+  codeFace,
 }: {
   faces: readonly string[];
   russianFaces: readonly string[];
+  /** The one of `faces` that code is set in, preloaded only where there is code. */
+  codeFace: string;
 }): Plugin => {
   let root = '';
   return {
@@ -91,7 +94,9 @@ export const pageHeads = ({
         siteOrigin,
         russian
       );
-      for (const [fileName, source] of Object.entries(pages)) {
+      const codeFile = fontFile(bundle, codeFace);
+      for (const [fileName, html] of Object.entries(pages)) {
+        const source = codeFacePreload(html, codeFile);
         if (fileName === 'index.html') {
           index.source = source;
         } else {

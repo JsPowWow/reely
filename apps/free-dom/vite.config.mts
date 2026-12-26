@@ -16,11 +16,12 @@ import { sitePackages } from './src/site/site.packages.ts';
 
 // the faces a page's first screen is set in, per language: its headline, its text in both weights and its code.
 // A page painted before they arrive is set in other faces, and moves when they do
+const codeFace = 'jetbrains-mono-latin-400-normal';
 const faces = [
   'big-shoulders-display-latin-800-normal',
   'atkinson-hyperlegible-latin-400-normal',
   'atkinson-hyperlegible-latin-700-normal',
-  'jetbrains-mono-latin-400-normal',
+  codeFace,
 ];
 const russianFaces = [
   'fira-sans-extra-condensed-cyrillic-800-normal',
@@ -57,7 +58,7 @@ export default defineConfig(() => ({
       bundles: dommyBundles,
     }),
     reference({ packagesDir: resolve(import.meta.dirname, '../../packages'), packages: sitePackages }),
-    pageHeads({ faces, russianFaces }),
+    pageHeads({ faces, russianFaces, codeFace }),
     nxReadySignal(),
   ],
   build: {
