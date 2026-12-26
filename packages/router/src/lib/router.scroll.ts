@@ -36,20 +36,31 @@ export const placeInUrl = (): Nullable<HTMLElement> =>
 // how a reader moves about the page; a `scroll` event would not tell them from the browser's own scroll anchoring
 const readerMoves = ['wheel', 'pointerdown', 'keydown'];
 
+// how long a place waits for the fonts before it is scrolled to without them
+const fontsWait = 3000;
+
 /**
- * Scrolls to the place the hash names, and again once the fonts its text asked for are in: they change the height
- * of the text above and push the place away. Not for a reader who has moved since, nor once `arrival` is over.
+ * Scrolls to the place the hash names, once: after the fonts its text asked for are in, as they change the height of
+ * the text above it, or at once when none is on its way. Not for a reader who has moved meanwhile, nor once `arrival`
+ * is over.
  */
 export const scrollToPlace = (place: HTMLElement, arrival: AbortController): void => {
   const over = (): void => arrival.abort();
   const { signal } = arrival;
-  place.scrollIntoView();
-  readerMoves.forEach((type) => addEventListener(type, over, { signal }));
-  // a document without the font loading API, as in a test, has nothing to wait for
-  void document.fonts?.ready.then(() => {
+  const scroll = (): void => {
     if (!signal.aborted) {
       placeInUrl()?.scrollIntoView();
       over();
     }
-  });
+  };
+  // laid out now, so that its fonts are asked for before `status` is read
+  place.getBoundingClientRect();
+  // a document without the font loading API, as in a test, has nothing to wait for
+  if (document.fonts?.status !== 'loading') {
+    scroll();
+    return;
+  }
+  readerMoves.forEach((type) => addEventListener(type, over, { signal }));
+  void document.fonts.ready.then(scroll);
+  setTimeout(scroll, fontsWait);
 };

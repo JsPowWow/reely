@@ -215,8 +215,9 @@ describe('startRouter', () => {
     expect(document.activeElement).toBe(place);
   });
 
-  describe('a place pushed away by fonts that arrive after the scroll to it', () => {
+  describe('a place on a page whose fonts are still on their way', () => {
     let fonts: PromiseWithResolvers<void>;
+    let status: 'loading' | 'loaded';
     const arrive = async (): Promise<void> => {
       fonts.resolve();
       await settle();
@@ -230,34 +231,64 @@ describe('startRouter', () => {
 
     beforeEach(() => {
       fonts = Promise.withResolvers<void>();
-      Object.defineProperty(document, 'fonts', { configurable: true, value: { ready: fonts.promise } });
+      status = 'loading';
+      Object.defineProperty(document, 'fonts', {
+        configurable: true,
+        value: {
+          get status() {
+            return status;
+          },
+          ready: fonts.promise,
+        },
+      });
     });
 
     afterEach(() => {
       Reflect.deleteProperty(document, 'fonts');
     });
 
-    it('is scrolled to again once they are in', async () => {
+    it('is not scrolled to before they are in, and then once', async () => {
       await openDelivery();
-      expect(scrolls()).toBe(1);
+      expect(scrolls()).toBe(0);
 
       await arrive();
 
-      expect(scrolls()).toBe(2);
-      expect(vi.mocked(Element.prototype.scrollIntoView).mock.contexts[1]).toBe(document.getElementById('delivery'));
+      expect(scrolls()).toBe(1);
+      expect(vi.mocked(Element.prototype.scrollIntoView).mock.contexts[0]).toBe(document.getElementById('delivery'));
     });
 
-    it.each(['wheel', 'pointerdown', 'keydown'])(
-      'is left where it is for a reader who has moved since: %s',
-      async (type) => {
-        await openDelivery();
+    it('is scrolled to at once when none is on its way', async () => {
+      status = 'loaded';
 
-        document.body.dispatchEvent(new Event(type, { bubbles: true }));
-        await arrive();
+      await openDelivery();
+      await arrive();
 
-        expect(scrolls()).toBe(1);
-      }
-    );
+      expect(scrolls()).toBe(1);
+    });
+
+    it('waits three seconds for them at most, and is not scrolled to again when they come', async () => {
+      await start();
+      vi.useFakeTimers();
+      clickLink('Delivery of order 7');
+      await vi.advanceTimersByTimeAsync(2900);
+      expect(scrolls()).toBe(0);
+
+      await vi.advanceTimersByTimeAsync(200);
+      expect(scrolls()).toBe(1);
+
+      fonts.resolve();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(scrolls()).toBe(1);
+    });
+
+    it.each(['wheel', 'pointerdown', 'keydown'])('is left for a reader who has moved meanwhile: %s', async (type) => {
+      await openDelivery();
+
+      document.body.dispatchEvent(new Event(type, { bubbles: true }));
+      await arrive();
+
+      expect(scrolls()).toBe(0);
+    });
 
     it('is forgotten on the next move', async () => {
       await openDelivery();
@@ -266,7 +297,7 @@ describe('startRouter', () => {
       await settle();
       await arrive();
 
-      expect(scrolls()).toBe(1);
+      expect(scrolls()).toBe(0);
     });
 
     it('is forgotten once the router stops', async () => {
@@ -275,7 +306,7 @@ describe('startRouter', () => {
       router?.stop();
       await arrive();
 
-      expect(scrolls()).toBe(1);
+      expect(scrolls()).toBe(0);
     });
   });
 
