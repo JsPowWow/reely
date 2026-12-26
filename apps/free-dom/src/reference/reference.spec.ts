@@ -23,6 +23,13 @@ describe('the reference of the published packages', () => {
     expect(undocumented?.map((entry) => entry.name)).toEqual([]);
   });
 
+  // `Routes_2` and the like: names a bundler makes up, which no consumer can import
+  it.each(sitePackages)('writes the types of @reely/%s with names a consumer knows', (name) => {
+    const aliased = references[name]?.flatMap((entry) => entry.signatures).filter((text) => /[a-zA-Z]_\d+\b/.test(text));
+
+    expect(aliased).toEqual([]);
+  });
+
   it.each(sitePackages)('links every export of @reely/%s to the line that declares it', async (name) => {
     const lost: string[] = [];
     for (const { name: exported, source } of references[name] ?? []) {

@@ -80,7 +80,7 @@ describe('ApiReference', () => {
       'Signals',
       'Mount and setup',
       'Router',
-      'Types 50',
+      'Types 52',
     ]);
     const groupOf = (id: string): string | null | undefined =>
       entry(id)?.parentElement?.querySelector('h3')?.textContent;
