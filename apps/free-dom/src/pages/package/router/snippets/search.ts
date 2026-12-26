@@ -7,6 +7,7 @@ const main = document.body;
 const searchPage = (): Node => {
   const input = Object.assign(document.createElement('input'), { type: 'search', ariaLabel: 'Search' });
   const results = document.createElement('p');
+  // #region focus
   // `replace`: one history entry for the whole search, not one for each letter
   input.addEventListener('input', () =>
     navigate(`/search?${new URLSearchParams({ q: input.value })}`, { replace: true })
@@ -25,6 +26,7 @@ const searchPage = (): Node => {
 startRouter(defineRoutes({ '/search': () => searchPage }), {
   // `q` is a setting, not a page: typing keeps this page, its field and the focus in it
   keep: ['q'],
+  // #endregion
   show: (page) => {
     main.replaceChildren(page());
     return main;

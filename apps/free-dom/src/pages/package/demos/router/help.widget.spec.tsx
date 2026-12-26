@@ -9,7 +9,7 @@ const clickLink = (root: Element, text: string): void => {
   link.click();
 };
 
-const heading = (root: Element): string | null | undefined => root.querySelector('h2')?.textContent;
+const heading = (root: Element): string | null | undefined => root.querySelector('h4')?.textContent;
 
 // long enough for any answer of the help desk to arrive
 const answered = async (): Promise<void> => {

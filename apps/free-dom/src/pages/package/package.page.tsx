@@ -1,3 +1,5 @@
+import type { ReelyNode } from '@reely/dommy';
+
 import { kB, packages } from '../../measure/measures';
 import { ApiReference } from '../../reference/api.reference';
 import band from '../../site/band.module.css';
@@ -35,8 +37,8 @@ interface PackagePageProps {
   name: PagedPackage;
   /** The package's live examples, the first of them leading the page. */
   examples: readonly PackageExample[];
-  /** A page that says more than its examples lays them out among its topics itself. */
-  Guide?: (props: { examples: readonly PackageExample[] }) => Node;
+  /** A page that says more than its examples lays them out among its topics itself, the API (`children`) last. */
+  Guide?: (props: { examples: readonly PackageExample[]; children?: ReelyNode }) => Node;
 }
 
 /** A package's page: what it is for, how to install it, its measured facts, its live examples and its API. */
@@ -86,23 +88,27 @@ export const PackagePage = ({ name, examples, Guide }: PackagePageProps): Node =
           </dl>
         </section>
         {Guide ? (
-          <Guide examples={examples} />
+          <Guide examples={examples}>
+            <ApiReference name={name} />
+          </Guide>
         ) : (
-          examples.map((example, index) => (
-            <>
-              <Example example={example}>
-                {index === 0 && dommyDocs[name] && (
-                  <a className={css.inDocs} href={dommyDocs[name]}>
-                    {() => packageText().inDommyDocs}
-                  </a>
-                )}
-              </Example>
-              {index === 0 && <StartSnippet name={name} />}
-            </>
-          ))
+          <>
+            {examples.map((example, index) => (
+              <>
+                <Example example={example}>
+                  {index === 0 && dommyDocs[name] && (
+                    <a className={css.inDocs} href={dommyDocs[name]}>
+                      {() => packageText().inDommyDocs}
+                    </a>
+                  )}
+                </Example>
+                {index === 0 && <StartSnippet name={name} />}
+              </>
+            ))}
+            {name === 'dommy-kit' && <CanvasSnippet />}
+            <ApiReference name={name} />
+          </>
         )}
-        {name === 'dommy-kit' && <CanvasSnippet />}
-        <ApiReference name={name} />
       </main>
     </>
   );

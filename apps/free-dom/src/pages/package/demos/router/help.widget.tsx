@@ -66,7 +66,7 @@ const TopicPage = ({ title, answer }: Topic): Node => {
   const voted = signal(false);
   return (
     <div>
-      <h2>{t(title)}</h2>
+      <h4>{t(title)}</h4>
       <p>{t(answer)}</p>
       <Show
         when={voted}
@@ -83,19 +83,18 @@ const TopicPage = ({ title, answer }: Topic): Node => {
 };
 
 const helpRoutes = defineRoutes({
-  [paths.topics]: () => (): Node =>
-    (
-      <div>
-        <h2>{t('How can we help?')}</h2>
-        <p>
-          {t('Pick a topic. Not there? Ask about')}{' '}
-          <a href={href(paths.topic, { slug: 'gift-cards' })}>
-            {t('gift cards')}
-          </a>
-          .
-        </p>
-      </div>
-    ),
+  [paths.topics]: () => (): Node => (
+    <div>
+      <h4>{t('How can we help?')}</h4>
+      <p>
+        {t('Pick a topic. Not there? Ask about')}{' '}
+        <a href={href(paths.topic, { slug: 'gift-cards' })}>
+          {t('gift cards')}
+        </a>
+        .
+      </p>
+    </div>
+  ),
   [paths.topic]: ({ slug }) =>
     askHelpDesk(slug).then(
       (topic) => topic && ((): Node => <TopicPage {...topic} />)
@@ -125,7 +124,7 @@ export const HelpWidget = (): Node => {
             history={help}
             catch={(error) => (
               <div>
-                <h2>{t('No answer yet')}</h2>
+                <h4>{t('No answer yet')}</h4>
                 <p className={css.failed}>{error.message}</p>
               </div>
             )}

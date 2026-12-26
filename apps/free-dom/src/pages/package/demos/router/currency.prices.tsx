@@ -48,19 +48,18 @@ export const CurrencyPrices = (): Node => {
   };
 
   const routes = defineRoutes({
-    [paths.shop]: () => (): Node =>
-      (
-        <ul className={css.rows}>
-          {products.map(({ slug, name, euros }) => (
-            <li>
-              <a href={href(paths.product, { slug })}>
-                {t(name)}
-                <small>{() => price(euros)}</small>
-              </a>
-            </li>
-          ))}
-        </ul>
-      ),
+    [paths.shop]: () => (): Node => (
+      <ul className={css.rows}>
+        {products.map(({ slug, name, euros }) => (
+          <li>
+            <a href={href(paths.product, { slug })}>
+              {t(name)}
+              <small>{() => price(euros)}</small>
+            </a>
+          </li>
+        ))}
+      </ul>
+    ),
     [paths.product]: ({ slug }) => {
       const product = products.find((each) => each.slug === slug);
       return (
@@ -69,7 +68,7 @@ export const CurrencyPrices = (): Node => {
           const count = signal('1');
           return (
             <div>
-              <h2>{t(product.name)}</h2>
+              <h4>{t(product.name)}</h4>
               <label>
                 {t('How many')}{' '}
                 <input

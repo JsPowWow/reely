@@ -4,7 +4,7 @@ import { StartSnippet } from '../package.snippets';
 import { ClickFlow } from './diagrams/click.flow';
 import { dommyStartSource } from './router.snippets';
 import { routerText } from './router.text';
-import { Code, Topic } from './router.topic';
+import { BackToContents, Code, Topic } from './router.topic';
 
 import css from './router.page.module.css';
 
@@ -24,7 +24,7 @@ const contents = [
 ] as const;
 
 export const Contents = (): Node => (
-  <nav className={css.contents} data-contents='' aria={{ ariaLabel: () => routerText().contents.label }}>
+  <nav id='contents' className={css.contents} data-contents='' aria={{ ariaLabel: () => routerText().contents.label }}>
     <ul>
       {contents.map((id) => (
         <li>
@@ -44,11 +44,12 @@ export const IntroTopics = (): Node => (
         <p>
           <Prose text={() => routerText().start.dommy} />
         </p>
-        <Code source={dommyStartSource} caption='main.tsx' />
+        <Code source={dommyStartSource} caption='main.tsx' fold={false} />
         <a className={css.more} href={docHref('routing')}>
           {() => routerText().start.docs}
         </a>
       </div>
+      <BackToContents />
     </div>
     <Topic id='click' text={() => routerText().click} section='scroll-and-focus'>
       <ClickFlow />
