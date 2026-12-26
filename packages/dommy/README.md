@@ -715,7 +715,7 @@ navigate(href('/messages/:id', { id: '42' }));
 
 ## Advanced topics
 
-The questions that come up once the basics work are answered on the docs site, with live demos: [Advanced topics](https://reely-free-dom.netlify.app/dommy/docs/advanced).
+How effects run, what releases memory, [limitations and pitfalls](https://reely-free-dom.netlify.app/dommy/docs/advanced#limitations), and recipes (a widget inside another page, a canvas game loop, saving) are on the docs site, with live demos: [Advanced topics](https://reely-free-dom.netlify.app/dommy/docs/advanced).
 
 - Conditional bindings: a binding depends on what its last run read.
 - DOM attributes vs. properties.
